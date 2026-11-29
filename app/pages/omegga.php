@@ -34,8 +34,8 @@ $paiement = static function (string $formule, string $periode) use ($om, $code):
 $formules = [
     'basic' => ['Basic', 19.99, 199.0, "L'order flow de base, pour lire le marché.", [
         'Footprint acheteurs / vendeurs, déséquilibres, delta et CVD',
-        'Gros trades en bulles',
-        'VWAP (séance, New York, semaine, mois), profil de volume et TPO',
+        'Gros trades en bulles et Heavy Prints',
+        'VWAP (séance, New York, semaine, mois), profil de volume, TPO et single prints',
         'Niveaux de la veille et de la nuit',
         'Carnet et DOM réglable',
         'Trading démo et réel, copieur, garde-fou, alertes et journal',
@@ -46,7 +46,7 @@ $formules = [
         'Divergences prix / CVD, et leur journal',
         'Absorption confirmée par le prix',
         'Heatmap du carnet et icebergs',
-        'LVN',
+        'LVN et Flow Zones',
         '« Mes indicateurs » : tes propres indicateurs en JavaScript',
         "2 mois d'historique au démarrage",
     ]],
@@ -66,6 +66,7 @@ $fonctions = [
         ['Le footprint', 'Les achats et les ventes à chaque prix de la bougie, et les déséquilibres entre les deux.', 'Les 3 formules'],
         ['Le delta et le CVD', 'Qui a été le plus agressif, bougie par bougie et depuis le début de la séance.', 'Les 3 formules'],
         ['Les gros trades', 'Une bulle par gros ordre au marché, à son prix, plus grosse quand il y a plus de contrats.', 'Les 3 formules'],
+        ['Heavy Prints', 'Un rond avec le nombre de contrats là où il s\'est beaucoup échangé à un prix dans une bougie : vert si les acheteurs ont dominé, violet si ce sont les vendeurs.', 'Les 3 formules'],
         ['Les divergences', 'Le prix fait un nouveau sommet, le CVD non : Omegga trace le trait, et tu notes ce que tu en fais.', 'Pro et Max'],
         ["L'absorption", "Des ordres agressifs qui tapent un niveau sans le faire céder, marqués d'un losange.", 'Pro et Max'],
     ]],
@@ -77,8 +78,10 @@ $fonctions = [
     ['Savoir où sont les niveaux', [
         ['Les VWAP', 'De la séance, de New York, de la semaine et du mois.', 'Les 3 formules'],
         ['Le profil de volume et le TPO', 'Le POC, la zone de valeur et le temps passé à chaque prix.', 'Les 3 formules'],
+        ['Les single prints', 'Les prix où le marché n\'est passé que pendant une lettre du TPO, prolongés sur le graphique tant que le prix n\'est pas revenu les combler.', 'Les 3 formules'],
         ['Les niveaux de la veille et de la nuit', 'Le haut et le bas de l\'Asie et de Londres, la clôture et le POC de la veille.', 'Les 3 formules'],
         ['Les LVN', 'Les prix où il s\'est peu échangé, que le marché traverse vite.', 'Pro et Max'],
+        ['Flow Zones', 'Les déséquilibres empilés et les gros volumes à un prix, prolongés tant que le prix ne les a pas cassés : il peut revenir les tester.', 'Pro et Max'],
         ['Les confluences', 'Les zones où plusieurs niveaux se rejoignent, avec un score.', 'Max'],
         ['Swing Flow', 'Les jambes du marché tracées toutes seules : sommets et creux confirmés, HH / HL / LH / LL, points, durée et CVD de chaque jambe, Fibonacci. Une lecture, pas un signal.', 'Max'],
     ]],
