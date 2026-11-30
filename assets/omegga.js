@@ -1,7 +1,7 @@
 /* La vitrine animée d'Omegga (partie partenaire de l'accueil) : un EXEMPLE dessiné, avec des chiffres inventés (c'est écrit sur la page).
    Trois écrans d'Omegga passent l'un après l'autre : le DOM, le scanner (ses signaux sur le graphique), puis les gros trades en bulles.
    Les onglets permettent d'en choisir un ; la barre sous l'onglet montre le temps qui reste avant le suivant.
-   Les écrans sont dessinés comme dans Omegga, avec ses couleurs (menthe = achat / hausse, violet = vente / baisse).
+   Les écrans sont dessinés comme dans Omegga, avec les couleurs de son thème de base (rose poudré = achat / hausse, violet doux = vente / baisse).
 
    Sans JavaScript, la capture d'Omegga reste à sa place. En « mouvement réduit », les écrans restent fixes (les onglets marchent). */
 (function () {
@@ -18,8 +18,8 @@
   var calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var DUREE = 7600, FONDU = 650;
-  // les couleurs d'Omegga : menthe = hausse / achat, violet = baisse / vente
-  var MENTHE = '21, 245, 186', VIOLET = '131, 111, 255', LIGNE = '157, 124, 255', JAUNE = '255, 225, 77';
+  // les couleurs du thème Omegga : rose poudré = hausse / achat, violet doux = baisse / vente ; le CVD en rose, la VWAP en jaune
+  var ROSE = '244, 166, 200', VIOLET = '142, 123, 196', LIGNE = '244, 166, 200', JAUNE = '255, 225, 77';
   var W = 0, H = 0, dpr = 1, petit = false;
   var POLICE = '"Nojah Sans", system-ui, sans-serif';
   function police(poids, taille) { return poids + ' ' + taille + 'px ' + POLICE; }
@@ -108,13 +108,13 @@
       return ['Les vendeurs reprennent', 'Le prix redescend sous le mur.'];
     }
     // dessiné comme le DOM d'Omegga : acheteurs en bleu | prix | vendeurs en saumon | volume de la séance | trades des 30 dernières secondes
-    var BID = '41, 197, 246', ASK = '255, 122, 107', DERNIER = '255, 225, 77';
+    var BID = '244, 166, 200', ASK = '154, 136, 201', DERNIER = '255, 225, 77';   // le carnet du thème Omegga : acheteurs en rose, vendeurs en violet
     function dessiner() {
       var haut = 26, hl = petit ? 21 : 20, lignes = Math.floor((H - haut) / hl);
       var lA = W * (petit ? 0.28 : 0.24), lP = W * (petit ? 0.24 : 0.17), lR = W * (petit ? 0.18 : 0.12);
       var xA = 0, xP = lA, xV = xP + lP, lV = lA, xR = W - lR, xVol = xV + lV + 8, lVol = xR - 8 - xVol;
       var fp = 11.5;
-      ctx.font = police(500, 11.5); ctx.fillStyle = '#9A95B8'; ctx.textBaseline = 'middle';
+      ctx.font = police(500, 11.5); ctx.fillStyle = '#A89BB4'; ctx.textBaseline = 'middle';
       ctx.textAlign = 'right'; ctx.fillText('Acheteurs', xA + lA - 8, 10);
       ctx.textAlign = 'center'; ctx.fillText('Prix', xP + lP / 2, 10); ctx.fillText('30 s', xR + lR / 2, 10);
       ctx.textAlign = 'left'; ctx.fillText('Vendeurs', xV + 8, 10);
@@ -132,38 +132,39 @@
         ctx.fillStyle = 'rgba(255, 255, 255, .04)'; ctx.fillRect(0, Math.round(y + hl) - 0.5, W, 1);
         if (o && o.t > 0) {
           var achat = o.c < 0, meilleur = achat ? n === offre - 1 : n === offre, large = (o.mur ? 1 : Math.min(1, o.t / maxT)) * (lA - 4);
-          ctx.fillStyle = rgba(achat ? BID : ASK, o.mur ? 0.7 : meilleur ? 0.5 : 0.28);
+          ctx.fillStyle = 'rgba(0, 0, 0, .55)'; ctx.fillRect(achat ? xA + lA - 2 - large : xV + 2, y + 1, large, hl - 2);   // fond noir sous la barre : le rose et le violet restent nets
+          ctx.fillStyle = rgba(achat ? BID : ASK, o.mur ? 0.8 : meilleur ? 0.6 : 0.42);
           ctx.fillRect(achat ? xA + lA - 2 - large : xV + 2, y + 1, large, hl - 2);
-          ctx.font = police(o.mur ? 700 : 500, fp); ctx.fillStyle = '#ECE9FB'; ctx.textAlign = achat ? 'right' : 'left';
+          ctx.font = police(o.mur ? 700 : 500, fp); ctx.fillStyle = '#F2ECF5'; ctx.textAlign = achat ? 'right' : 'left';
           ctx.fillText(espace(o.t), achat ? xA + lA - 8 : xV + 8, milieu);
           if (o.mur) {
             var lt = ctx.measureText(espace(o.t)).width;
-            ctx.font = police(650, 10.5); ctx.fillStyle = '#ECE9FB'; ctx.fillText('gros ordre', xV + 8 + lt + 8, milieu);
+            ctx.font = police(650, 10.5); ctx.fillStyle = '#F2ECF5'; ctx.fillText('gros ordre', xV + 8 + lt + 8, milieu);
           }
         }
         // le prix : le dernier échangé en jaune
         var estDernier = n === dernier;
         if (estDernier) { ctx.fillStyle = rgba(DERNIER, 0.18); ctx.fillRect(xP, y, lP, hl); }
         ctx.font = police(estDernier ? 700 : 500, fp); ctx.textAlign = 'center';
-        ctx.fillStyle = estDernier ? rgba(DERNIER, 1) : (((n % 4) + 4) % 4 === 0 ? '#ECE9FB' : '#9A95B8');
+        ctx.fillStyle = estDernier ? rgba(DERNIER, 1) : (((n % 4) + 4) % 4 === 0 ? '#F2ECF5' : '#A89BB4');
         ctx.fillText(prixTexte(BASE + n * PAS), xP + lP / 2, milieu);
-        // le volume de la séance à ce prix : la part vendue en violet, la part achetée en menthe
+        // le volume de la séance à ce prix : la part vendue en violet, la part achetée en rose
         var v = volume[n];
         if (v && lVol > 40) {
           var tot = v[0] + v[1], lv = (lVol - 34) * tot / maxV, lb = lv * v[0] / tot;
           ctx.fillStyle = rgba(VIOLET, 0.45); ctx.fillRect(xVol, y + 2, lb, hl - 4);
-          ctx.fillStyle = rgba(MENTHE, 0.45); ctx.fillRect(xVol + lb, y + 2, lv - lb, hl - 4);
-          ctx.font = police(500, 10.5); ctx.textAlign = 'left'; ctx.fillStyle = '#9A95B8'; ctx.fillText(espace(tot), xVol + lv + 5, milieu);
+          ctx.fillStyle = rgba(ROSE, 0.45); ctx.fillRect(xVol + lb, y + 2, lv - lb, hl - 4);
+          ctx.font = police(500, 10.5); ctx.textAlign = 'left'; ctx.fillStyle = '#A89BB4'; ctx.fillText(espace(tot), xVol + lv + 5, milieu);
         }
         // les trades agressifs récents à ce prix (achats − ventes)
         var d = net[n];
-        if (d) { ctx.font = police(650, fp); ctx.textAlign = 'center'; ctx.fillStyle = rgba(d > 0 ? MENTHE : VIOLET, 1); ctx.fillText((d > 0 ? '+' : '−') + Math.abs(d), xR + lR / 2, milieu); }
+        if (d) { ctx.font = police(650, fp); ctx.textAlign = 'center'; ctx.fillStyle = rgba(d > 0 ? ROSE : VIOLET, 1); ctx.fillText((d > 0 ? '+' : '−') + Math.abs(d), xR + lR / 2, milieu); }
       }
       // l'ordre qui vient d'être pris : la case s'éclaire un instant
       eclats.forEach(function (e) {
         var a = 1 - (temps - e.t) / 380, i2 = hautNiv - e.n, y = haut + i2 * hl + decal;
         if (a <= 0 || i2 < -1 || i2 > lignes) return;
-        ctx.fillStyle = rgba(e.c > 0 ? ASK : BID, 0.35 * a);
+        ctx.fillStyle = rgba(e.c > 0 ? ASK : BID, 0.22 * a);
         ctx.fillRect(e.c > 0 ? xV : xA, y, lA, hl);
       });
       ctx.restore();
@@ -174,7 +175,7 @@
   })();
 
   /* ================= le graphique d'Omegga : il sert au scanner et aux gros trades ================= */
-  // Bougies d'une minute aux couleurs d'Omegga (menthe à la hausse, violet à la baisse), dessinées comme dans le terminal.
+  // Bougies d'une minute aux couleurs d'Omegga (rose à la hausse, violet à la baisse), dessinées comme dans le terminal.
   // La bougie de droite se forme tick après tick ; une nouvelle commence toutes les 235 ms, et le graphique glisse.
   // Le chemin du prix est écrit d'avance (une petite histoire par écran) ; les chiffres sont inventés.
   function graphiqueOmegga(o) {
@@ -246,12 +247,12 @@
         var yg = Math.round(Y(g)) + 0.5;
         if (yg < hautP - 4 || yg > basP + 2) continue;
         ctx.fillStyle = 'rgba(255, 255, 255, .045)'; ctx.fillRect(0, yg, W - axe, 1);
-        ctx.fillStyle = '#615C80'; ctx.fillText(espace(g), W - axe + 9, yg);
+        ctx.fillStyle = '#6A5F75'; ctx.fillText(espace(g), W - axe + 9, yg);
       }
       ctx.fillStyle = 'rgba(255, 255, 255, .07)'; ctx.fillRect(W - axe, 0, 1, H);
       if (cvdH) ctx.fillRect(0, H - cvdH - 4, W - axe, 1);
 
-      // le profil de volume, accroché à l'axe : la part vendue en violet, la part achetée en menthe
+      // le profil de volume, accroché à l'axe : la part vendue en violet, la part achetée en rose
       if (o.profil) {
         var cases = {}, total = 0, poc = 0, pocV = 0;
         for (i = 0; i <= v.k; i++) {
@@ -270,13 +271,13 @@
           if (y0 < hautP - 2 || y1 > basP + 2) return;
           var l = (c[0] + c[1]) / pocV * profil, lv = l * c[0] / (c[0] + c[1]), va = n >= val && n <= vah;
           ctx.fillStyle = rgba(VIOLET, va ? 0.62 : 0.32); ctx.fillRect(xA - l, y1, lv, hb);
-          ctx.fillStyle = rgba(MENTHE, va ? 0.62 : 0.3); ctx.fillRect(xA - l + lv, y1, l - lv, hb);
+          ctx.fillStyle = rgba(ROSE, va ? 0.62 : 0.3); ctx.fillRect(xA - l + lv, y1, l - lv, hb);
         });
         ctx.save(); ctx.setLineDash([2, 3]);
         [[poc + 0.5, 'POC', 0.55], [vah + 1, 'VAH', 0.32], [val, 'VAL', 0.32]].forEach(function (z) {
           var yz = Math.round(Y(z[0])) + 0.5; if (yz < hautP || yz > basP) return;
-          ctx.strokeStyle = 'rgba(236, 233, 251, ' + z[2] + ')'; ctx.beginPath(); ctx.moveTo(0, yz); ctx.lineTo(xA, yz); ctx.stroke();
-          etiquettes.push([z[1], xA - profil - 6, yz - 7, 'right', 'rgba(236, 233, 251, ' + (z[2] + 0.25) + ')', 600, 10]);
+          ctx.strokeStyle = 'rgba(242, 236, 245, ' + z[2] + ')'; ctx.beginPath(); ctx.moveTo(0, yz); ctx.lineTo(xA, yz); ctx.stroke();
+          etiquettes.push([z[1], xA - profil - 6, yz - 7, 'right', 'rgba(242, 236, 245, ' + (z[2] + 0.25) + ')', 600, 10]);
         });
         ctx.restore();
       }
@@ -299,7 +300,7 @@
       }
       // les bougies : une mèche fine, un corps étroit, comme dans Omegga
       for (i = i0; i <= v.k; i++) {
-        b = bg(i); var x = Math.round(xOf(i)) + 0.5, col = rgba(b.c >= b.o ? MENTHE : VIOLET, 1);
+        b = bg(i); var x = Math.round(xOf(i)) + 0.5, col = rgba(b.c >= b.o ? ROSE : VIOLET, 1);
         ctx.fillStyle = col; ctx.fillRect(x - 0.5, Y(b.h), 1, Math.max(1, Y(b.l) - Y(b.h)));
         var yo = Y(Math.max(b.o, b.c)), yc = Y(Math.min(b.o, b.c));
         ctx.fillRect(x - Math.max(1, bw * 0.3), yo, Math.max(2, bw * 0.6), Math.max(1.2, yc - yo));
@@ -308,11 +309,11 @@
       gros.forEach(function (gt) {
         var age = (v.p - gt.t) * PERIODE; if (age < 0) return;
         var a = Math.abs(gt.q), r = borne(5 * Math.sqrt(a / 20), 5, 42) * (petit ? 0.82 : 1) * rebond(age / 380);
-        var bx = xOf(gt.i) + (gt.f - 0.5) * bw * 0.7, by = Y(gt.p), col = gt.q > 0 ? MENTHE : VIOLET;
+        var bx = xOf(gt.i) + (gt.f - 0.5) * bw * 0.7, by = Y(gt.p), col = gt.q > 0 ? ROSE : VIOLET;
         if (bx + r < 0) return;
         if (age < 900 && a >= 80) { ctx.beginPath(); ctx.arc(bx, by, r + 4 + 14 * (age / 900), 0, 6.2832); ctx.strokeStyle = rgba(col, 0.55 * (1 - age / 900)); ctx.lineWidth = 2; ctx.stroke(); }
         ctx.beginPath(); ctx.arc(bx, by, Math.max(0.1, r), 0, 6.2832);
-        ctx.strokeStyle = 'rgba(4, 3, 10, .9)'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = 'rgba(0, 0, 0, .9)'; ctx.lineWidth = 4; ctx.stroke();
         ctx.fillStyle = rgba(col, 0.34); ctx.fill();
         ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1;
       });
@@ -320,37 +321,34 @@
       etiquettes.forEach(function (e) {
         ctx.font = police(e[5], e[6]); ctx.textAlign = e[3];
         var lt = ctx.measureText(e[0]).width, x0 = e[3] === 'right' ? e[1] - lt : e[1];
-        ctx.fillStyle = 'rgba(4, 3, 10, .78)'; arrondi(x0 - 4, e[2] - 7, lt + 8, 14, 4); ctx.fill();
+        ctx.fillStyle = 'rgba(0, 0, 0, .78)'; arrondi(x0 - 4, e[2] - 7, lt + 8, 14, 4); ctx.fill();
         ctx.fillStyle = e[4]; ctx.fillText(e[0], e[1], e[2]);
       });
       if (o.vwap) { ctx.font = police(600, 10); ctx.textAlign = 'left'; ctx.fillStyle = rgba(JAUNE, 0.95); ctx.fillText('VWAP', xOf(v.k) + 6, Y(v.cour.vwap) + 9); }
 
-      // les signaux du scanner : les divergences prix / CVD et les absorptions
-      var aff = function (i) { return borne((v.p - i - 1) / 1.2, 0, 1); };
+      // les signaux du scanner : les Delta Clash (prix / CVD) et les absorptions
+      var aff = function (i) { return borne((v.p - i - 1) / 1.2, 0, 1); }, clashs = [];
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W - axe - 2, H); ctx.clip();
       (o.signaux || []).forEach(function (s) {
         if (s.k === 'div') {
           var a = aff(s.i2); if (!a) return;
-          var col = s.dir < 0 ? VIOLET : MENTHE, off = s.dir < 0 ? -9 : 9, b1 = bougies[s.i1], b2 = bougies[s.i2];
-          var xa = xOf(s.i1), xz = xOf(s.i2), ya = Y(s.dir < 0 ? b1.h : b1.l) + off, yz = Y(s.dir < 0 ? b2.h : b2.l) + off;
+          var col = s.dir < 0 ? VIOLET : ROSE, off = s.dir < 0 ? -9 : 9, b1 = bougies[s.i1], b2 = bougies[s.i2];
+          var xz = xOf(s.i2), yz = Y(s.dir < 0 ? b2.h : b2.l) + off * 2.6, t = s.dir < 0 ? 1 : -1, sz = petit ? 4.5 : 5.5;
           ctx.globalAlpha = a;
-          ctx.strokeStyle = 'rgba(4, 3, 10, .85)'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xz, yz); ctx.stroke();
-          ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xz, yz); ctx.stroke();
-          ctx.fillStyle = rgba(col, 1); ctx.beginPath(); ctx.arc(xa, ya, 2.5, 0, 6.2832); ctx.arc(xz, yz, 2.5, 0, 6.2832); ctx.fill();
-          ctx.font = police(700, 10.5); ctx.textAlign = 'center'; ctx.fillText(s.dir < 0 ? 'DIV ▼' : 'DIV ▲', xz, yz + (s.dir < 0 ? -11 : 12));
-          if (cvdH) {                                   // la même comparaison sur le CVD : lui ne confirme pas
-            var ca = YC(b1.cvd), cz = YC(b2.cvd);
-            ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(xa, ca); ctx.lineTo(xz, cz); ctx.stroke();
-            ctx.beginPath(); ctx.arc(xa, ca, 2.2, 0, 6.2832); ctx.arc(xz, cz, 2.2, 0, 6.2832); ctx.fill();
-          }
+          ctx.beginPath(); ctx.moveTo(xz, yz + t * sz); ctx.lineTo(xz - sz, yz - t * sz * 0.85); ctx.lineTo(xz + sz, yz - t * sz * 0.85); ctx.closePath();
+          ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0, 0, 0, .9)'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = rgba(col, 1); ctx.fill(); ctx.lineJoin = 'miter';
+          ctx.font = police(650, 10); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; var tx = xz - sz - 4;   // le mot à gauche du repère
+          ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0, 0, 0, .8)'; ctx.lineWidth = 3; ctx.strokeText('Clash', tx, yz); ctx.lineJoin = 'miter';
+          ctx.fillText('Clash', tx, yz); ctx.textBaseline = 'alphabetic';
+          if (cvdH) clashs.push({ i1: s.i1, i2: s.i2, col: col, a: a });   // le CVD qui ne confirme pas : il pulse (dessiné avec le CVD)
           ctx.globalAlpha = 1; ctx.lineWidth = 1;
         } else {
           var ap = aff(s.i); if (!ap) return;
-          var cA = s.dir > 0 ? MENTHE : VIOLET, x = xOf(s.i), y = Y(s.niveau) + (s.dir > 0 ? 9 : -9), r = (petit ? 5 : 6) * rebond(ap), plein = v.p >= s.conf + 1;
+          var cA = s.dir > 0 ? ROSE : VIOLET, x = xOf(s.i), y = Y(s.niveau) + (s.dir > 0 ? 9 : -9), r = (petit ? 5 : 6) * rebond(ap), plein = v.p >= s.conf + 1;
           ctx.globalAlpha = ap;
           ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath();
-          ctx.strokeStyle = 'rgba(4, 3, 10, .9)'; ctx.lineWidth = 4; ctx.stroke();
-          ctx.fillStyle = plein ? rgba(cA, 1) : 'rgba(4, 3, 10, .85)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(0, 0, 0, .9)'; ctx.lineWidth = 4; ctx.stroke();
+          ctx.fillStyle = plein ? rgba(cA, 1) : 'rgba(0, 0, 0, .85)'; ctx.fill();
           ctx.strokeStyle = rgba(cA, 1); ctx.lineWidth = 1.6; ctx.stroke(); ctx.lineWidth = 1;
           if (!petit) { ctx.font = police(700, 10); ctx.textAlign = 'left'; ctx.fillStyle = rgba(cA, 1); ctx.fillText('ABS ' + s.vol, x + r + 4, y + 0.5); }
           ctx.globalAlpha = 1;
@@ -360,11 +358,20 @@
 
       // le CVD
       if (cvdH) {
-        ctx.font = police(600, 10.5); ctx.textAlign = 'left'; ctx.fillStyle = '#9A95B8'; ctx.fillText('CVD', 6, hautC + 6);
+        ctx.font = police(600, 10.5); ctx.textAlign = 'left'; ctx.fillStyle = '#A89BB4'; ctx.fillText('CVD', 6, hautC + 6);
         ctx.save(); ctx.beginPath(); ctx.rect(0, hautC, xD + bw, basC - hautC); ctx.clip();
         ctx.beginPath();
         for (i = i0; i <= v.k; i++) { var yv = YC(bg(i).cvd); if (i === i0) ctx.moveTo(xOf(i), yv); else ctx.lineTo(xOf(i), yv); }
         ctx.strokeStyle = rgba(LIGNE, 0.95); ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke(); ctx.lineWidth = 1;
+        // Delta Clash : le morceau de CVD qui ne confirme pas pulse (fixe en « mouvement réduit »)
+        var pu = calme ? 0.6 : 0.5 + 0.5 * Math.sin(Date.now() / 300);
+        clashs.forEach(function (c) {
+          var j0 = Math.max(c.i1, i0), j1 = Math.min(c.i2, v.k); if (j1 <= j0) return;
+          ctx.beginPath();
+          for (var j = j0; j <= j1; j++) { var yj = YC(bg(j).cvd); if (j === j0) ctx.moveTo(xOf(j), yj); else ctx.lineTo(xOf(j), yj); }
+          ctx.globalAlpha = c.a * (0.25 + 0.35 * pu); ctx.strokeStyle = rgba(c.col, 1); ctx.lineWidth = 4 + 5 * pu; ctx.lineCap = 'round'; ctx.stroke();
+          ctx.globalAlpha = c.a; ctx.lineWidth = 2; ctx.stroke(); ctx.lineCap = 'butt'; ctx.lineWidth = 1; ctx.globalAlpha = 1;
+        });
         ctx.restore();
       }
 
@@ -374,40 +381,40 @@
         var lx = 0, ly = 24, lw = 214, lh = 26 + der4.length * 21;
         ctx.fillStyle = 'rgba(7, 6, 15, .86)'; arrondi(lx, ly, lw, lh, 9); ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, .09)'; ctx.stroke();
-        ctx.font = police(600, 11); ctx.textAlign = 'left'; ctx.fillStyle = '#ECE9FB'; ctx.fillText('Gros trades', lx + 10, ly + 13);
-        ctx.font = police(500, 10.5); ctx.textAlign = 'right'; ctx.fillStyle = '#615C80'; ctx.fillText('≥ 20 contrats', lx + lw - 10, ly + 13); ctx.textAlign = 'left';
+        ctx.font = police(600, 11); ctx.textAlign = 'left'; ctx.fillStyle = '#F2ECF5'; ctx.fillText('Gros trades', lx + 10, ly + 13);
+        ctx.font = police(500, 10.5); ctx.textAlign = 'right'; ctx.fillStyle = '#6A5F75'; ctx.fillText('≥ 20 contrats', lx + lw - 10, ly + 13); ctx.textAlign = 'left';
         der4.forEach(function (gt, k) {
-          var yy = ly + 34 + k * 21, neuf = Math.max(0, 1 - (v.p - gt.t) * PERIODE / 1200), col = gt.q > 0 ? MENTHE : VIOLET;
+          var yy = ly + 34 + k * 21, neuf = Math.max(0, 1 - (v.p - gt.t) * PERIODE / 1200), col = gt.q > 0 ? ROSE : VIOLET;
           if (neuf > 0) { ctx.fillStyle = rgba(col, 0.18 * neuf); ctx.fillRect(lx + 4, yy - 10, lw - 8, 20); }
-          ctx.font = police(500, 11); ctx.textAlign = 'left'; ctx.fillStyle = '#9A95B8';
+          ctx.font = police(500, 11); ctx.textAlign = 'left'; ctx.fillStyle = '#A89BB4';
           ctx.fillText(heure(BASE + Math.floor(gt.t * 60)), lx + 10, yy);
           ctx.fillStyle = rgba(col, 1); ctx.font = police(650, 11); ctx.fillText(gt.q > 0 ? 'Achat' : 'Vente', lx + 70, yy);
           ctx.textAlign = 'right'; ctx.fillText(espace(gt.q), lx + 142, yy);
-          ctx.font = police(500, 11); ctx.fillStyle = '#ECE9FB'; ctx.fillText(prixTexte(gt.p), lx + lw - 10, yy);
+          ctx.font = police(500, 11); ctx.fillStyle = '#F2ECF5'; ctx.fillText(prixTexte(gt.p), lx + lw - 10, yy);
         });
       }
 
       // le dernier prix sur l'axe, et l'en-tête de la bougie en cours
       var der = v.cour, yd = Y(der.c), mont = der.c >= der.o;
-      ctx.fillStyle = rgba(mont ? MENTHE : VIOLET, 0.5); ctx.fillRect(xOf(v.k), Math.round(yd), xA - xOf(v.k), 1);
-      ctx.fillStyle = rgba(mont ? MENTHE : VIOLET, 1); arrondi(W - axe + 3, yd - 10, axe - 5, 20, 5); ctx.fill();
-      ctx.font = police(650, 11); ctx.textAlign = 'left'; ctx.fillStyle = '#04030A'; ctx.fillText(prixTexte(der.c), W - axe + 8, yd + 0.5);
-      ctx.font = police(650, 12); ctx.fillStyle = '#ECE9FB'; ctx.fillText('NQ · 1 min', 0, 10);
+      ctx.fillStyle = rgba(mont ? ROSE : VIOLET, 0.5); ctx.fillRect(xOf(v.k), Math.round(yd), xA - xOf(v.k), 1);
+      ctx.fillStyle = rgba(mont ? ROSE : VIOLET, 1); arrondi(W - axe + 3, yd - 10, axe - 5, 20, 5); ctx.fill();
+      ctx.font = police(650, 11); ctx.textAlign = 'left'; ctx.fillStyle = '#000000'; ctx.fillText(prixTexte(der.c), W - axe + 8, yd + 0.5);
+      ctx.font = police(650, 12); ctx.fillStyle = '#F2ECF5'; ctx.fillText('NQ · 1 min', 0, 10);
       if (!petit) {
         var delta = Math.round(der.cvd - bougies[v.k - 1].cvd), xt = 78;
         ctx.font = police(500, 11.5);
         [['O', der.o], ['H', der.h], ['B', der.l], ['C', der.c]].forEach(function (z) {
-          ctx.fillStyle = '#615C80'; ctx.fillText(z[0], xt, 10); xt += ctx.measureText(z[0]).width + 4;
-          ctx.fillStyle = '#9A95B8'; var t = prixTexte(z[1]); ctx.fillText(t, xt, 10); xt += ctx.measureText(t).width + 10;
+          ctx.fillStyle = '#6A5F75'; ctx.fillText(z[0], xt, 10); xt += ctx.measureText(z[0]).width + 4;
+          ctx.fillStyle = '#A89BB4'; var t = prixTexte(z[1]); ctx.fillText(t, xt, 10); xt += ctx.measureText(t).width + 10;
         });
-        ctx.fillStyle = rgba(delta >= 0 ? MENTHE : VIOLET, 1); ctx.fillText('Δ ' + (delta >= 0 ? '+' : '−') + Math.abs(delta), xt, 10);
+        ctx.fillStyle = rgba(delta >= 0 ? ROSE : VIOLET, 1); ctx.fillText('Δ ' + (delta >= 0 ? '+' : '−') + Math.abs(delta), xt, 10);
       }
     }
     return { init: init, avancer: avancer, dessiner: dessiner, lecture: lecture };
   }
 
   /* ================= 2. Le scanner : il pose ses signaux sur le graphique ================= */
-  // Les divergences prix / CVD (DIV ▲▼) et les absorptions (losange creux = en cours, plein = confirmée),
+  // Les Delta Clash prix / CVD (un repère « Clash », le CVD qui pulse) et les absorptions (losange creux = en cours, plein = confirmée),
   // avec le profil de volume (POC, VAH, VAL), deux niveaux clés et le CVD en dessous.
   var scanner = graphiqueOmegga({
     graine: 1312, debut: 70, n: 104, profil: true, cvd: true,
@@ -415,14 +422,14 @@
       [70, 24298], [76, 24305.5], [79, 24300], [84, 24282], [86, 24288], [90, 24277], [93, 24283], [97, 24290], [103, 24294]],
     cvdc: [[0, -60], [9, 40], [16, 10], [26, 120], [34, 260], [40, 180], [47, 380], [52, 470], [59, 640], [64, 480],
       [70, 530], [76, 555], [79, 470], [84, 190], [86, 255], [90, 280], [93, 350], [97, 430], [103, 470]],
-    corriger: function (B) {                          // des sommets et des creux nets pour les deux divergences
+    corriger: function (B) {                          // des sommets et des creux nets pour les deux Delta Clash
       var i;
       for (i = 52; i < 82; i++) B[i].h = Math.min(B[i].h, 24304.75);
       B[59].h = 24301.25; B[76].h = 24306.25;
       for (i = 80; i < 100; i++) B[i].l = Math.max(B[i].l, 24278.25);
       B[84].l = 24281.5; B[90].l = 24276.25;
     },
-    niveaux: [[24306.5, 'Haut Asie', 'Haut Asie', '255, 138, 101', true], [24277, 'QQQ 650 · mur des puts', 'Mur des puts', '236, 233, 251', false]],
+    niveaux: [[24306.5, 'Haut Asie', 'Haut Asie', '255, 138, 101', true], [24277, 'QQQ 650 · mur des puts', 'Mur des puts', '242, 236, 245', false]],
     signaux: [
       { k: 'abs', dir: 1, i: 40, niveau: 24265.75, conf: 42, vol: 214 },
       { k: 'div', dir: -1, i1: 59, i2: 76 },
@@ -433,15 +440,15 @@
     lecture: function (v) {
       var k = v.k;
       if (k > 93) return ['Absorption au creux', 'Les vendeurs sont absorbés sur le mur des puts : le losange est plein, le prix repart.'];
-      if (k > 90) return ['Divergence ▲ au creux', 'Le prix fait un plus bas, le CVD non : les vendeurs s\'essoufflent.'];
+      if (k > 90) return ['Delta Clash au creux', 'Le prix fait un plus bas, le CVD non : les vendeurs s\'essoufflent.'];
       if (k > 79) return ['Absorption au sommet', 'Des achats absorbés sous le haut d\'Asie : le losange est plein, c\'est confirmé.'];
-      if (k > 76) return ['Divergence ▼ au sommet', 'Le prix fait un plus haut, le CVD non : les acheteurs s\'essoufflent.'];
-      return ['Le prix monte vers le haut d\'Asie', 'Le scanner surveille les divergences et les absorptions.'];
+      if (k > 76) return ['Delta Clash au sommet', 'Le prix fait un plus haut, le CVD non : les acheteurs s\'essoufflent.'];
+      return ['Le prix monte vers le haut d\'Asie', 'Le scanner surveille les Delta Clash et les absorptions.'];
     }
   });
 
   /* ================= 3. Les gros trades en bulles, sur le graphique ================= */
-  // Une bulle par ordre au marché d'au moins 20 contrats (réglage d'Omegga), à son heure et à son prix : menthe = achat, violet = vente.
+  // Une bulle par ordre au marché d'au moins 20 contrats (réglage d'Omegga), à son heure et à son prix : rose = achat, violet = vente.
   // Comme sur le vrai NQ, il y en a peu en temps normal, et beaucoup plus aux moments qui comptent.
   // L'histoire : une cassure portée par de gros acheteurs, un gros vendeur au sommet, puis les acheteurs qui défendent la VWAP.
   var GROS = [[78, 0.35, 184, 'La cassure : 184 contrats achetés d\'un coup.'], [79, 0.7, 236, '236 contrats achetés au marché : plus il y en a, plus la bulle est grosse.'],
@@ -466,7 +473,7 @@
     lecture: function (v, gros) {
       var der = null;
       gros.forEach(function (g) { if (g.texte && g.t <= v.p) der = g; });
-      if (!der) return ['Les gros trades en bulles', 'Une bulle par gros ordre au marché : menthe = achat, violet = vente.'];
+      if (!der) return ['Les gros trades en bulles', 'Une bulle par gros ordre au marché : rose = achat, violet = vente.'];
       return [espace(der.q) + ' contrats ' + (der.q > 0 ? 'à l\'achat' : 'à la vente'), der.texte];
     }
   });

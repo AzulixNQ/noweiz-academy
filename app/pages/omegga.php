@@ -43,7 +43,7 @@ $formules = [
     ]],
     'pro' => ['Pro', 39.99, 399.0, 'Tout Basic, plus les signaux.', [
         'Tout ce qu\'a Basic',
-        'Divergences prix / CVD, et leur journal',
+        'Delta Clash (prix / CVD), et leur journal',
         'Absorption confirmée par le prix',
         'Heatmap du carnet et icebergs',
         'LVN et Flow Zones',
@@ -53,7 +53,7 @@ $formules = [
     'max' => ['Max', 59.99, 599.0, "Tout Pro, plus l'analyse de tes trades.", [
         'Tout ce qu\'a Pro',
         'Swing Flow : les jambes du marché, avec leur CVD',
-        'Zones de confluence avec un score',
+        'Stack Zones avec un score',
         'Replay bougie par bougie',
         '« Mes stats » sur tes trades',
         "2 mois de trades un par un, puis jusqu'à 6 mois à la minute",
@@ -66,8 +66,8 @@ $fonctions = [
         ['Le footprint', 'Les achats et les ventes à chaque prix de la bougie, et les déséquilibres entre les deux.', 'Les 3 formules'],
         ['Le delta et le CVD', 'Qui a été le plus agressif, bougie par bougie et depuis le début de la séance.', 'Les 3 formules'],
         ['Les gros trades', 'Une bulle par gros ordre au marché, à son prix, plus grosse quand il y a plus de contrats.', 'Les 3 formules'],
-        ['Heavy Prints', 'Un rond avec le nombre de contrats là où il s\'est beaucoup échangé à un prix dans une bougie : vert si les acheteurs ont dominé, violet si ce sont les vendeurs.', 'Les 3 formules'],
-        ['Les divergences', 'Le prix fait un nouveau sommet, le CVD non : Omegga trace le trait, et tu notes ce que tu en fais.', 'Pro et Max'],
+        ['Heavy Prints', 'Un rond avec le nombre de contrats là où il s\'est beaucoup échangé à un prix dans une bougie : rose si les acheteurs ont dominé, violet si ce sont les vendeurs.', 'Les 3 formules'],
+        ['Delta Clash', 'Le prix fait un nouveau sommet, le CVD non : Omegga pose un repère sur la bougie et fait pulser le CVD, et tu notes ce que tu en fais.', 'Pro et Max'],
         ["L'absorption", "Des ordres agressifs qui tapent un niveau sans le faire céder, marqués d'un losange.", 'Pro et Max'],
     ]],
     ['Voir le carnet', [
@@ -82,7 +82,7 @@ $fonctions = [
         ['Les niveaux de la veille et de la nuit', 'Le haut et le bas de l\'Asie et de Londres, la clôture et le POC de la veille.', 'Les 3 formules'],
         ['Les LVN', 'Les prix où il s\'est peu échangé, que le marché traverse vite.', 'Pro et Max'],
         ['Flow Zones', 'Les déséquilibres empilés et les gros volumes à un prix, prolongés tant que le prix ne les a pas cassés : il peut revenir les tester.', 'Pro et Max'],
-        ['Les confluences', 'Les zones où plusieurs niveaux se rejoignent, avec un score.', 'Max'],
+        ['Stack Zones', 'Les zones où plusieurs niveaux se rejoignent, avec un score.', 'Max'],
         ['Swing Flow', 'Les jambes du marché tracées toutes seules : sommets et creux confirmés, HH / HL / LH / LL, points, durée et CVD de chaque jambe, Fibonacci. Une lecture, pas un signal.', 'Max'],
     ]],
     ['Trader et progresser', [
@@ -196,7 +196,7 @@ if (!headers_sent()) entetes_securite();
               <button type="button" data-scene="2" aria-pressed="false"><span>Gros trades</span><i aria-hidden="true"></i></button>
             </div>
             <canvas class="om-toile" aria-hidden="true"></canvas>
-            <img class="om-capture" src="/assets/img/omegga-apercu.webp" width="1600" height="900" decoding="async" alt="Omegga : deux graphiques du NQ en footprint, le TPO, les niveaux gamma et les options du QQQ.">
+            <img class="om-capture" src="/assets/img/omegga-apercu.webp" width="1600" height="900" decoding="async" alt="Omegga : deux graphiques du NQ (1 minute et 200 ticks) avec les jambes du marché et le CVD, et le TPO.">
             <p class="carte om-lecture verre" data-om-lecture aria-live="polite"><small>Ce qu'on y voit</small><b>Les acheteurs montent</b><span>Ils prennent les ventes, niveau après niveau.</span></p>
             <figcaption class="om-legende"><span class="om-legende-vif">Le DOM, le scanner et les gros trades d'Omegga, dessinés pour l'exemple : les chiffres sont inventés.</span><span class="om-legende-fixe">Capture d'Omegga, avec des données simulées.</span></figcaption>
           </figure>

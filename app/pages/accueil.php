@@ -402,7 +402,7 @@ if (!headers_sent()) {
             <button type="button" data-scene="2" aria-pressed="false"><span>Gros trades</span><i aria-hidden="true"></i></button>
           </div>
           <canvas class="om-toile" aria-hidden="true"></canvas>
-          <img class="om-capture" src="/assets/img/omegga-apercu.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Omegga : deux graphiques du NQ en footprint, le TPO, les niveaux gamma et les options du QQQ.">
+          <img class="om-capture" src="/assets/img/omegga-apercu.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Omegga : deux graphiques du NQ (1 minute et 200 ticks) avec les jambes du marché et le CVD, et le TPO.">
           <p class="carte om-lecture verre" data-om-lecture aria-live="polite"><small>Ce qu'on y voit</small><b>Les acheteurs montent</b><span>Ils prennent les ventes, niveau après niveau.</span></p>
           <figcaption class="om-legende"><span class="om-legende-vif">Le DOM, le scanner et les gros trades d'Omegga, dessinés pour l'exemple : les chiffres sont inventés.</span><span class="om-legende-fixe">Capture d'Omegga, avec des données simulées.</span></figcaption>
         </figure>
