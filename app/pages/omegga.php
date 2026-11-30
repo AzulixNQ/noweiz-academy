@@ -105,7 +105,7 @@ $etapes = [
 $tuto = [
     'video' => '/assets/video/omegga-installation.mp4',
     'affiche' => '/assets/img/omegga-installation.jpg',
-    'version' => '5',                 // à changer à chaque nouvelle vidéo : la vidéo est gardée 7 jours par les navigateurs
+    'version' => '6',                 // à changer à chaque nouvelle vidéo : la vidéo est gardée 7 jours par les navigateurs
     'duree' => '14 min',
     'chapitres' => [[0, 'Ce qu\'il te faut'], [57, 'Ton abonnement'], [141, 'Ta clé'], [198, 'Tu as déjà une clé ?'], [325, 'L\'installation'], [419, 'Quantower'], [636, 'Lancer et activer'], [722, 'Au quotidien']],
 ];
