@@ -131,7 +131,8 @@ if (!headers_sent()) entetes_securite();
 <meta property="og:image" content="<?= e(url_site('/assets/img/omegga-apercu.webp')) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="<?= e(url_site('/omegga')) ?>">
-<link rel="icon" href="/assets/icone.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/logo-nw-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/assets/img/logo-nw-180.png">
 <link rel="preload" href="/assets/fonts/nojah-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(version_fichier('/assets/v2.css')) ?>">
 <script src="<?= e(version_fichier('/assets/rubans.js')) ?>" defer></script>
@@ -148,7 +149,7 @@ if (!headers_sent()) entetes_securite();
 <div class="page">
 <header class="haut">
   <div class="cadre haut-in">
-    <a class="marque" href="/"><img src="/assets/icone.svg" alt="" width="28" height="28"><?= e($nom) ?></a>
+    <a class="marque" href="/"><img src="/assets/img/logo-nw.png" alt="" width="32" height="32"><?= e($nom) ?></a>
 <?php if (reglage('test')): ?>
     <span class="etiquette">Version de test</span>
 <?php endif; ?>

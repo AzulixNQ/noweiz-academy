@@ -105,7 +105,8 @@ function page_debut(string $titre, array $o = []): void
 <?php endif; ?>
 <meta name="theme-color" content="#050606">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="/assets/icone.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/logo-nw-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/assets/img/logo-nw-180.png">
 <link rel="preload" href="/assets/fonts/nojah-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(version_fichier('/assets/maquette.css')) ?>">
 <link rel="stylesheet" href="<?= e(version_fichier('/assets/comptes.css')) ?>">
