@@ -94,7 +94,16 @@ html:not([data-rubans]) body::before { content: ""; position: fixed; inset: 0; z
 .hero-texte { position: relative; max-width: 620px; }
 /* une ombre douce sous le texte : il reste lisible quand un ruban passe derrière */
 .hero-texte::before { content: ""; position: absolute; z-index: -1; inset: -14% -22% -18% -40%; background: radial-gradient(closest-side, rgba(5, 6, 6, .8), rgba(5, 6, 6, .52) 55%, transparent); pointer-events: none; }
-.hero .etat { margin-bottom: 30px; }
+/* 02/12 : le Discord visible dès l'ouverture du lien (avant : seulement sous le compte à rebours, hors du premier écran sur téléphone) */
+.hero-pastilles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 30px; }
+.etat-discord { color: var(--encre); text-decoration: none; border-color: rgba(114, 125, 255, .5); background: rgba(88, 101, 242, .16); transition: border-color .2s, background-color .2s; }
+.etat-discord .reseau-ico { color: #9AA3FF; }
+.etat-discord:hover { border-color: rgba(140, 150, 255, .8); background: rgba(88, 101, 242, .26); }
+.etat-discord:focus-visible, .haut-discord:focus-visible { outline: 2px solid var(--citron); outline-offset: 2px; }
+@media (pointer: coarse) { .etat-discord { min-height: 44px; } }   /* au doigt : une cible d'au moins 44 px */
+.haut-discord { gap: 8px; }
+.haut-discord .reseau-ico { color: #9AA3FF; }
+@media (max-width: 559px) { .haut-discord { display: none; } }   /* sur téléphone, la place manque dans la barre du haut : la pastille du premier écran le montre */
 .titre { font-size: clamp(40px, 3.3vw + 22px, 76px); font-weight: 470; font-stretch: 112%; line-height: .98; letter-spacing: -.045em; }
 .titre span { display: block; white-space: nowrap; }
 .titre .deux { color: var(--argent); }

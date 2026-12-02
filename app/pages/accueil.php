@@ -130,6 +130,7 @@ if (!headers_sent()) {
       <a href="#apercu">L'espace élève</a>
       <a href="#formateurs">Les formateurs</a>
     </nav>
+    <a class="bouton bouton-verre bouton-petit haut-discord" href="<?= e((string) reglage('discord')) ?>" target="_blank" rel="noopener"><svg class="reseau-ico" aria-hidden="true"><use href="#i-discord"/></svg>Discord</a>
 <?php if ($compte !== null): ?>
     <a class="bouton bouton-verre bouton-petit" href="/espace">Mon espace</a>
 <?php else: ?>
@@ -146,7 +147,10 @@ if (!headers_sent()) {
     <div class="cadre">
       <div class="hero-grille">
         <div class="hero-texte">
-          <p class="etat"><i class="pouls" aria-hidden="true"></i>La liste d'attente est ouverte</p>
+          <div class="hero-pastilles">
+            <p class="etat"><i class="pouls" aria-hidden="true"></i>La liste d'attente est ouverte</p>
+            <a class="etat etat-discord" href="<?= e((string) reglage('discord')) ?>" target="_blank" rel="noopener"><svg class="reseau-ico" aria-hidden="true"><use href="#i-discord"/></svg>Rejoindre le Discord</a>
+          </div>
           <h1 class="titre"><span>L'order flow</span> <span>avec Nojah,</span> <span class="deux">l'ICT</span> <span class="deux">avec Weizix.</span></h1>
           <p class="chapo">Une formation en cohorte, avec ta promo. Les modules s'ouvrent un par un, tu valides chacun par un quiz, et les lives se passent sur Discord.</p>
 <?php if ($fin === false): ?>
