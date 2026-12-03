@@ -95,11 +95,11 @@ $fonctions = [
 
 $etapes = [
     ['Prends ta formule', 'Au mois, les 48 premières heures sont gratuites. Ta clé de licence arrive tout de suite, sur Whop.'],
-    ['Télécharge Omegga', 'Sur Whop, dans ta page Omegga : copie ta clé, clique sur « Download », colle-la et télécharge le kit.'],
+    ['Télécharge Omegga', 'Copie ta clé sur Whop, puis colle-la sur la page Télécharger du site d\'Omegga : le kit part tout de suite, avec ta clé dedans.'],
     ['Installe-le', 'Extrais le zip, puis double-clique sur « Installer Omegga ». Si Windows prévient : « Informations complémentaires », puis « Exécuter quand même ».'],
     ['Connecte Quantower', 'Avec les identifiants Rithmic de ta prop firm et la connexion automatique au démarrage. Dans « Connection settings », coche « Enable \'Market by Order\' (MBO) mode », puis reconnecte-toi : sans lui, la heatmap et le carnet restent vides.'],
     ['Ajoute le pont', 'Sur un graphique NQ ou MNQ (contrat en cours), ajoute l\'indicateur « Omegga Bridge », puis enregistre ton espace de travail.'],
-    ['Lance Omegga et colle ta clé', 'Double-clique sur l\'icône Omegga : elle ouvre Quantower s\'il est fermé. Colle ta clé, clique sur « Activer ».'],
+    ['Lance Omegga', 'Double-clique sur l\'icône Omegga : elle ouvre Quantower s\'il est fermé. Omegga s\'active tout seul avec la clé du kit ; s\'il te la demande, colle-la et clique sur « Activer ».'],
 ];
 // la vidéo d'installation : ses chapitres (en secondes), pour aller directement à une étape
 $tuto = [
@@ -140,6 +140,9 @@ if (!headers_sent()) entetes_securite();
 <script src="<?= e(version_fichier('/assets/omegga.js')) ?>" defer></script>
 <script src="<?= e(version_fichier('/assets/omegga-vente.js')) ?>" defer></script>
 <script src="<?= e(version_fichier('/assets/omegga-tuto.js')) ?>" defer></script>
+<?php if (!reglage('test')): ?>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c4849740fbf447d280e8785637ef91bf"}'></script>
+<?php endif; ?>
 </head>
 <body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -266,7 +269,8 @@ if (!headers_sent()) entetes_securite();
 <?php endforeach; ?>
       </div>
       <div class="formules-pied">
-        <p>Prix TTC. Paiement par carte, Apple Pay ou Google Pay, sécurisé par Whop. Une clé de licence pour 1 PC, livrée tout de suite ; mises à jour automatiques ; en français ou en anglais.</p>
+        <p>Prix TTC. Paiement par carte, Apple Pay ou Google Pay, sécurisé par Whop : ton e-mail suffit pour y créer ton compte. Une clé de licence pour 1 PC, livrée tout de suite dans ta page Omegga sur Whop ; mises à jour automatiques ; en français ou en anglais.</p>
+        <p>Ensuite, colle ta clé sur la page <a href="https://azulixnq.github.io/omegga/telecharger.html" rel="noopener">Télécharger Omegga</a> : le kit part tout de suite, et Omegga s'active tout seul au premier lancement.</p>
         <p>Au mois, les 48 premières heures sont gratuites : tu ne paies rien le jour de l'inscription, Whop te prévient par e-mail environ 24&nbsp;h avant le premier paiement, et tu peux annuler avant depuis ton compte Whop. Un essai par personne.</p>
         <p>Sans engagement : tu arrêtes ton abonnement quand tu veux depuis ton compte Whop, et Omegga marche jusqu'à la fin de la période payée. Ta clé arrive dès le paiement : pour ça, tu renonces au délai de rétractation de 14 jours (on te le demande au paiement).</p>
       </div>
@@ -314,7 +318,7 @@ if (!headers_sent()) entetes_securite();
       <div class="faq">
         <details open><summary>Le −10&nbsp;% dure combien de temps&nbsp;?</summary><p>À vie : il s'applique à chaque renouvellement, au mois comme à l'année, tant que ton abonnement reste actif. Le code <?= e($code) ?> est déjà mis quand tu cliques sur « Choisir ». S'il n'apparaît pas au paiement, tape-le dans « Code promo ».</p></details>
         <details><summary>Comment marche l'essai gratuit&nbsp;?</summary><p>Il existe sur les formules au mois. Tu mets ta carte, mais rien n'est prélevé pendant 48&nbsp;h : tu as Omegga en entier, avec ta clé. Whop t'envoie un rappel environ 24&nbsp;h avant le premier paiement. Pour ne pas continuer, annule depuis ton compte Whop avant la fin des 48&nbsp;h. Un essai par personne.</p></details>
-        <details><summary>On m'a donné une clé, je n'ai rien acheté&nbsp;?</summary><p>Une clé qui commence par OMEGGA- (bêta-testeur, partenaire, cadeau) suffit : pas d'abonnement ni de compte Whop. Ouvre <b>omegga.azulix.workers.dev</b> dans Chrome, colle ta clé, télécharge le kit, puis installe Omegga et colle la même clé au lancement. Elle a sa formule et sa durée, par exemple Max pendant 1&nbsp;an. Tout est dans le chapitre « Tu as déjà une clé ? » de la vidéo.</p></details>
+        <details><summary>On m'a donné une clé, je n'ai rien acheté&nbsp;?</summary><p>Une clé qui commence par OMEGGA- (bêta-testeur, partenaire, cadeau) suffit : pas d'abonnement ni de compte Whop. Colle-la sur la page <a href="https://azulixnq.github.io/omegga/telecharger.html" rel="noopener">Télécharger Omegga</a> : le kit part, puis installe Omegga ; il s'active tout seul avec cette clé. Elle a sa formule et sa durée, par exemple Max pendant 1&nbsp;an. Tout est dans le chapitre « Tu as déjà une clé ? » de la vidéo.</p></details>
         <details><summary>Ça marche avec ma prop firm&nbsp;?</summary><p>Omegga marche avec tout compte connecté par Rithmic qui a les données du CME, comme les comptes de Lucid Trading. Avant de trader avec, vérifie les règles de ta prop firm sur les logiciels tiers.</p></details>
         <details><summary>Et sur Mac&nbsp;?</summary><p>Non : Omegga tourne sur Windows 10 ou 11, comme Quantower.</p></details>
         <details><summary>Omegga passe des ordres tout seul&nbsp;?</summary><p>Non. Il ne prend aucune décision : c'est toi qui passes tes ordres, sur le graphique ou le DOM. Le trading réel est désactivé au départ, et le copieur ne fait que recopier tes ordres sur tes autres comptes.</p></details>

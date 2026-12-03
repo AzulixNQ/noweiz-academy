@@ -29,6 +29,7 @@ $test = (bool) reglage('test');
 
   <h2>Les témoins (cookies)</h2>
   <p>Deux ou trois petits fichiers, tous nécessaires : un pour ta connexion, un pour protéger les formulaires, un pour afficher un message d'une page à la suivante. Aucun ne sert à te suivre : il n'y a donc pas de bandeau à accepter.</p>
+  <p>Pour compter ses visites, le site utilise Cloudflare Web Analytics, sans témoin ni identifiant : des totaux par page, pays, navigateur et site d'origine, qui ne permettent pas de te reconnaître ni de te suivre d'un site à l'autre.</p>
 
   <h2>Qui y a accès</h2>
   <p>L'équipe de <?= e((string) reglage('nom')) ?>. Les informations sont gardées chez OVHcloud, l'hébergeur du site, en France ; les e-mails partent de ses serveurs. OVHcloud n'a pas le droit de s'en servir pour son propre compte.</p>

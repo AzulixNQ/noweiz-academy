@@ -116,6 +116,9 @@ function page_debut(string $titre, array $o = []): void
 <?php if (str_starts_with(chemin(), '/formateur')): ?>
 <script src="<?= e(version_fichier('/assets/formateur.js')) ?>" defer></script>
 <?php endif; ?>
+<?php if (!reglage('test')): ?>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c4849740fbf447d280e8785637ef91bf"}'></script>
+<?php endif; ?>
 </head>
 <body>
 <a class="saut" href="#contenu">Aller au contenu</a>

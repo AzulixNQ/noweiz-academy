@@ -106,6 +106,9 @@ if (!headers_sent()) {
 <?php if (is_array(reglage('omegga')) && !empty(reglage('omegga')['visible'])): ?>
 <script src="<?= e(version_fichier('/assets/omegga.js')) ?>" defer></script>
 <?php endif; ?>
+<?php if (!reglage('test')): ?>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c4849740fbf447d280e8785637ef91bf"}'></script>
+<?php endif; ?>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
