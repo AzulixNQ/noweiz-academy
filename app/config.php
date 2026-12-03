@@ -47,7 +47,7 @@ return [
             'pro' => ['mois' => 'plan_jzrkJK4KNKwv5', 'an' => 'plan_JMDmqMUlaQuFO'],
             'max' => ['mois' => 'plan_eTq4cgsAyOqK2', 'an' => 'plan_S6znye1goRs4o'],
         ],
-        'contact' => 'omegga.support@proton.me',
+        'contact' => 'support@omegga.app',
     ],
 
     // La page d'accueil (liste d'attente). ouverture : vide = « 2027 » ; une date (ex. '2027-01-11T18:00:00+01:00') = compte à rebours.
