@@ -30,6 +30,7 @@ function texte_annonce(string $code, string $detail = ''): ?array
         'compte-cree' => ['ok', "Ton compte est créé. On t'a envoyé un e-mail pour confirmer ton adresse : regarde aussi dans les indésirables."],
         'compte-cree-sans-mail' => ['info', "Ton compte est créé. L'e-mail de confirmation n'est pas parti : tu peux le renvoyer depuis « Mon compte »."],
         'deconnecte' => ['ok', 'Tu es déconnecté.'],
+        'session-remplacee' => ['info', 'Ton compte vient de se connecter sur un autre appareil : une seule connexion à la fois est possible. Reconnecte-toi pour continuer ici.'],
         'profil' => ['ok', "C'est enregistré."],
         'email-change' => ['ok', "Ton adresse est changée. On t'a envoyé un e-mail pour la confirmer."],
         'email-change-sans-mail' => ['info', "Ton adresse est changée. L'e-mail de confirmation n'est pas parti : renvoie-le depuis cette page."],
@@ -212,7 +213,7 @@ function page_fin(array $o = []): void
 <footer class="foot">
   <div class="wrap foot-in">
     <p>© <?= date('Y') ?> <?= e((string) reglage('nom')) ?>.<?= reglage('test') ? ' Version de test : rien ici n\'est encore ouvert au public.' : '' ?></p>
-    <p class="foot-links"><a href="/">Le site</a><a href="/confidentialite">Confidentialité</a><a href="/mentions-legales">Mentions légales</a></p>
+    <p class="foot-links"><a href="/">Le site</a><a href="/conditions">Conditions d'utilisation</a><a href="/confidentialite">Confidentialité</a><a href="/mentions-legales">Mentions légales</a></p>
   </div>
 </footer>
 </body>

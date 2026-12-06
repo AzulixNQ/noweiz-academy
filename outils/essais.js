@@ -13,7 +13,7 @@ process.env.NA_VIDEO_ESSAI = process.env.NA_VIDEO_ESSAI || path.join(racine, '..
 const donnees = fs.mkdtempSync(path.join(os.tmpdir(), 'na-essais-'));
 const captures = process.argv[2] === 'captures' ? (process.env.NA_CAPTURES || path.join(donnees, 'captures')) : null;
 const mdp = () => 'essai ' + crypto.randomBytes(9).toString('base64url');
-const M = { alice: mdp(), bob: mdp(), bob2: mdp(), bob3: mdp(), carol: mdp() };
+const M = { alice: mdp(), bob: mdp(), bob2: mdp(), bob3: mdp(), carol: mdp(), dan: mdp() };
 
 let ok = 0; const rates = [];
 function verif(cond, quoi) { if (cond) { ok++; } else { rates.push(quoi); console.log('  RATÉ : ' + quoi); } }
@@ -448,13 +448,32 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     await envoyer(alice, 'form:has(input[value=inviter]) button[type=submit]');
     const eleve = await fenetre();
     await eleve.goto(await alice.inputValue('#lien-invitation'));
-    await inscrire(eleve, 'Dan', 'dan@exemple.fr', mdp());
+    await inscrire(eleve, 'Dan', 'dan@exemple.fr', M.dan);
     for (const ch of ['/admin/liste-attente', '/admin/liste-attente.csv']) {
       const rr = await eleve.goto(URL + ch);
       verif(rr.status() === 403, ch + ' refusé à une élève');
     }
     await eleve.goto(URL + '/espace');
     verif(!(await eleve.locator('.side-nav').innerText()).includes('Liste d\'attente'), 'le menu de l\'élève n\'a pas « Liste d\'attente »');
+    // une seule connexion à la fois pour un élève (conditions d'utilisation) ; l'équipe garde ses appareils
+    const eleve2 = await fenetre();
+    await connecter(eleve2, 'dan@exemple.fr', M.dan);
+    verif(new (require('url').URL)(eleve2.url()).pathname === '/espace', 'l\'élève se connecte sur un 2e appareil');
+    await eleve.goto(URL + '/espace');
+    verif(new (require('url').URL)(eleve.url()).pathname === '/connexion' && (await texte(eleve)).includes('une seule connexion à la fois'), 'le 1er appareil de l\'élève est déconnecté, avec un message');
+    await eleve.goto(URL + '/espace');
+    verif(!(await texte(eleve)).includes('une seule connexion à la fois'), 'le message ne revient pas');
+    await connecter(eleve, 'dan@exemple.fr', M.dan);
+    await eleve2.goto(URL + '/espace');
+    verif(new (require('url').URL)(eleve2.url()).pathname === '/connexion', 'et inversement : le 2e appareil est déconnecté');
+    const alice2 = await fenetre();
+    await connecter(alice2, 'alice@exemple.fr', M.alice);
+    await alice.goto(URL + '/admin');
+    verif(new (require('url').URL)(alice.url()).pathname === '/admin', 'l\'administrateur reste connecté sur ses deux appareils');
+    await alice2.close();
+    await eleve.goto(URL + '/conditions');
+    t = await texte(eleve);
+    verif(t.includes('Une seule connexion à la fois') && t.includes('Il est interdit de les enregistrer') && t.includes('sans remboursement'), 'conditions d\'utilisation : compte personnel, interdiction d\'enregistrer, sanction');
     r = await fetch(URL + '/admin/liste-attente.csv', { redirect: 'manual' });
     verif(r.status === 303, 'export refusé sans connexion');
     // téléphone et pages légales

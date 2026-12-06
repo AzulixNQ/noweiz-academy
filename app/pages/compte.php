@@ -96,7 +96,7 @@ if (methode() === 'POST') {
     }
 }
 
-$autres = (int) valeur('SELECT COUNT(*) FROM sessions WHERE compte_id = ? AND id <> ? AND expire_le > ?', [$id, $session_id, time()]);
+$autres = (int) valeur('SELECT COUNT(*) FROM sessions WHERE compte_id = ? AND id <> ? AND expire_le > ? AND csrf <> ?', [$id, $session_id, time(), SESSION_REMPLACEE]);
 $aide_mdp = reglage('mdp_min') . ' caractères ou plus. Une phrase que tu retiens marche très bien.';
 
 page_debut('Mon compte', ['zone' => 'app', 'courant' => 'compte']);

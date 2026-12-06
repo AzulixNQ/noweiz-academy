@@ -78,6 +78,7 @@ page_debut('Créer ton compte');
       <div class="piege" aria-hidden="true"><label for="c-site">Ne remplis pas ce champ</label><input id="c-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
       <button type="submit" class="btn btn-main btn-full">Créer mon compte</button>
     </form>
+    <p class="auth-note">En créant ton compte, tu acceptes les <a href="/conditions">conditions d'utilisation</a> : ton compte est personnel (une seule connexion à la fois) et les vidéos ne s'enregistrent pas, ne se partagent pas.</p>
     <p class="auth-note">On garde ton prénom, ton e-mail et ton pseudo Discord pour faire marcher ton compte, rien d'autre. Tu peux le supprimer quand tu veux depuis « Mon compte ». <a href="/confidentialite">En savoir plus</a></p>
   </section>
   <p class="auth-under">Déjà un compte ? <a href="/connexion">Se connecter</a></p>

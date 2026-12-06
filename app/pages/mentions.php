@@ -29,7 +29,7 @@ page_debut('Mentions légales');
   <p>Le trading comporte un risque de perte, qui peut dépasser la somme engagée sur certains produits. <?= e((string) reglage('nom')) ?> est une formation : Nojah et Weizix y partagent leur méthode, pas des conseils en investissement. Les payouts montrés sont ceux de Nojah et Weizix, qui tradent ensemble sur les mêmes comptes ; ils ne promettent aucun résultat à qui que ce soit.</p>
 
   <h2>Contenus</h2>
-  <p>Les textes, les vidéos et les images du site appartiennent à <?= e((string) reglage('nom')) ?> ou à leurs auteurs. Ils ne peuvent pas être repris sans accord.</p>
+  <p>Les textes, les vidéos et les images du site appartiennent à <?= e((string) reglage('nom')) ?> ou à leurs auteurs. Ils ne peuvent pas être repris sans accord. Les règles d'usage de la formation sont dans les <a href="/conditions">conditions d'utilisation</a>.</p>
 
   <p><a class="btn btn-line" href="/">Revenir au site</a></p>
 </main>

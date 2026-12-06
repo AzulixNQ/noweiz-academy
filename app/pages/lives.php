@@ -23,6 +23,7 @@ page_debut('Lives et replays', ['zone' => 'app', 'courant' => 'lives']);
       <div class="lesson-main">
         <video class="player-vrai" controls preload="metadata" playsinline controlslist="nodownload noremoteplayback" disablepictureinpicture
                src="<?= e(lien_video($compte, 'r', (int) $replay['id'])) ?>" aria-label="Replay : <?= e($replay['titre']) ?>"></video>
+        <p class="hint video-regle">Vidéo réservée à ton compte. L'enregistrer ou la partager entraîne la fermeture du compte, sans remboursement. <a href="/conditions">Conditions d'utilisation</a></p>
         <div>
           <h2 id="r-titre">Replay · <?= e($replay['titre']) ?></h2>
           <p class="lecon-texte">Live du <?= e(date_fr((int) $replay['debut'], true)) ?><?= $replay['replay_duree'] ? ', ' . e(duree_video((int) $replay['replay_duree'])) : '' ?>.</p>

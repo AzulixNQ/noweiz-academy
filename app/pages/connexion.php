@@ -48,6 +48,7 @@ page_debut('Connexion', ['courant' => 'connexion']);
       <button type="submit" class="btn btn-main btn-full">Me connecter</button>
     </form>
     <p class="auth-alt"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
+    <p class="auth-note">Une seule connexion à la fois : te connecter ici déconnecte ton compte de tes autres appareils.</p>
   </section>
 <?php if ($premier): ?>
   <p class="auth-under">Aucun compte n'existe encore. <a href="/inscription">Créer le premier compte</a></p>

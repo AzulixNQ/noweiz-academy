@@ -62,6 +62,7 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
 <?php if (fichier_video($l['video']) !== null): ?>
         <video class="player-vrai" controls preload="metadata" playsinline controlslist="nodownload noremoteplayback" disablepictureinpicture
                src="<?= e(lien_video($compte, 'l', (int) $l['id'])) ?>" aria-label="Vidéo de la leçon <?= (int) $l['numero'] ?>"></video>
+        <p class="hint video-regle">Vidéo réservée à ton compte. L'enregistrer ou la partager entraîne la fermeture du compte, sans remboursement. <a href="/conditions">Conditions d'utilisation</a></p>
 <?php else: ?>
         <div class="player player-vide"><p>La vidéo de cette leçon n'est pas encore en ligne.</p></div>
 <?php endif; ?>

@@ -20,6 +20,7 @@ $pages = [
     '/nouveau-mot-de-passe' => 'mdp_nouveau',
     '/confidentialite' => 'confidentialite',
     '/mentions-legales' => 'mentions',
+    '/conditions' => 'conditions',
     '/liste-attente/confirmer' => 'liste_confirmer',
     '/liste-attente/desinscription' => 'liste_desinscription',
     '/admin/liste-attente' => 'admin_liste',

@@ -29,6 +29,13 @@ function session_courante(): ?array
         effacer_temoin('session');
         return null;
     }
+    // Le compte s'est connecté sur un autre appareil (une seule connexion à la fois pour un élève) : on le dit, une fois.
+    if ($l['csrf'] === SESSION_REMPLACEE) {
+        requete('DELETE FROM sessions WHERE id = ?', [$l['session_id']]);
+        effacer_temoin('session');
+        annoncer('session-remplacee');
+        return null;
+    }
     // On prolonge au plus une fois par jour : pas d'écriture à chaque page.
     if ($maintenant - (int) $l['session_vue'] > 86400) {
         $duree = (int) reglage('session_jours') * 86400;
@@ -44,12 +51,22 @@ function compte_courant(): ?array
     return session_courante();
 }
 
+/* Une seule connexion à la fois pour un élève (conditions d'utilisation) : quand il se connecte, ses autres appareils
+   sont déconnectés. Leur ligne est gardée 7 jours, marquée, pour leur dire pourquoi à la page suivante.
+   L'équipe (administrateur, formateur) garde ses connexions sur plusieurs appareils. */
+const SESSION_REMPLACEE = 'remplacee';
+
 function ouvrir_session(int $compte_id): void
 {
     $maintenant = time();
     $duree = (int) reglage('session_jours') * 86400;
     $jeton = bin2hex(random_bytes(32));
     requete('DELETE FROM sessions WHERE expire_le < ?', [$maintenant]);
+    $role = (string) valeur('SELECT role FROM comptes WHERE id = ?', [$compte_id]);
+    if (!in_array($role, ['admin', 'formateur'], true)) {
+        requete('UPDATE sessions SET csrf = ?, expire_le = ? WHERE compte_id = ? AND csrf <> ?',
+            [SESSION_REMPLACEE, $maintenant + 7 * 86400, $compte_id, SESSION_REMPLACEE]);
+    }
     requete(
         'INSERT INTO sessions (compte_id, jeton, csrf, cree_le, vu_le, expire_le) VALUES (?, ?, ?, ?, ?, ?)',
         [$compte_id, empreinte($jeton), bin2hex(random_bytes(32)), $maintenant, $maintenant, $maintenant + $duree]
