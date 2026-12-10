@@ -59,6 +59,8 @@ function texte_annonce(string $code, string $detail = ''): ?array
         'lecon-supprimee' => ['ok', 'Leçon effacée.'],
         'video-en-ligne' => ['ok', 'Vidéo en ligne : les élèves la voient déjà.'],
         'video-retiree' => ['ok', 'Vidéo retirée.'],
+        'diapo-en-ligne' => ['ok', 'Diapo en ligne, sous la vidéo.'],
+        'diapo-retiree' => ['ok', 'Diapo retirée.'],
         'question-enregistree' => ['ok', 'Question enregistrée.'],
         'question-supprimee' => ['ok', 'Question effacée.'],
         'live-cree' => ['ok', 'Live programmé : il apparaît chez les élèves de la cohorte.'],
@@ -116,6 +118,9 @@ function page_debut(string $titre, array $o = []): void
 <script src="<?= e(version_fichier('/assets/comptes.js')) ?>" defer></script>
 <?php if (str_starts_with(chemin(), '/formateur')): ?>
 <script src="<?= e(version_fichier('/assets/formateur.js')) ?>" defer></script>
+<?php endif; ?>
+<?php if (chemin() === '/module' || chemin() === '/formateur/lecon'): ?>
+<script src="<?= e(version_fichier('/assets/diapo.js')) ?>" defer></script>
 <?php endif; ?>
 <?php if (!reglage('test')): ?>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c4849740fbf447d280e8785637ef91bf"}'></script>

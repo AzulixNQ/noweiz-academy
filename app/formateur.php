@@ -186,6 +186,7 @@ function lecon_supprimer(int $id): void
         requete('UPDATE lecons SET numero = ? WHERE id = ?', [$i + 1, $x['id']]);
     }
     if ($l['video'] !== null) video_effacer_si_libre($l['video']);
+    diapos_effacer($id);
 }
 
 /** Retire la vidéo d'une leçon (le fichier est effacé s'il ne sert plus ailleurs). */
@@ -551,4 +552,30 @@ function bouton_action(string $action, string $libelle, array $champs = [], stri
 function etat_eleve(string $etat): string
 {
     return ['termine' => 'Terminé', 'a_jour' => 'À jour', 'en_retard' => 'En retard', 'pas_commence' => 'Pas commencé', 'attente' => 'Avant le départ'][$etat] ?? $etat;
+}
+
+/* ---------- la diapo d'une leçon ---------- */
+
+/** Les images envoyées pour la diapo, vérifiées et triées par nom : [[chemin temporaire, extension], …], ou un message d'erreur. */
+function diapos_recues()
+{
+    $f = $_FILES['diapos'] ?? null;
+    if (!is_array($f) || !is_array($f['name'] ?? null)) return 'Choisis les images de la diapo.';
+    $liste = [];
+    foreach ($f['name'] as $i => $nom) {
+        $err = (int) ($f['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+        if ($err === UPLOAD_ERR_NO_FILE) continue;
+        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) return 'Une image est trop lourde (8 Mo au plus par image).';
+        if ($err !== UPLOAD_ERR_OK) return "L'envoi s'est coupé : recommence.";
+        $tmp = (string) $f['tmp_name'][$i];
+        if (!is_uploaded_file($tmp) || filesize($tmp) > 8 * 1024 * 1024) return 'Une image est trop lourde (8 Mo au plus par image).';
+        $info = @getimagesize($tmp);
+        $ext = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_WEBP => 'webp'][$info[2] ?? 0] ?? null;
+        if ($ext === null || ($info[0] ?? 0) < 200 || ($info[1] ?? 0) < 100) return '« ' . mb_substr((string) $nom, 0, 60) . ' » n\'est pas une image PNG, JPEG ou WebP.';
+        $liste[] = [(string) $nom, $tmp, $ext];
+    }
+    if (!$liste) return 'Choisis les images de la diapo.';
+    if (count($liste) > 40) return '40 images au plus.';
+    usort($liste, static fn($a, $b) => strnatcasecmp($a[0], $b[0]));
+    return array_map(static fn($x) => [$x[1], $x[2]], $liste);
 }

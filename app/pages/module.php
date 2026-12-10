@@ -66,6 +66,9 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
 <?php else: ?>
         <div class="player player-vide"><p>La vidéo de cette leçon n'est pas encore en ligne.</p></div>
 <?php endif; ?>
+<?php $diapos = diapos_lecon((int) $l['id']); if ($diapos): ?>
+        <?= diapo_html($compte, (int) $l['id'], $diapos) ?>
+<?php endif; ?>
         <div>
           <h2>Leçon <?= (int) $l['numero'] ?> · <?= e($l['titre']) ?></h2>
 <?php if (!empty($l['duree'])): ?>

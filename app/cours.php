@@ -440,3 +440,86 @@ function duree_video(?int $secondes): string
     $min = max(1, (int) round($secondes / 60));
     return $min < 60 ? $min . ' min' : intdiv($min, 60) . ' h ' . sprintf('%02d', $min % 60);
 }
+
+/* ---------- les diapos des leçons ---------- */
+
+/* La diapo d'une leçon : des images (PNG, JPEG ou WebP) rangées hors du site, dans <données>/diapos/<leçon>/01.png, 02.png…
+   Montrées sous la vidéo, par lien signé comme les vidéos (ce compte, cette connexion, quelques heures). */
+
+function dossier_diapos(int $lecon_id): string
+{
+    return dossier_donnees() . '/diapos/' . $lecon_id;
+}
+
+/** Les pages de la diapo d'une leçon, dans l'ordre : ['01.png', '02.png', …]. */
+function diapos_lecon(int $lecon_id): array
+{
+    $d = dossier_diapos($lecon_id);
+    if (!is_dir($d)) return [];
+    $f = array_values(array_filter(scandir($d) ?: [], static fn($x) => (bool) preg_match('/^\d{2}\.(png|jpg|webp)$/', $x)));
+    sort($f, SORT_STRING);
+    return $f;
+}
+
+function lien_diapo(array $compte, int $lecon_id, int $n): string
+{
+    $expire = time() + 4 * 3600;
+    $cle = $lecon_id * 100 + $n;
+    return '/diapo?l=' . $lecon_id . '&n=' . $n . '&e=' . $expire . '&s=' . signature_video($compte, 'd', $cle, $expire);
+}
+
+/** Remplace la diapo d'une leçon par les images envoyées (déjà vérifiées) : [[chemin temporaire, extension], …] dans l'ordre. */
+function diapos_remplacer(int $lecon_id, array $images): void
+{
+    diapos_effacer($lecon_id);
+    $d = dossier_diapos($lecon_id);
+    if (!is_dir($d)) @mkdir($d, 0700, true);
+    foreach (array_values($images) as $i => [$tmp, $ext]) {
+        $cible = $d . '/' . sprintf('%02d', $i + 1) . '.' . $ext;
+        if (!@move_uploaded_file($tmp, $cible)) @copy($tmp, $cible);
+        @chmod($cible, 0600);
+    }
+}
+
+function diapos_effacer(int $lecon_id): void
+{
+    $d = dossier_diapos($lecon_id);
+    if (!is_dir($d)) return;
+    foreach (scandir($d) ?: [] as $x) if ($x !== '.' && $x !== '..') @unlink($d . '/' . $x);
+    @rmdir($d);
+}
+
+/** Envoie une page de diapo (image), jamais proposée au téléchargement. */
+function servir_image(string $fichier): void
+{
+    $types = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'];
+    header_remove('X-Powered-By');
+    header('Content-Type: ' . ($types[pathinfo($fichier, PATHINFO_EXTENSION)] ?? 'application/octet-stream'));
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    header('Content-Disposition: inline');
+    header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
+    header('Cross-Origin-Resource-Policy: same-origin');
+    header('Content-Length: ' . filesize($fichier));
+    if (methode() === 'HEAD') return;
+    readfile($fichier);
+}
+
+/** La diapo sous la vidéo : les pages côte à côte (on fait défiler), flèches, points et plein écran avec assets/diapo.js. */
+function diapo_html(array $compte, int $lecon_id, array $pages): string
+{
+    $n = count($pages);
+    $h = '<section class="diapo" aria-labelledby="diapo-t' . $lecon_id . '" data-diapo>'
+       . '<div class="diapo-tete"><h2 class="diapo-titre" id="diapo-t' . $lecon_id . '">La diapo de la leçon</h2>'
+       . '<span class="diapo-num" data-diapo-num aria-live="polite">' . $n . ' page' . ($n > 1 ? 's' : '') . '</span></div>'
+       . '<div class="diapo-cadre" data-diapo-cadre><div class="diapo-piste" data-diapo-piste tabindex="0" aria-label="Pages de la diapo">';
+    foreach ($pages as $i => $f) {
+        $h .= '<figure class="diapo-page"><img src="' . e(lien_diapo($compte, $lecon_id, $i + 1)) . '" alt="Diapo, page ' . ($i + 1) . ' sur ' . $n
+            . '" width="1920" height="1080" draggable="false" loading="' . ($i < 2 ? 'eager' : 'lazy') . '"></figure>';
+    }
+    $h .= '</div><button type="button" class="diapo-fl diapo-prec" data-diapo-prec aria-label="Page précédente" hidden>‹</button>'
+        . '<button type="button" class="diapo-fl diapo-suiv" data-diapo-suiv aria-label="Page suivante" hidden>›</button></div>'
+        . '<div class="diapo-pied" data-diapo-pied hidden><div class="diapo-points" data-diapo-points></div>'
+        . '<button type="button" class="btn btn-line diapo-plein" data-diapo-plein>Plein écran</button></div></section>';
+    return $h;
+}

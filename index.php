@@ -32,6 +32,7 @@ $pages = [
     '/classement' => 'classement',
     '/certificat' => 'certificat',
     '/video' => 'video',
+    '/diapo' => 'diapo',
     '/admin/essai' => 'admin_essai',
     '/admin/courriel' => 'admin_courriel',
     '/formateur' => 'formateur',

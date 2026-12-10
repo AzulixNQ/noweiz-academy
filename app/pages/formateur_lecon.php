@@ -9,6 +9,7 @@ $id = ctype_digit((string) ($_GET['id'] ?? '')) ? (int) $_GET['id'] : 0;
 $lecon = $id > 0 ? lecon_par_id($id) : null;
 if ($id > 0 && ($lecon === null || !peut_gerer($compte, (int) $lecon['parcours_id']))) refuser_parcours();
 $erreur = '';
+$erreur_diapo = '';
 
 if (methode() === 'POST') {
     verifier_formulaire();
@@ -33,6 +34,14 @@ if (methode() === 'POST') {
     } elseif ($lecon !== null && $action === 'sans-video') {
         lecon_sans_video($id);
         annoncer('video-retiree');
+        rediriger('/formateur/lecon?id=' . $id);
+    } elseif ($lecon !== null && $action === 'diapos') {
+        $r = diapos_recues();
+        if (is_string($r)) $erreur_diapo = $r;
+        else { diapos_remplacer($id, $r); annoncer('diapo-en-ligne'); rediriger('/formateur/lecon?id=' . $id); }
+    } elseif ($lecon !== null && $action === 'sans-diapo') {
+        diapos_effacer($id);
+        annoncer('diapo-retiree');
         rediriger('/formateur/lecon?id=' . $id);
     } elseif ($lecon !== null && $action === 'supprimer') {
         lecon_supprimer($id);
@@ -99,6 +108,26 @@ page_debut('Leçon ' . (int) $lecon['numero'], ['zone' => 'app', 'courant' => 'f
 <?php else: ?>
           <p>Pas encore de vidéo : les élèves voient « La vidéo de cette leçon n'est pas encore en ligne ».</p>
           <?= depot_video('lecon', $id) ?>
+<?php endif; ?>
+        </section>
+<?php $diapos = diapos_lecon($id); ?>
+        <section class="box" aria-labelledby="d-t">
+          <h2 id="d-t">La diapo</h2>
+<?php if ($erreur_diapo !== ''): ?><?= bloc_message('err', $erreur_diapo) ?><?php endif; ?>
+<?php if ($diapos): ?>
+          <?= diapo_html($compte, $id, $diapos) ?>
+          <p class="note-faint">Les élèves la voient juste sous la vidéo. Choisis d'autres images pour la remplacer.</p>
+<?php else: ?>
+          <p>Des images (PNG, JPEG ou WebP) montrées juste sous la vidéo, une page par image, dans l'ordre de leurs noms (AMT_image-1, AMT_image-2…).</p>
+<?php endif; ?>
+          <form method="post" action="/formateur/lecon?id=<?= $id ?>" enctype="multipart/form-data" class="form-diapo">
+            <?= champ_jeton() ?>
+            <input type="hidden" name="action" value="diapos">
+            <div class="field"><label for="d-img">Les pages de la diapo</label><input class="input" id="d-img" type="file" name="diapos[]" accept="image/png,image/jpeg,image/webp" multiple required></div>
+            <button type="submit" class="btn btn-line"><?= $diapos ? 'Remplacer la diapo' : 'Mettre la diapo en ligne' ?></button>
+          </form>
+<?php if ($diapos): ?>
+          <?= bouton_action('sans-diapo', 'Retirer la diapo') ?>
 <?php endif; ?>
         </section>
       </div>

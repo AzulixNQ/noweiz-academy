@@ -225,3 +225,30 @@ textarea.input { min-height: 0; height: auto; padding-top: 12px; padding-bottom:
 .box > .form-bouton, .lesson-main .box > .form-bouton { align-self: flex-start; }
 .box form.copie .btn { margin: 0; }
 @media (max-width: 560px) { .kpis { gap: 10px; } .kpi { flex: 1 1 140px; padding: 16px 18px; } }
+
+/* la diapo sous la vidéo d'une leçon */
+.diapo { display: flex; flex-direction: column; gap: 12px; }
+.diapo-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.diapo-titre { margin: 0; font-size: 18px; line-height: 1.3; }
+.diapo-num { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.diapo-cadre { position: relative; border: 1px solid var(--line-2); border-radius: 22px; overflow: hidden; background: #000; }
+.diapo-piste { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.diapo-piste::-webkit-scrollbar { display: none; }
+.diapo-piste:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.diapo-page { flex: 0 0 100%; margin: 0; scroll-snap-align: start; aspect-ratio: 16 / 9; }
+.diapo-page img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.diapo-fl { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(0, 0, 0, .6); color: #fff; font: 600 26px/1 var(--sans); cursor: pointer; display: grid; place-items: center; padding: 0 0 3px; }
+.diapo-fl:hover { background: rgba(0, 0, 0, .85); }
+.diapo-fl:disabled { opacity: .25; cursor: default; }
+.diapo-prec { left: 12px; } .diapo-suiv { right: 12px; }
+.diapo-pied { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.diapo-points { display: flex; gap: 8px; flex-wrap: wrap; }
+.diapo-points button { width: 24px; height: 24px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.diapo-points button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+.diapo-points button[aria-current="true"]::before { background: var(--a1); }
+.diapo-plein { margin: 0; }
+.diapo-cadre:fullscreen { border: 0; border-radius: 0; display: flex; align-items: center; background: #000; }
+.diapo-cadre:fullscreen .diapo-piste { width: 100%; height: 100%; }
+.diapo-cadre:fullscreen .diapo-page { aspect-ratio: auto; height: 100%; }
+@media (max-width: 560px) { .diapo-fl { width: 36px; height: 36px; font-size: 22px; } .diapo-prec { left: 6px; } .diapo-suiv { right: 6px; } }
