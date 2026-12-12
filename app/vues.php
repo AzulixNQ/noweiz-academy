@@ -61,6 +61,8 @@ function texte_annonce(string $code, string $detail = ''): ?array
         'video-retiree' => ['ok', 'Vidéo retirée.'],
         'diapo-en-ligne' => ['ok', 'Diapo en ligne, sous la vidéo.'],
         'diapo-retiree' => ['ok', 'Diapo retirée.'],
+        'fiche-en-ligne' => ['ok', 'Fiche en ligne, sous la vidéo.'],
+        'fiche-retiree' => ['ok', 'Fiche retirée.'],
         'question-enregistree' => ['ok', 'Question enregistrée.'],
         'question-supprimee' => ['ok', 'Question effacée.'],
         'live-cree' => ['ok', 'Live programmé : il apparaît chez les élèves de la cohorte.'],
@@ -114,6 +116,7 @@ function page_debut(string $titre, array $o = []): void
 <link rel="stylesheet" href="<?= e(version_fichier('/assets/maquette.css')) ?>">
 <link rel="stylesheet" href="<?= e(version_fichier('/assets/comptes.css')) ?>">
 <link rel="stylesheet" href="<?= e(version_fichier('/assets/v2-app.css')) ?>">
+<link rel="stylesheet" href="<?= e(version_fichier('/assets/fiche.css')) ?>">
 <script src="<?= e(version_fichier('/assets/rubans.js')) ?>" defer></script>
 <script src="<?= e(version_fichier('/assets/comptes.js')) ?>" defer></script>
 <?php if (str_starts_with(chemin(), '/formateur')): ?>

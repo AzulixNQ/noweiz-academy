@@ -1,0 +1,147 @@
+/* Les fiches intégrées (12/12/2026) : la diapo d'une leçon en vraies pages HTML, et le support de cours.
+   Sur un écran large, une page garde le format 16:9 et tout se met à l'échelle de sa largeur (unités cqw), comme une image
+   mais nette. Sous 700 px de large, la page passe en colonne, avec des tailles de texte lisibles au téléphone. */
+
+.fiche-cadre .diapo-piste { transition: height .25s ease; }
+@media (prefers-reduced-motion: reduce) { .fiche-cadre .diapo-piste { transition: none; } }
+.fiche-cadre { container-type: inline-size; --fc: var(--a1, #C6F432); --fw: #EDEDEF; --fg: #4B4B50; --fm: #A9A9AC; --fwarn: #FF9C8E; }
+.fiche-page { position: relative; overflow: hidden; color: #fff;
+  background: radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--fc) 7%, transparent), transparent 70%), #0B0B0C; }
+.fiche-page .fp { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 1.5cqw;
+  padding: 3.4cqw 4.4cqw 3.2cqw; font-size: 1.2cqw; line-height: 1.45; }
+.fiche-page img.fp-logo { position: absolute; top: 2.6cqw; right: 3cqw; width: 3.6cqw; height: auto; opacity: .92; object-fit: contain; }
+.fp-k { margin: 0; color: var(--fc); font-size: .95cqw; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.fp-t { margin: 0; font-size: 2.9cqw; font-weight: 600; font-stretch: 106%; letter-spacing: -.025em; line-height: 1.08; padding-right: 6cqw; }
+.fp-s { margin: -.6cqw 0 0; color: var(--fm); font-size: 1.3cqw; }
+.fp-corps { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); gap: 2.4cqw; align-items: center; }
+.fp-corps.deux { grid-template-columns: 1.25fr 1fr; }
+.fp-corps.trois { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+.fp-fig { min-height: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
+.fp-fig svg { display: block; width: 100%; height: 100%; max-height: 100%; overflow: visible; }
+.fp-cartes { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 1.1cqw; }
+.fp-c { border: 1px solid rgba(255, 255, 255, .13); border-radius: .9cqw; padding: 1.05cqw 1.3cqw; background: rgba(255, 255, 255, .035); }
+.fp-c b { display: block; color: var(--fc); font-size: 1.3cqw; font-weight: 600; letter-spacing: -.01em; }
+.fp-c span { display: block; margin-top: .3cqw; color: #DCDCDF; font-size: 1.08cqw; line-height: 1.4; }
+.fp-c.warn b { color: var(--fwarn); }
+.fp-corps.moyen { align-items: center; grid-template-columns: 1fr 1fr; }
+.fp-corps.moyen .fp-c { padding: 1.8cqw 2cqw; }
+.fp-corps.moyen .fp-c b { font-size: 1.9cqw; }
+.fp-corps.moyen .fp-c span, .fp-corps.moyen .fp-liste li { font-size: 1.45cqw; }
+.fp-c.grand { display: flex; flex-direction: column; gap: .6cqw; padding: 1.6cqw 1.8cqw; }
+.fp-c.grand .lettre { color: var(--fc); font-size: 5cqw; font-weight: 700; font-stretch: 112%; line-height: 1; }
+.fp-c.grand b { font-size: 1.7cqw; color: #fff; }
+.fp-c.grand span { font-size: 1.15cqw; color: var(--fm); }
+.fp-c.grand svg { width: 100%; height: auto; margin-top: auto; }
+.fp-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: .8cqw; }
+.fp-liste li { display: flex; gap: 1cqw; align-items: baseline; font-size: 1.4cqw; }
+.fp-liste li::before { content: ""; flex: 0 0 .55cqw; height: .55cqw; border-radius: 50%; background: var(--fc); transform: translateY(-.15cqw); }
+.fp-phrase { margin: 0; font-size: 1.6cqw; line-height: 1.4; max-width: 60ch; }
+.fp-phrase em { font-style: normal; color: var(--fc); font-weight: 560; }
+.fp-chips { display: flex; gap: .7cqw; flex-wrap: wrap; }
+.fp-chips span { border: 1px solid var(--fc); color: var(--fc); border-radius: 99px; padding: .25cqw .9cqw; font-size: 1cqw; font-weight: 600; }
+.fp-chaine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6cqw 3.2cqw; align-content: center; }
+.fp-chaine .fp-c { position: relative; }
+.fp-chaine .fp-c::after { content: "→"; position: absolute; right: -2.4cqw; top: 50%; transform: translateY(-50%); color: var(--fc); font-size: 1.8cqw; }
+.fp-chaine .fp-c:nth-child(3)::after { content: "↓"; right: 50%; top: auto; bottom: -2.5cqw; transform: translateX(50%); }
+.fp-chaine .fp-c:nth-child(4)::after, .fp-chaine .fp-c:nth-child(5)::after { content: "←"; right: auto; left: -2.4cqw; }
+.fp-chaine .fp-c:nth-child(6)::after { content: none; }
+.fp-chaine .fp-c:nth-child(4) { grid-column: 3; grid-row: 2; } .fp-chaine .fp-c:nth-child(5) { grid-column: 2; grid-row: 2; } .fp-chaine .fp-c:nth-child(6) { grid-column: 1; grid-row: 2; }
+.fiche-page.plein { background: var(--fc); color: #0B0B0C; }
+.fiche-page.plein .fp-k, .fiche-page.plein .fp-s { color: #26300A; }
+.fiche-page.plein .fp-retenir { margin: 0; padding: 0; list-style: none; display: grid; }
+.fiche-page.plein .fp-retenir li { border-top: 2px solid #0B0B0C; padding: 1.3cqw 0; font-size: 1.9cqw; font-weight: 560; }
+.fiche-page.plein img.fp-logo { display: none; }
+.fp-note { margin: 0; color: var(--fm); font-size: .95cqw; }
+.fiche-page.plein .fp-note { color: #26300A; }
+
+/* les schémas (SVG) */
+.fs-b { fill: var(--fw); } .fs-o { fill: var(--fg); } .fs-p { fill: var(--fc); }
+.fs-va { fill: color-mix(in srgb, var(--fc) 11%, transparent); }
+.fs-l { stroke: rgba(255, 255, 255, .6); stroke-width: 1.6; stroke-dasharray: 7 7; fill: none; }
+.fs-lp { stroke: var(--fc); stroke-width: 2.4; fill: none; }
+.fs-ax { stroke: rgba(255, 255, 255, .3); stroke-width: 1.5; }
+.fs-up { fill: var(--fc); stroke: var(--fc); } .fs-dn { fill: var(--fw); stroke: var(--fw); }
+.fs-pr { stroke: #fff; stroke-width: 3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.fs-pra { stroke: var(--fc); stroke-width: 3.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.fs-fl { stroke: var(--fc); stroke-width: 3; fill: none; marker-end: none; }
+.fs-warn { stroke: var(--fwarn); fill: none; stroke-width: 3; }
+.fs-tx { fill: #fff; font-family: var(--sans); font-size: 20px; font-weight: 600; }
+.fs-txa { fill: var(--fc); } .fs-txm { fill: var(--fm); font-weight: 500; } .fs-txw { fill: var(--fwarn); }
+.fs-pill { fill: rgba(11, 11, 12, .92); stroke: var(--fc); stroke-width: 1.6; }
+.fs-pillw { fill: rgba(11, 11, 12, .92); stroke: var(--fwarn); stroke-width: 1.6; }
+.fs-zone { fill: color-mix(in srgb, var(--fc) 6%, transparent); }
+.fs-zonew { fill: color-mix(in srgb, var(--fwarn) 8%, transparent); }
+.fs-jeton { fill: var(--fw); } .fs-jetona { fill: var(--fc); }
+
+/* téléphone : la page en colonne, du texte lisible */
+@container (max-width: 699px) {
+  .diapo-page.fiche-page { aspect-ratio: auto; align-self: flex-start; }
+  .diapo-fl { top: auto; bottom: 12px; transform: none; }
+  .fiche-page .fp { position: relative; inset: auto; height: auto; gap: 14px; padding: 22px 18px 66px; font-size: 15px; }
+  .fiche-page img.fp-logo { top: 18px; right: 16px; width: 34px; }
+  .fp-k { font-size: 11.5px; }
+  .fp-t { font-size: 23px; padding-right: 44px; }
+  .fp-s { margin: -6px 0 0; font-size: 15px; }
+  .fp-corps, .fp-corps.deux, .fp-corps.trois, .fp-corps.moyen { flex: none; grid-template-columns: 1fr; grid-template-rows: none; gap: 14px; }
+  .fp-fig { height: auto; }
+  .fp-fig svg { height: auto; max-height: none; }
+  .fp-cartes { grid-template-columns: 1fr; gap: 8px; }
+  .fp-c { border-radius: 12px; padding: 11px 14px; }
+  .fp-c b, .fp-corps.moyen .fp-c b { font-size: 16px; } .fp-c span, .fp-corps.moyen .fp-c span, .fp-corps.moyen .fp-liste li { font-size: 14px; margin-top: 2px; }
+  .fp-corps.moyen .fp-c { padding: 12px 14px; }
+  .fp-c.grand { padding: 14px 16px; gap: 6px; } .fp-c.grand .lettre { font-size: 44px; } .fp-c.grand b { font-size: 18px; } .fp-c.grand span { font-size: 14px; }
+  .fp-liste li { font-size: 16px; gap: 10px; } .fp-liste li::before { flex-basis: 7px; height: 7px; transform: translateY(-2px); }
+  .fp-phrase { font-size: 17px; }
+  .fp-chips span { font-size: 12.5px; padding: 3px 10px; }
+  .fp-chaine { grid-template-columns: 1fr; gap: 26px; }
+  .fp-chaine .fp-c:nth-child(n)::after { content: "↓"; right: 50%; left: auto; top: auto; bottom: -24px; transform: translateX(50%); font-size: 18px; }
+  .fp-chaine .fp-c:nth-child(6)::after { content: none; }
+  .fp-chaine .fp-c:nth-child(4), .fp-chaine .fp-c:nth-child(5), .fp-chaine .fp-c:nth-child(6) { grid-column: auto; grid-row: auto; }
+  .fiche-page.plein .fp-retenir li { font-size: 17px; padding: 12px 0; }
+  .fp-note { font-size: 12.5px; }
+}
+
+/* le support de cours, sous la leçon */
+.support { margin-top: 28px; border: 1px solid var(--line-2); border-radius: 22px; background: rgba(255, 255, 255, .025); }
+.support > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 20px 24px; border-radius: 22px; }
+.support > summary::-webkit-details-marker { display: none; }
+.support > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.support-k { grid-column: 1; color: var(--a1, #C6F432); font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.support-t { grid-column: 1; font-size: 21px; font-weight: 560; letter-spacing: -.015em; }
+.support-v { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--muted); font-size: 14px; }
+.support:not([open]) .support-v::before { content: "Déplier"; } .support:not([open]) .support-v { font-size: 0; }
+.support:not([open]) .support-v::before { font-size: 14px; }
+.support-corps { padding: 4px 24px 30px; max-width: 76ch; font-size: 16.5px; line-height: 1.68; color: #E4E4E6; }
+.support-corps h3 { margin: 34px 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--a1, #C6F432); }
+.support-corps h4 { margin: 4px 0 10px; font-size: 23px; line-height: 1.25; font-weight: 560; letter-spacing: -.02em; color: #fff; }
+.support-corps h5 { margin: 24px 0 6px; font-size: 17.5px; font-weight: 600; color: #fff; }
+.support-corps p { margin: 0 0 12px; }
+.support-corps ul { margin: 0 0 14px; padding-left: 22px; list-style: disc; }
+.support-corps ol { list-style: decimal; }
+.support-corps li { margin: 3px 0; }
+.support-corps li::marker { color: var(--a1, #C6F432); }
+.support-corps .sommaire { margin: 18px 0 6px; padding: 14px 18px; border-radius: 14px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line); }
+.support-corps .sommaire ol { margin: 0; padding-left: 20px; }
+.support-corps .sommaire a { color: inherit; text-decoration: none; } .support-corps .sommaire a:hover { text-decoration: underline; }
+.support-corps .encadre { margin: 18px 0; padding: 14px 18px 4px; border-radius: 14px; border-left: 4px solid; }
+.support-corps .encadre > b { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.support-corps .retenir { border-color: var(--a1, #C6F432); background: color-mix(in srgb, var(--a1, #C6F432) 7%, transparent); }
+.support-corps .retenir > b { color: var(--a1, #C6F432); }
+.support-corps .attention { border-color: #FF9C8E; background: rgba(255, 156, 142, .07); }
+.support-corps .attention > b { color: #FF9C8E; }
+.support-corps .exemple { border-color: #8FD9B0; background: rgba(143, 217, 176, .07); }
+.support-corps .exemple > b { color: #8FD9B0; }
+.support-corps .tableau { overflow-x: auto; margin: 16px 0; }
+.support-corps table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.support-corps th, .support-corps td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.support-corps thead th { color: #fff; font-weight: 600; border-bottom-color: var(--line-2); }
+.support-corps tbody th { color: var(--muted); font-weight: 520; width: 26%; }
+.support-corps figure { margin: 18px 0; }
+.support-corps figure svg { display: block; width: 100%; height: auto; border-radius: 14px; background: #0B0B0C; border: 1px solid var(--line); --fc: var(--a1, #C6F432); --fw: #EDEDEF; --fg: #4B4B50; --fm: #A9A9AC; --fwarn: #FF9C8E; }
+.support-corps figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
+.support-corps .pied { margin-top: 26px; color: var(--faint); font-size: 14px; }
+@media (max-width: 560px) {
+  .support > summary { padding: 16px 18px; } .support-t { font-size: 18px; }
+  .support-corps { padding: 2px 18px 24px; font-size: 16px; }
+  .support-corps h4 { font-size: 20px; }
+}

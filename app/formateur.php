@@ -187,6 +187,7 @@ function lecon_supprimer(int $id): void
     }
     if ($l['video'] !== null) video_effacer_si_libre($l['video']);
     diapos_effacer($id);
+    fiche_choisir($id, null);
 }
 
 /** Retire la vidéo d'une leçon (le fichier est effacé s'il ne sert plus ailleurs). */

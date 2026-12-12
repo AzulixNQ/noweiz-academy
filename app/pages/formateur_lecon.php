@@ -43,6 +43,11 @@ if (methode() === 'POST') {
         diapos_effacer($id);
         annoncer('diapo-retiree');
         rediriger('/formateur/lecon?id=' . $id);
+    } elseif ($lecon !== null && $action === 'fiche') {
+        $cle = champ_recu('fiche', 40);
+        fiche_choisir($id, $cle !== '' && isset(fiches_disponibles()[$cle]) ? $cle : null);
+        annoncer($cle !== '' ? 'fiche-en-ligne' : 'fiche-retiree');
+        rediriger('/formateur/lecon?id=' . $id);
     } elseif ($lecon !== null && $action === 'supprimer') {
         lecon_supprimer($id);
         annoncer('lecon-supprimee');
@@ -130,6 +135,26 @@ page_debut('Leçon ' . (int) $lecon['numero'], ['zone' => 'app', 'courant' => 'f
           <?= bouton_action('sans-diapo', 'Retirer la diapo') ?>
 <?php endif; ?>
         </section>
+<?php $fiches = fiches_disponibles(); $fiche = fiche_lecon($id); if ($fiches): ?>
+        <section class="box" aria-labelledby="f-t">
+          <h2 id="f-t">La fiche intégrée</h2>
+          <p>Une diapo en vraies pages, aux couleurs de l'Academy, et le support de cours s'il y en a un, montrés sous la vidéo. Elles sont préparées avec le site.</p>
+<?php if ($fiche !== null): ?>
+          <?= fiche_diapo_html($fiche, $id) ?>
+<?php endif; ?>
+          <form method="post" action="/formateur/lecon?id=<?= $id ?>" class="form-diapo">
+            <?= champ_jeton() ?>
+            <input type="hidden" name="action" value="fiche">
+            <div class="field"><label for="f-cle">Fiche de la leçon</label><select class="input" id="f-cle" name="fiche">
+              <option value="">Aucune</option>
+<?php foreach ($fiches as $cle => $titre): ?>
+              <option value="<?= e($cle) ?>"<?= $cle === $fiche ? ' selected' : '' ?>><?= e($titre) ?></option>
+<?php endforeach; ?>
+            </select></div>
+            <button type="submit" class="btn btn-line">Enregistrer</button>
+          </form>
+        </section>
+<?php endif; ?>
       </div>
       <aside class="lesson-side">
         <section class="box" aria-labelledby="t-t">

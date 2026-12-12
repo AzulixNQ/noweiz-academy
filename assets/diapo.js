@@ -1,4 +1,5 @@
 /* La diapo sous la vidéo d'une leçon : flèches, points, numéro de page, flèches du clavier, plein écran.
+   Elle sert aussi aux fiches en vraies pages (app/fiches.php), dont la hauteur suit la page affichée sur téléphone.
    Sans JavaScript, les pages se font défiler à la main (défilement horizontal aimanté). */
 (function () {
   document.querySelectorAll('[data-diapo]').forEach(function (d) {
@@ -21,8 +22,17 @@
       k = Math.max(0, Math.min(n - 1, k));
       piste.scrollTo({ left: k * piste.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
+    // fiche en vraies pages : sur téléphone, chaque page a sa hauteur ; le cadre prend celle de la page affichée
+    var fiche = d.classList.contains('diapo-fiche');
+    function hauteur() {
+      if (!fiche) return;
+      var p = pages[cur]; if (!p) return;
+      var etroit = getComputedStyle(p).aspectRatio === 'auto' && !document.fullscreenElement;
+      piste.style.height = etroit ? p.scrollHeight + 'px' : '';
+    }
     function maj() {
       cur = Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth));
+      hauteur();
       num.textContent = 'Page ' + (cur + 1) + ' / ' + n;
       prec.disabled = cur === 0; suiv.disabled = cur === n - 1;
       pts.forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'true' : 'false'); });
@@ -33,7 +43,7 @@
     suiv.addEventListener('click', function () { aller(cur + 1); });
     var t = null;
     piste.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(maj, 60); }, { passive: true });
-    window.addEventListener('resize', function () { piste.scrollLeft = cur * piste.clientWidth; });
+    window.addEventListener('resize', function () { piste.scrollLeft = cur * piste.clientWidth; hauteur(); });
     piste.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); aller(cur + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); aller(cur - 1); }

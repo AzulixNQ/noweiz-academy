@@ -69,6 +69,9 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
 <?php $diapos = diapos_lecon((int) $l['id']); if ($diapos): ?>
         <?= diapo_html($compte, (int) $l['id'], $diapos) ?>
 <?php endif; ?>
+<?php $fiche = fiche_lecon((int) $l['id']); if ($fiche !== null): ?>
+        <?= fiche_diapo_html($fiche, (int) $l['id']) ?>
+<?php endif; ?>
         <div>
           <h2>Leçon <?= (int) $l['numero'] ?> · <?= e($l['titre']) ?></h2>
 <?php if (!empty($l['duree'])): ?>
@@ -92,6 +95,9 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
             </form>
           </div>
         </div>
+<?php if ($fiche !== null): ?>
+        <?= fiche_support_html($fiche, (int) $l['id']) ?>
+<?php endif; ?>
       </div>
       <aside class="lesson-side" aria-label="Contenu du module">
         <div class="mini">

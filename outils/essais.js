@@ -653,6 +653,13 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     await alice.fill('#nl-titre', 'Le carnet et le prix');
     await envoyer(alice, '.form-lecon button[type=submit]');
     verif((await texte(alice)).includes('Leçon en ligne') && (await texte(alice)).includes('Pas encore de vidéo'), 'leçon sans vidéo créée');
+    // la fiche intégrée (12/12) : choisie par le formateur, montrée sous la vidéo
+    await alice.goto(URL + '/formateur/lecon?id=' + lecon1.id);
+    verif(await alice.locator('#f-cle option[value="volume-profile"]').count() === 1 && await alice.locator('#f-cle option[value="smart-money"]').count() === 1, 'fiches : les deux fiches sont proposées');
+    await alice.selectOption('#f-cle', 'smart-money');
+    await envoyer(alice, 'form:has(input[value=fiche]) button[type=submit]');
+    verif((await texte(alice)).includes('Fiche en ligne') && await alice.locator('.diapo-fiche .fiche-page').count() === 10, 'fiche choisie : ses 10 pages en aperçu côté formateur');
+    verif(fs.readFileSync(path.join(donnees, 'fiches', String(lecon1.id)), 'utf8') === 'smart-money', 'le choix de la fiche est rangé dans le dossier de données');
     await alice.goto(URL + '/formateur/question?m=' + lecon1.module_id);
     await alice.fill('#q-enonce', 'Un ordre au marché à l\'achat passe…');
     await alice.fill('#q-choix-0', 'Tout de suite, au meilleur prix vendeur');
@@ -707,6 +714,15 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(await eleve.locator('video.player-vrai').count() === 0 && (await texte(eleve)).includes('Le carnet et le prix'), 'Dan commence par la 1re leçon (sans vidéo)');
     await envoyer(eleve, '.lecon-act button[type=submit]');
     verif(await eleve.locator('video.player-vrai').count() === 1, 'la 2e leçon a la vidéo envoyée par le formateur');
+    verif(await eleve.locator('.diapo-fiche .fiche-page').count() === 10 && await eleve.locator('details.support[open] .support-corps h4').count() >= 3, 'Dan voit la fiche : 10 pages et le support de cours');
+    await eleve.click('.diapo-fiche [data-diapo-suiv]');
+    await eleve.waitForFunction(() => (document.querySelector('.diapo-fiche [data-diapo-num]') || {}).textContent === 'Page 2 / 10', null, { timeout: 5000 }).catch(() => {});
+    verif((await eleve.locator('.diapo-fiche [data-diapo-num]').innerText()) === 'Page 2 / 10', 'fiche : la flèche passe à la page 2');
+    await eleve.setViewportSize({ width: 390, height: 844 });
+    await pause(300);
+    const etroit = await eleve.evaluate(() => [getComputedStyle(document.querySelector('.fiche-page')).aspectRatio, document.documentElement.scrollWidth <= window.innerWidth + 1, document.querySelector('.diapo-fiche [data-diapo-piste]').style.height]);
+    verif(etroit[0] === 'auto' && etroit[1] && /px$/.test(etroit[2]), 'fiche au téléphone : pages en colonne à leur hauteur, pas de défilement de côté');
+    await eleve.setViewportSize({ width: 1440, height: 900 });
     await envoyer(eleve, '.lecon-act button[type=submit]');
     verif(new window_URL(eleve.url()).pathname === '/quiz', 'puis le quiz');
     const q1 = base('SELECT id, bonne FROM questions WHERE module_id = ' + lecon1.module_id)[0];
@@ -718,6 +734,10 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     await alice.goto(URL + '/formateur/cohorte?id=' + cohorte1);
     t = await texte(alice);
     verif(t.includes('1 / 2') && /À jour|Terminé/.test(t) && t.includes('Moyenne des meilleurs essais : 1,0 sur 1'), 'suivi : Dan à jour, 1 module validé sur 2, chiffres du quiz');
+    await alice.goto(URL + '/formateur/lecon?id=' + lecon1.id);
+    await alice.selectOption('#f-cle', '');
+    await envoyer(alice, 'form:has(input[value=fiche]) button[type=submit]');
+    verif((await texte(alice)).includes('Fiche retirée') && !fs.existsSync(path.join(donnees, 'fiches', String(lecon1.id))) && await alice.locator('.diapo-fiche').count() === 0, 'fiche retirée');
 
     // un formateur : seulement les parcours de son équipe
     await alice.goto(URL + '/admin');
