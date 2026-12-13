@@ -593,6 +593,32 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     await eleve.goto(URL + '/certificat');
     verif((await texte(eleve)).includes('Il se débloque quand les 8 modules sont validés'), 'certificat : pas avant les 8 modules');
 
+    // 13/12 : les deux parcours en haut de la colonne (Order flow | ICT), la cohorte d'essai ICT avec les mêmes élèves, « Débloquer ce parcours »
+    const ict = base("SELECT c.id FROM cohortes c JOIN parcours p ON p.id = c.parcours_id WHERE c.essai = 1 AND p.cle = 'ict'");
+    verif(ict.length === 1, 'cohorte d\'essai ICT créée à côté de celle d\'order flow');
+    const ictId = ict.length ? ict[0].id : 0;
+    verif(base('SELECT COUNT(*) AS n FROM inscriptions i JOIN comptes c ON c.id = i.compte_id WHERE i.cohorte_id = ' + ictId)[0].n === 2, 'Alice et Dan sont aussi dans la cohorte d\'essai ICT');
+    await alice.goto(URL + '/parcours');
+    verif(await alice.locator('.side-tab').count() === 2 && (await alice.locator('.side-tab.on').innerText()).includes('Order flow') && await alice.locator('.side-tab.off').count() === 0, 'colonne : Order flow | ICT, order flow actif, ICT ouvert');
+    await envoyer(alice, '.side-tab:not(.on)');
+    t = await texte(alice);
+    verif(new window_URL(alice.url()).searchParams.get('c') === String(ictId) && t.includes('Mon parcours : ICT') && (await alice.locator('.side-tab.on').innerText()).includes('ICT'), 'clic sur ICT : le parcours ICT, onglet ICT actif');
+    await envoyer(alice, '.side-tab:not(.on)');
+    verif((await texte(alice)).includes('Mon parcours : order flow'), 'et retour sur order flow');
+    await alice.goto(URL + '/admin/essai');
+    await envoyer(alice, 'li:has-text("Dan") form:has(input[value=retirer]) button[type=submit]');
+    verif(base("SELECT COUNT(*) AS n FROM inscriptions i JOIN comptes c ON c.id = i.compte_id WHERE c.prenom = 'Dan'")[0].n === 0, 'Dan retiré des deux cohortes d\'essai');
+    await eleve.goto(URL + '/espace');
+    verif(await eleve.locator('.side-tab.off').count() === 2, 'sans parcours : les deux onglets grisés');
+    await eleve.goto(URL + '/debloquer?p=' + base("SELECT id FROM parcours WHERE cle = 'ict'")[0].id);
+    t = await texte(eleve);
+    verif(t.includes('Débloquer le parcours ICT') && t.includes('Nous écrire sur le Discord'), 'page « Débloquer le parcours ICT »');
+    await photo(eleve, 'pc-debloquer');
+    await alice.goto(URL + '/admin/essai');
+    await alice.selectOption('#es-qui', { label: 'Dan (Élève)' });
+    await envoyer(alice, 'form:has(input[value=inscrire]) button[type=submit]');
+    verif(base("SELECT COUNT(*) AS n FROM inscriptions i JOIN comptes c ON c.id = i.compte_id WHERE c.prenom = 'Dan'")[0].n === 2, 'Dan réinscrit dans les deux');
+
     // téléphone
     const telA = await fenetre({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await connecter(telA, 'alice@exemple.fr', M.alice);

@@ -37,7 +37,7 @@ function cohortes_visibles(array $compte): array
     static $cache = [];
     $id = (int) $compte['id'];
     if (isset($cache[$id])) return $cache[$id];
-    $base = 'SELECT c.*, p.cle AS parcours_cle, p.nom AS parcours_nom, p.formateur FROM cohortes c JOIN parcours p ON p.id = c.parcours_id';
+    $base = 'SELECT c.*, p.cle AS parcours_cle, p.nom AS parcours_nom, p.formateur, p.ordre AS parcours_ordre FROM cohortes c JOIN parcours p ON p.id = c.parcours_id';
     $miennes = lignes($base . ' JOIN inscriptions i ON i.cohorte_id = c.id WHERE i.compte_id = ? ORDER BY c.debut DESC, c.id DESC', [$id]);
     $out = [];
     foreach ($miennes as $c) $out[(int) $c['id']] = $c + ['inscrit' => true, 'apercu' => false];
@@ -68,7 +68,10 @@ function cohorte_active(array $compte): ?array
             }
         }
     }
-    return $cache[$id] = $toutes[0];
+    // sans choix : ses cohortes avant les aperçus, puis le premier parcours (order flow avant ICT), puis la plus récente
+    $tri = $toutes;
+    usort($tri, static fn($a, $b) => [(int) !$a['inscrit'], (int) $a['parcours_ordre'], -(int) $a['debut'], -(int) $a['id']] <=> [(int) !$b['inscrit'], (int) $b['parcours_ordre'], -(int) $b['debut'], -(int) $b['id']]);
+    return $cache[$id] = $tri[0];
 }
 
 /** La semaine de la cohorte : 0 avant le départ, puis 1, 2… (sans dépasser le nombre de modules). */

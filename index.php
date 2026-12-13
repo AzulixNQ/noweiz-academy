@@ -26,6 +26,7 @@ $pages = [
     '/admin/liste-attente' => 'admin_liste',
     '/admin/liste-attente.csv' => 'admin_liste_csv',
     '/parcours' => 'parcours',
+    '/debloquer' => 'debloquer',
     '/module' => 'module',
     '/quiz' => 'quiz',
     '/lives' => 'lives',

@@ -11,7 +11,7 @@ $cadenas = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" f
 page_debut('Mon parcours', ['zone' => 'app', 'courant' => 'parcours']);
 ?>
     <p class="crumb"><?= e($cohorte['nom']) ?> · départ le <?= e(date_fr((int) $cohorte['debut'])) ?></p>
-    <h1 class="h1-app">Mon parcours : <?= e(mb_strtolower($cohorte['parcours_nom'])) ?></h1>
+    <h1 class="h1-app">Mon parcours : <?= e(mb_strtoupper($cohorte['parcours_nom']) === $cohorte['parcours_nom'] ? $cohorte['parcours_nom'] : mb_strtolower($cohorte['parcours_nom'])) ?></h1>
     <?= annonce_html() ?>
     <p class="intro-app"><?= $apercu
         ? 'Aperçu : tous les modules sont ouverts pour toi.'

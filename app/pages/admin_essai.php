@@ -21,14 +21,18 @@ if (methode() === 'POST') {
         $qui = champ_recu('compte', 12);
         $c = ctype_digit($qui) ? compte_par_id((int) $qui) : null;
         if ($c !== null && !valeur('SELECT 1 FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [$c['id'], $essai['id']])) {
-            requete('INSERT INTO inscriptions (compte_id, cohorte_id, cree_le) VALUES (?, ?, ?)', [$c['id'], $essai['id'], time()]);
+            foreach (essai_cohortes_ids() as $cid) {                     // order flow et ICT : les mêmes élèves
+                if (!valeur('SELECT 1 FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [$c['id'], $cid])) {
+                    requete('INSERT INTO inscriptions (compte_id, cohorte_id, cree_le) VALUES (?, ?, ?)', [$c['id'], $cid, time()]);
+                }
+            }
             annoncer('essai-inscrit');
         }
         rediriger('/admin/essai');
     } elseif ($action === 'retirer' && $essai !== null) {
         $qui = champ_recu('compte', 12);
         if (ctype_digit($qui)) {
-            requete('DELETE FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [(int) $qui, $essai['id']]);
+            foreach (essai_cohortes_ids() as $cid) requete('DELETE FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [(int) $qui, $cid]);
             annoncer('essai-retire');
         }
         rediriger('/admin/essai');
@@ -42,6 +46,7 @@ if (methode() === 'POST') {
 }
 
 $essai = essai_cohorte();
+$essai_ict = $essai !== null ? essai_ict_assurer() : null;   // 13/12 : la cohorte d'essai ICT, mêmes élèves
 page_debut("Cohorte d'essai", ['zone' => 'app', 'courant' => 'essai']);
 ?>
     <p class="crumb">Administration</p>
@@ -69,6 +74,10 @@ page_debut("Cohorte d'essai", ['zone' => 'app', 'courant' => 'essai']);
         <h2><?= e($essai['nom']) ?> · <?= e($essai['parcours_nom']) ?></h2>
         <p>Départ le <?= e(date_fr((int) $essai['debut'])) ?>, donc semaine <?= semaine_cohorte($essai, count(modules_parcours((int) $essai['parcours_id']))) ?>. Le module 1 est ouvert ; les suivants s'ouvrent quand le quiz d'avant est validé (et à leur date).</p>
         <div class="row-act"><a class="btn btn-main m-0" href="/espace?c=<?= (int) $essai['id'] ?>">Ouvrir l'espace élève</a></div>
+<?php if ($essai_ict !== null && ($ci = cohorte_par_id($essai_ict)) !== null): ?>
+        <p class="mt-24">Parcours ICT : <?= e($ci['nom']) ?>, départ le <?= e(date_fr((int) $ci['debut'])) ?>, avec les mêmes élèves (inscrire ou retirer ici le fait dans les deux).</p>
+        <div class="row-act"><a class="btn btn-line m-0" href="/parcours?c=<?= (int) $essai_ict ?>">Ouvrir le parcours ICT</a></div>
+<?php endif; ?>
       </section>
       <section class="box" aria-labelledby="es-i">
         <p class="eyebrow" id="es-i">Inscrits</p>

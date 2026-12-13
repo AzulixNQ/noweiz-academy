@@ -175,18 +175,45 @@ function page_debut(string $titre, array $o = []): void
         if ($cohorte !== null) {
             $nb = count(modules_parcours((int) $cohorte['parcours_id']));
             $sem = semaine_cohorte($cohorte, $nb);
-            $haut = $cohorte['parcours_nom'] . ' · ' . $cohorte['nom'];
+            $haut = $cohorte['nom'];
             $bas = !empty($cohorte['apercu']) ? 'Aperçu formateur' : ($sem === 0 ? 'Départ le ' . date_fr((int) $cohorte['debut']) : 'Semaine ' . $sem . ' sur ' . $nb);
         } else {
             $haut = ROLES[$compte['role']] ?? 'Élève';
             $bas = $compte['prenom'];
+        }
+        // 13/12 : les deux parcours en haut (Order flow | ICT). Celui qu'on n'a pas est grisé et mène à « Débloquer ce parcours ».
+        $retour = in_array($courant, ['espace', 'parcours', 'lives', 'classement', 'certificat'], true) && isset($menu[$courant]) ? $menu[$courant][0] : '/parcours';
+        $visibles = cohortes_visibles($compte);
+        $onglets = [];
+        foreach (lignes('SELECT id, cle, nom FROM parcours ORDER BY ordre, id') as $p) {
+            $pid = (int) $p['id'];
+            $ici = null;
+            foreach ($visibles as $c) { if ((int) $c['parcours_id'] === $pid) { $ici = $c; break; } }
+            $actif = $cohorte !== null && (int) $cohorte['parcours_id'] === $pid;
+            $onglets[] = [
+                'nom' => (string) $p['nom'],
+                'point' => $p['cle'] === 'ict' ? 'dot-ict' : 'dot-of',
+                'etat' => $actif ? 'on' : ($ici !== null ? '' : 'off'),
+                'lien' => $actif ? $retour : ($ici !== null ? $retour . '?c=' . (int) $ici['id'] : '/debloquer?p=' . $pid),
+            ];
         }
         $point = $cohorte !== null && $cohorte['parcours_cle'] === 'ict' ? 'dot-ict' : 'dot-of';
         $discord = $cohorte !== null && !empty($cohorte['discord']) ? (string) $cohorte['discord'] : (string) reglage('discord');
         ?>
 <div class="app<?= $point === 'dot-ict' ? ' app-ict' : '' ?>">
   <nav class="side" aria-label="Ton espace">
-    <div class="side-box"><small><?php if ($cohorte !== null): ?><i class="dot <?= $point ?>" aria-hidden="true"></i><?php endif; ?><?= e($haut) ?></small><b><?= e($bas) ?></b></div>
+    <div class="side-box">
+<?php if (count($onglets) > 1): ?>
+      <div class="side-tabs" aria-label="Les parcours">
+<?php foreach ($onglets as $n => $o2): ?>
+<?php if ($n > 0): ?>        <span class="side-sep" aria-hidden="true">|</span>
+<?php endif; ?>
+        <a class="side-tab<?= $o2['etat'] !== '' ? ' ' . $o2['etat'] : '' ?>" href="<?= e($o2['lien']) ?>"<?= $o2['etat'] === 'on' ? ' aria-current="true"' : '' ?><?= $o2['etat'] === 'off' ? ' title="Tu n\'as pas encore ce parcours"' : '' ?>><i class="dot <?= $o2['point'] ?>" aria-hidden="true"></i><?= e($o2['nom']) ?><?php if ($o2['etat'] === 'off'): ?><svg class="side-lock" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><?php endif; ?></a>
+<?php endforeach; ?>
+      </div>
+<?php endif; ?>
+      <small><?php if ($cohorte !== null && count($onglets) <= 1): ?><i class="dot <?= $point ?>" aria-hidden="true"></i><?php endif; ?><?= e($haut) ?></small><b><?= e($bas) ?></b>
+    </div>
     <div class="side-nav">
 <?php foreach ($menu as $cle => [$lien, $libelle]): ?>
       <a href="<?= e($lien) ?>"<?= $cle === $courant ? ' aria-current="page"' : '' ?>><?= e($libelle) ?></a>

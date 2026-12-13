@@ -83,6 +83,35 @@ function essai_cohorte(): ?array
     return $id ? cohorte_par_id((int) $id) : null;
 }
 
+/** Les cohortes d'essai (une par parcours) : leurs ids. */
+function essai_cohortes_ids(): array
+{
+    return array_map(static fn($r) => (int) $r['id'], lignes('SELECT id FROM cohortes WHERE essai = 1 ORDER BY id'));
+}
+
+/** La cohorte d'essai du parcours ICT (13/12/2026) : créée à côté de celle d'order flow, avec les mêmes élèves, départ le jour
+    de sa création. Ne fait rien s'il n'y a pas d'essai d'order flow. Renvoie son id. */
+function essai_ict_assurer(): ?int
+{
+    $of = essai_cohorte();
+    if ($of === null) return null;
+    $ict = (int) valeur("SELECT id FROM parcours WHERE cle = 'ict'");
+    if ($ict <= 0 || $ict === (int) $of['parcours_id']) return null;
+    $maintenant = time();
+    $cid = (int) valeur('SELECT id FROM cohortes WHERE essai = 1 AND parcours_id = ? ORDER BY id LIMIT 1', [$ict]);
+    if ($cid === 0) {
+        requete('INSERT INTO cohortes (parcours_id, nom, debut, places, discord, essai, cree_le) VALUES (?, ?, ?, ?, ?, 1, ?)',
+            [$ict, "Cohorte d'essai", (int) strtotime('today', $maintenant), (int) $of['places'], (string) ($of['discord'] ?? reglage('discord')), $maintenant]);
+        $cid = (int) base()->lastInsertId();
+    }
+    foreach (lignes('SELECT compte_id FROM inscriptions WHERE cohorte_id = ?', [(int) $of['id']]) as $r) {
+        if (!valeur('SELECT 1 FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [(int) $r['compte_id'], $cid])) {
+            requete('INSERT INTO inscriptions (compte_id, cohorte_id, cree_le) VALUES (?, ?, ?)', [(int) $r['compte_id'], $cid, $maintenant]);
+        }
+    }
+    return $cid;
+}
+
 /** Peut-on créer l'essai ? Non si le parcours order flow a déjà de vrais modules (on ne mélange pas). */
 function essai_possible(): bool
 {

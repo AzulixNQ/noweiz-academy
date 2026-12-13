@@ -258,15 +258,24 @@ function eleves_cohorte(int $cohorte_id): array
     return lignes('SELECT c.* FROM inscriptions i JOIN comptes c ON c.id = i.compte_id WHERE i.cohorte_id = ? ORDER BY c.prenom', [$cohorte_id]);
 }
 
+/** Les cohortes touchées : celle-ci, et si c'est une cohorte d'essai, toutes les cohortes d'essai (order flow et ICT, mêmes élèves). */
+function cohortes_liees(int $cohorte_id): array
+{
+    if (!valeur('SELECT 1 FROM cohortes WHERE id = ? AND essai = 1', [$cohorte_id])) return [$cohorte_id];
+    return array_map(static fn($r) => (int) $r['id'], lignes('SELECT id FROM cohortes WHERE essai = 1 ORDER BY id'));
+}
+
 function inscrire_cohorte(int $compte_id, int $cohorte_id): void
 {
-    if (valeur('SELECT 1 FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [$compte_id, $cohorte_id])) return;
-    requete('INSERT INTO inscriptions (compte_id, cohorte_id, cree_le) VALUES (?, ?, ?)', [$compte_id, $cohorte_id, time()]);
+    foreach (cohortes_liees($cohorte_id) as $cid) {
+        if (valeur('SELECT 1 FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [$compte_id, $cid])) continue;
+        requete('INSERT INTO inscriptions (compte_id, cohorte_id, cree_le) VALUES (?, ?, ?)', [$compte_id, $cid, time()]);
+    }
 }
 
 function desinscrire_cohorte(int $compte_id, int $cohorte_id): void
 {
-    requete('DELETE FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [$compte_id, $cohorte_id]);
+    foreach (cohortes_liees($cohorte_id) as $cid) requete('DELETE FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [$compte_id, $cid]);
 }
 
 /* ---------- les lives ---------- */

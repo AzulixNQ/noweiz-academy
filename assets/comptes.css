@@ -252,3 +252,14 @@ textarea.input { min-height: 0; height: auto; padding-top: 12px; padding-bottom:
 .diapo-cadre:fullscreen .diapo-piste { width: 100%; height: 100%; }
 .diapo-cadre:fullscreen .diapo-page { aspect-ratio: auto; height: 100%; }
 @media (max-width: 560px) { .diapo-fl { width: 36px; height: 36px; font-size: 22px; } .diapo-prec { left: 6px; } .diapo-suiv { right: 6px; } }
+
+/* 13/12 : les deux parcours en haut de la colonne (Order flow | ICT) ; celui qu'on n'a pas est grisé */
+.side-tabs { display: flex; align-items: center; gap: 2px; margin: -6px -8px 12px; }
+.side-tab { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 10px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 520; white-space: nowrap; transition: color .15s ease, background-color .15s ease, opacity .15s ease; }
+.side-tab:hover { color: var(--ink); }
+.side-tab.on { background: var(--glass-2, rgba(255, 255, 255, .08)); color: var(--ink); }
+.side-tab.off { opacity: .42; }
+.side-tab.off .dot { background: var(--faint); }
+.side-tab.off:hover { opacity: .7; }
+.side-lock { flex: none; margin-left: -2px; }
+.side-sep { color: var(--line-2); font-size: 14px; user-select: none; }
