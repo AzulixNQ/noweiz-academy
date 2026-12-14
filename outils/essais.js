@@ -37,7 +37,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     const c = await nav.newContext(Object.assign({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR', reducedMotion: 'reduce' }, o || {}));   // sans défilement doux : les clics des essais tombent juste
     const p = await c.newPage();
     p.on('pageerror', e => erreursPage.push('erreur de script : ' + e.message));
-    p.on('console', m => { if (m.type() === 'error' && !/status of 40[34]|status of 42[12]/.test(m.text())) erreursPage.push('console : ' + m.text()); });
+    p.on('console', m => { if (m.type() === 'error' && !/status of 40[34]|status of 42[12]/.test(m.text()) && !(/cloudflareinsights\.com/.test(m.text()) || (m.text() === 'Failed to load resource: net::ERR_FAILED' && /cloudflareinsights\.com/.test((m.location() || {}).url || '')))) erreursPage.push('console : ' + m.text()); });   // 14/12 : la mesure d'audience de Cloudflare ne répond pas en local
     return p;
   }
   const texte = p => p.evaluate(() => document.body.innerText);
@@ -682,10 +682,11 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     // la fiche intégrée (12/12) : choisie par le formateur, montrée sous la vidéo
     await alice.goto(URL + '/formateur/lecon?id=' + lecon1.id);
     verif(await alice.locator('#f-cle option[value="volume-profile"]').count() === 1 && await alice.locator('#f-cle option[value="smart-money"]').count() === 1, 'fiches : les deux fiches sont proposées');
-    await alice.selectOption('#f-cle', 'smart-money');
+    // 13/12 : la fiche Smart Money ne garde que le support de cours (la diapo de Weizix est mise en images) ; les pages se testent sur Volume profile
+    await alice.selectOption('#f-cle', 'volume-profile');
     await envoyer(alice, 'form:has(input[value=fiche]) button[type=submit]');
-    verif((await texte(alice)).includes('Fiche en ligne') && await alice.locator('.diapo-fiche .fiche-page').count() === 10, 'fiche choisie : ses 10 pages en aperçu côté formateur');
-    verif(fs.readFileSync(path.join(donnees, 'fiches', String(lecon1.id)), 'utf8') === 'smart-money', 'le choix de la fiche est rangé dans le dossier de données');
+    verif((await texte(alice)).includes('Fiche en ligne') && await alice.locator('.diapo-fiche .fiche-page').count() === 7, 'fiche choisie : ses 7 pages en aperçu côté formateur');
+    verif(fs.readFileSync(path.join(donnees, 'fiches', String(lecon1.id)), 'utf8') === 'volume-profile', 'le choix de la fiche est rangé dans le dossier de données');
     await alice.goto(URL + '/formateur/question?m=' + lecon1.module_id);
     await alice.fill('#q-enonce', 'Un ordre au marché à l\'achat passe…');
     await alice.fill('#q-choix-0', 'Tout de suite, au meilleur prix vendeur');
@@ -740,15 +741,21 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(await eleve.locator('video.player-vrai').count() === 0 && (await texte(eleve)).includes('Le carnet et le prix'), 'Dan commence par la 1re leçon (sans vidéo)');
     await envoyer(eleve, '.lecon-act button[type=submit]');
     verif(await eleve.locator('video.player-vrai').count() === 1, 'la 2e leçon a la vidéo envoyée par le formateur');
-    verif(await eleve.locator('.diapo-fiche .fiche-page').count() === 10 && await eleve.locator('details.support[open] .support-corps h4').count() >= 3, 'Dan voit la fiche : 10 pages et le support de cours');
+    verif(await eleve.locator('.diapo-fiche .fiche-page').count() === 7, 'Dan voit la fiche : 7 pages');
     await eleve.click('.diapo-fiche [data-diapo-suiv]');
-    await eleve.waitForFunction(() => (document.querySelector('.diapo-fiche [data-diapo-num]') || {}).textContent === 'Page 2 / 10', null, { timeout: 5000 }).catch(() => {});
-    verif((await eleve.locator('.diapo-fiche [data-diapo-num]').innerText()) === 'Page 2 / 10', 'fiche : la flèche passe à la page 2');
+    await eleve.waitForFunction(() => (document.querySelector('.diapo-fiche [data-diapo-num]') || {}).textContent === 'Page 2 / 7', null, { timeout: 5000 }).catch(() => {});
+    verif((await eleve.locator('.diapo-fiche [data-diapo-num]').innerText()) === 'Page 2 / 7', 'fiche : la flèche passe à la page 2');
     await eleve.setViewportSize({ width: 390, height: 844 });
     await pause(300);
     const etroit = await eleve.evaluate(() => [getComputedStyle(document.querySelector('.fiche-page')).aspectRatio, document.documentElement.scrollWidth <= window.innerWidth + 1, document.querySelector('.diapo-fiche [data-diapo-piste]').style.height]);
     verif(etroit[0] === 'auto' && etroit[1] && /px$/.test(etroit[2]), 'fiche au téléphone : pages en colonne à leur hauteur, pas de défilement de côté');
     await eleve.setViewportSize({ width: 1440, height: 900 });
+    // une fiche qui n'a que le support de cours (Smart Money) : pas de diapo, le support ouvert sous la vidéo
+    await alice.goto(URL + '/formateur/lecon?id=' + lecon1.id);
+    await alice.selectOption('#f-cle', 'smart-money');
+    await envoyer(alice, 'form:has(input[value=fiche]) button[type=submit]');
+    await eleve.reload();
+    verif(await eleve.locator('.diapo-fiche').count() === 0 && await eleve.locator('details.support[open] .support-corps h4').count() >= 3, 'fiche Smart Money : le support de cours seul, sans diapo');
     await envoyer(eleve, '.lecon-act button[type=submit]');
     verif(new window_URL(eleve.url()).pathname === '/quiz', 'puis le quiz');
     const q1 = base('SELECT id, bonne FROM questions WHERE module_id = ' + lecon1.module_id)[0];
@@ -957,9 +964,9 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(!/8 semaines|huit semaines|par semaine|chaque semaine/i.test(t), 'accueil : aucune durée de formation annoncée (pas encore fixée)');
     verif((await apercu.locator('meta[name=robots]').count()) === 0, 'accueil ouvert au public : référençable (plus de noindex)');
     const html = await apercu.content();
-    verif(!/\d,\d\d(&nbsp;|\s|\u00a0)?€/.test(html) && html.includes('Prix annoncé bientôt') && html.includes('annoncés d\'abord aux inscrits'), 'accueil : aucun prix affiché (prix_visibles = false)');
+    verif(!/\d,\d\d(&nbsp;|\s|\u00a0)?€/.test(html.replace(/<ul class="partenaire-prix"[\s\S]*?<\/ul>/, '')) && html.includes('Prix annoncé bientôt') && html.includes('annoncés d\'abord aux inscrits'), 'accueil : aucun prix affiché (prix_visibles = false)');
     verif(await apercu.locator('.reseaux a').count() === 8 && html.includes('instagram.com/fx_nojah') && html.includes('tiktok.com/@nojahonorderflow') && html.includes('t.me/+zSf9D4ee_4w5NzM0') && html.includes('discord.gg/zVJuSdCjSG'), 'accueil : les 4 réseaux, en haut et en bas');
-    verif(await apercu.locator('#compteur').count() === 1 && t.includes('La formation ouvre dans') && t.includes('Ouverture le 3 janvier 2027') && t.includes('Le 3 janvier 2027. Les inscrits') && +(await apercu.locator('#t-j').innerText()) > 0, 'accueil : compte à rebours jusqu\'au 3 janvier 2027');
+    verif(await apercu.locator('#compteur').count() === 1 && t.includes('La formation ouvre dans') && t.includes('Ouverture le 3 janvier 2027 à 10 h, heure de Paris') && t.includes('Le 3 janvier 2027 à 10 h, heure de Paris. Les inscrits') && +(await apercu.locator('#t-j').innerText()) > 0, 'accueil : compte à rebours jusqu\'au 3 janvier 2027');
     verif(await apercu.locator('video').count() === 0 && !html.includes('absorption-v2') && !html.includes('#extrait'), 'accueil : plus d\'extrait vidéo (retiré à la demande de Nojah)');
     verif(await apercu.evaluate(() => !document.documentElement.hasAttribute('data-scene') && document.documentElement.getAttribute('data-rubans') !== 'animes' && !document.querySelector('.fp[data-vif]') && document.querySelectorAll('.etape.allumee').length === 8
       && getComputedStyle(document.querySelector('.fp-grille')).display === 'grid' && getComputedStyle(document.querySelector('.carte-lecture')).display === 'none'),

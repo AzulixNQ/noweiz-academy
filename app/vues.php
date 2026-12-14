@@ -25,7 +25,8 @@ function ouverture_txt(): string
     $ts = $o !== '' ? strtotime($o) : false;
     if (!$ts) return 'en 2027';
     if (reglage('compteur') === 'annee') return 'en ' . date('Y', $ts);
-    return 'le ' . date_fr($ts, date('H:i', $ts) !== '00:00');
+    $h = (int) date('G', $ts); $m = (int) date('i', $ts);
+    return 'le ' . date_fr($ts) . ($h || $m ? ' à ' . $h . ' h' . ($m ? ' ' . sprintf('%02d', $m) : '') : '');
 }
 
 function version_fichier(string $chemin): string

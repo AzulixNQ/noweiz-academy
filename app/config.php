@@ -52,8 +52,8 @@ return [
 
     // La page d'accueil (liste d'attente). ouverture : vide = « 2027 » ; une date (ex. '2027-01-11T18:00:00+01:00') = compte à rebours.
     // compteur : « ouverture » = jusqu'à la date d'ouverture ; « annee » = jusqu'au début de l'année d'ouverture (la date exacte n'est pas encore fixée).
-    // 14/12/2026 (Weizix, transmis par Louis) : ouverture le 3 janvier 2027, compte à rebours jusqu'à cette date.
-    'ouverture' => '2027-01-03T00:00:00+01:00',
+    // 14/12/2026 (Weizix, transmis par Louis ; Nojah d'accord) : ouverture le 3 janvier 2027 à 10 h, compte à rebours jusque-là.
+    'ouverture' => '2027-01-03T10:00:00+01:00',
     'compteur' => 'ouverture',
     'compteur_min' => 25,            // le compteur « X inscrits » ne s'affiche qu'à partir de ce nombre d'inscrits confirmés
 
