@@ -959,7 +959,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     const html = await apercu.content();
     verif(!/\d,\d\d(&nbsp;|\s|\u00a0)?€/.test(html) && html.includes('Prix annoncé bientôt') && html.includes('annoncés d\'abord aux inscrits'), 'accueil : aucun prix affiché (prix_visibles = false)');
     verif(await apercu.locator('.reseaux a').count() === 8 && html.includes('instagram.com/fx_nojah') && html.includes('tiktok.com/@nojahonorderflow') && html.includes('t.me/+zSf9D4ee_4w5NzM0') && html.includes('discord.gg/zVJuSdCjSG'), 'accueil : les 4 réseaux, en haut et en bas');
-    verif(await apercu.locator('#compteur').count() === 1 && t.includes('Ouverture en 2027') && /avant 2027/.test(t) && +(await apercu.locator('#t-j').innerText()) > 0, 'accueil : compte à rebours jusqu\'en 2027');
+    verif(await apercu.locator('#compteur').count() === 1 && t.includes('La formation ouvre dans') && t.includes('Ouverture le 3 janvier 2027') && t.includes('Le 3 janvier 2027. Les inscrits') && +(await apercu.locator('#t-j').innerText()) > 0, 'accueil : compte à rebours jusqu\'au 3 janvier 2027');
     verif(await apercu.locator('video').count() === 0 && !html.includes('absorption-v2') && !html.includes('#extrait'), 'accueil : plus d\'extrait vidéo (retiré à la demande de Nojah)');
     verif(await apercu.evaluate(() => !document.documentElement.hasAttribute('data-scene') && document.documentElement.getAttribute('data-rubans') !== 'animes' && !document.querySelector('.fp[data-vif]') && document.querySelectorAll('.etape.allumee').length === 8
       && getComputedStyle(document.querySelector('.fp-grille')).display === 'grid' && getComputedStyle(document.querySelector('.carte-lecture')).display === 'none'),

@@ -17,6 +17,17 @@ function date_fr(?int $ts, bool $heure = false): string
     return $heure ? $d . ' à ' . date('H:i', $ts) : $d;
 }
 
+// La date d'ouverture telle qu'on l'écrit dans les phrases : « le 3 janvier 2027 » (avec l'heure si elle n'est pas minuit),
+// ou « en 2027 » tant que la date exacte n'est pas fixée (réglages ouverture et compteur).
+function ouverture_txt(): string
+{
+    $o = (string) reglage('ouverture');
+    $ts = $o !== '' ? strtotime($o) : false;
+    if (!$ts) return 'en 2027';
+    if (reglage('compteur') === 'annee') return 'en ' . date('Y', $ts);
+    return 'le ' . date_fr($ts, date('H:i', $ts) !== '00:00');
+}
+
 function version_fichier(string $chemin): string
 {
     $f = RACINE . $chemin;

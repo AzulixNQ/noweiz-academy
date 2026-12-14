@@ -52,8 +52,9 @@ return [
 
     // La page d'accueil (liste d'attente). ouverture : vide = « 2027 » ; une date (ex. '2027-01-11T18:00:00+01:00') = compte à rebours.
     // compteur : « ouverture » = jusqu'à la date d'ouverture ; « annee » = jusqu'au début de l'année d'ouverture (la date exacte n'est pas encore fixée).
-    'ouverture' => '2027-01-01T00:00:00+01:00',
-    'compteur' => 'annee',
+    // 14/12/2026 (Weizix, transmis par Louis) : ouverture le 3 janvier 2027, compte à rebours jusqu'à cette date.
+    'ouverture' => '2027-01-03T00:00:00+01:00',
+    'compteur' => 'ouverture',
     'compteur_min' => 25,            // le compteur « X inscrits » ne s'affiche qu'à partir de ce nombre d'inscrits confirmés
 
     // Le dossier des données (base, journal), par rapport au dossier du site. Il doit être HORS de tout dossier lisible par le web.

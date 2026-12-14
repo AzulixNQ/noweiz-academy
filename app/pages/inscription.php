@@ -11,7 +11,7 @@ if (!$premier && $invitation === null) {
     if ($jeton_invitation !== '') {
         page_message('Invitation expirée', "Ce lien d'invitation n'est plus valable.", "Il a déjà servi, ou il a expiré. Demande un nouveau lien à la personne qui te l'a envoyé.", '/connexion', 'Se connecter');
     } else {
-        page_message('Inscriptions fermées', 'Les inscriptions ne sont pas ouvertes.', "Un compte se crée avec un lien d'invitation. Les inscriptions ouvriront avec la cohorte 1, en 2027.", '/connexion', 'Se connecter');
+        page_message('Inscriptions fermées', 'Les inscriptions ne sont pas ouvertes.', "Un compte se crée avec un lien d'invitation. Les inscriptions ouvriront avec la cohorte 1, " . ouverture_txt() . ".", '/connexion', 'Se connecter');
     }
     exit;
 }

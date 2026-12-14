@@ -61,7 +61,7 @@ if ($cohorte !== null) {
       <section class="box box-wide" aria-labelledby="e-form">
         <p class="eyebrow" id="e-form">Ta formation</p>
         <h2>Aucune cohorte pour l'instant</h2>
-        <p class="box-text">Les cohortes ouvrent en 2027. Quand tu en rejoins une, ton module de la semaine, ta progression et le classement s'affichent ici.</p>
+        <p class="box-text">Les cohortes ouvrent <?= e(ouverture_txt()) ?>. Quand tu en rejoins une, ton module de la semaine, ta progression et le classement s'affichent ici.</p>
       </section>
       <section class="box" aria-labelledby="e-live">
         <p class="eyebrow" id="e-live">Les lives</p>

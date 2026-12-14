@@ -52,7 +52,7 @@ $fin = $ouverture !== '' ? strtotime($ouverture) : false;
 $annee = reglage('compteur') === 'annee';
 $prix = (bool) reglage('prix_visibles');
 $titre = $nom . " : l'order flow avec Nojah, l'ICT avec Weizix";
-$desc = "Une formation par cohortes : des modules pas à pas, des lives sur Discord. Ouverture en 2027. Inscris-toi sur la liste d'attente.";
+$desc = "Une formation par cohortes : des modules pas à pas, des lives sur Discord. Ouverture " . ouverture_txt() . ". Inscris-toi sur la liste d'attente.";
 $aria = static fn(string $c): string => isset($err[$c]) ? ' aria-invalid="true" aria-describedby="wl-' . $c . '-err"' : '';
 
 /* Le footprint d'exemple du haut de page, tel qu'il s'affiche sans animation (les six premières bougies de assets/footprint.js).
@@ -161,13 +161,13 @@ if (!headers_sent()) {
           <p class="sous-actions" id="ouverture">Ouverture en 2027. La date exacte sera annoncée d'abord aux inscrits de la liste d'attente.</p>
 <?php else: ?>
           <div class="compteur" id="compteur" role="timer" aria-label="Temps restant avant l'ouverture" data-fin="<?= (int) $fin ?>">
-            <p class="compteur-titre"><?= $annee ? 'Ouverture en ' . e(date('Y', $fin)) . '. Il reste' : 'Le site ouvre dans' ?></p>
+            <p class="compteur-titre"><?= $annee ? 'Ouverture en ' . e(date('Y', $fin)) . '. Il reste' : 'La formation ouvre dans' ?></p>
             <div class="compteur-rang">
 <?php $r = max(0, $fin - time()); foreach ([['t-j', intdiv($r, 86400), 'jours'], ['t-h', intdiv($r % 86400, 3600), 'heures'], ['t-m', intdiv($r % 3600, 60), 'minutes'], ['t-s', $r % 60, 'secondes']] as [$id, $n, $u]): ?>
               <div class="compteur-case"><b id="<?= $id ?>"><?= sprintf('%02d', $n) ?></b><span><?= $u ?></span></div>
 <?php endforeach; ?>
             </div>
-            <p class="compteur-note"><?= $annee ? 'avant ' . e(date('Y', $fin)) . '. La date exacte sera annoncée d\'abord aux inscrits de la liste d\'attente.' : 'Ouverture le ' . e(date_fr($fin, true)) . ', heure de Paris.' ?></p>
+            <p class="compteur-note"><?= $annee ? 'avant ' . e(date('Y', $fin)) . '. La date exacte sera annoncée d\'abord aux inscrits de la liste d\'attente.' : 'Ouverture ' . e(ouverture_txt()) . (date('H:i', $fin) !== '00:00' ? ', heure de Paris' : '') . '. Les inscrits de la liste d\'attente sont prévenus en premier.' ?></p>
           </div>
 <?php endif; ?>
           <div class="actions">
@@ -425,7 +425,7 @@ if (!headers_sent()) {
         <h2 class="titre-2" id="questions-titre"><span>Questions</span> <span>fréquentes.</span></h2>
       </div>
       <div class="faq">
-        <details open><summary>Quand ouvre le site ?</summary><p>En 2027. La date exacte sera annoncée d'abord aux inscrits de la liste d'attente.</p></details>
+        <details open><summary>Quand ouvre la formation ?</summary><p><?= $annee || $fin === false ? "En 2027. La date exacte sera annoncée d'abord aux inscrits de la liste d'attente." : e(ucfirst(ouverture_txt())) . (date('H:i', $fin) !== '00:00' ? ', heure de Paris' : '') . ". Les inscrits de la liste d'attente sont prévenus en premier." ?></p></details>
         <details><summary>À quoi sert la liste d'attente ?</summary><p>Tu laisses ton e-mail et on te prévient à l'ouverture. Les inscrits passent en premier sur les 50&nbsp;places de la cohorte 1.</p></details>
 <?php if ($prix): ?>
         <details><summary>Combien ça coûte ?</summary><p>349,99&nbsp;€ le parcours ICT, 599,99&nbsp;€ le parcours order flow, 899,99&nbsp;€ les deux ensemble. Avec le mentorat : 699,99&nbsp;€, 1&nbsp;199,99&nbsp;€ et 1&nbsp;799,99&nbsp;€.</p></details>
