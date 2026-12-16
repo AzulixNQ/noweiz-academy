@@ -136,7 +136,7 @@
 .support-corps .exemple > b { color: #8FD9B0; }
 .support-corps .tableau { overflow-x: auto; margin: 16px 0; }
 .support-corps table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
-.support-corps th, .support-corps td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.support-corps th, .support-corps td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: normal; }
 .support-corps thead th { color: #fff; font-weight: 600; border-bottom-color: var(--line-2); }
 .support-corps tbody th { color: var(--muted); font-weight: 520; width: 26%; }
 .support-corps figure { margin: 18px 0; }
