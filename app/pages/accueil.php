@@ -374,6 +374,20 @@ if (!headers_sent()) {
     </div>
   </section>
 
+  <section class="bloc" id="trade" aria-labelledby="trade-titre">
+    <div class="cadre">
+      <div class="bloc-tete">
+        <h2 class="titre-2" id="trade-titre"><span>Un trade</span> <span>en direct.</span></h2>
+        <p class="bloc-texte">Nojah, le 18 décembre, sur le NQ : un achat lu dans le DOM, de l'entrée jusqu'à l'objectif.</p>
+      </div>
+      <figure class="ecran trade verre" data-trade>
+        <video src="/assets/video/trade-direct.mp4" poster="/assets/img/trade-direct.webp" width="1920" height="1080" muted loop playsinline preload="metadata" aria-label="Un trade de Nojah en direct sur le NQ : achat à 28 027, stop de 10,75 points, objectif à 28 060 touché."></video>
+        <button type="button" class="trade-son" data-trade-son aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="trade-onde" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="trade-muet" d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Activer le son</span></button>
+      </figure>
+      <p class="ecran-note">Achat à 28&nbsp;027, stop à 10,75 points, objectif à 28&nbsp;060 (3 fois le risque) : touché. Un trade parmi d'autres, pas une promesse de résultat.</p>
+    </div>
+  </section>
+
 <?php $om = reglage('omegga'); if (is_array($om) && !empty($om['visible'])): ?>
   <section class="bloc" id="omegga" aria-labelledby="omegga-titre">
     <div class="cadre">

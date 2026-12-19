@@ -66,4 +66,23 @@
     });
     hero.addEventListener('pointerleave', function () { viser(0, 0); });
   }
+
+  // Un trade en direct : la vidéo tourne quand elle est à l'écran, sans le son ; le bouton met ou coupe le son.
+  // Avec « mouvement réduit », pas de lecture automatique : la vidéo a ses commandes.
+  var trade = document.querySelector('[data-trade]');
+  if (trade) {
+    var film = trade.querySelector('video'), son = trade.querySelector('[data-trade-son]');
+    var lire = function () { var p = film.play(); if (p && p.catch) p.catch(function () {}); };
+    if (calme) film.setAttribute('controls', '');
+    else if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      es.forEach(function (x) { if (x.isIntersecting) lire(); else film.pause(); });
+    }, { threshold: 0.35 }).observe(film);
+    else lire();
+    if (son) son.addEventListener('click', function () {
+      film.muted = !film.muted;
+      son.setAttribute('aria-pressed', film.muted ? 'false' : 'true');
+      son.querySelector('span').textContent = film.muted ? 'Activer le son' : 'Couper le son';
+      if (!film.muted && film.paused) lire();
+    });
+  }
 })();

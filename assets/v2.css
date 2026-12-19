@@ -272,6 +272,16 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
 .ecran { margin-top: 20px; padding: 10px; border-radius: 26px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 60px 130px -50px rgba(0, 0, 0, .95), 0 0 120px -40px rgba(198, 244, 50, .28); }
 .ecran img { display: block; width: 100%; height: auto; border-radius: 17px; }
 .ecran-note { margin-top: 16px; color: var(--gris); font-size: 15.5px; }
+/* Un trade en direct : la vidéo tourne sans le son quand elle est à l'écran ; le bouton met le son */
+.trade { position: relative; }
+.trade video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 17px; background: #000; }
+.trade-son { position: absolute; right: 26px; bottom: 26px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: rgba(11, 11, 12, .62); color: #fff; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background-color .2s, border-color .2s; }
+.trade-son:hover { background: rgba(11, 11, 12, .82); border-color: rgba(198, 244, 50, .6); }
+.trade-son:focus-visible { outline: 2px solid #C6F432; outline-offset: 3px; }
+.trade-son .trade-onde { display: none; }
+.trade-son[aria-pressed="true"] { color: #0B0B0C; background: #C6F432; border-color: #C6F432; }
+.trade-son[aria-pressed="true"] .trade-onde { display: inline; }
+.trade-son[aria-pressed="true"] .trade-muet { display: none; }
 
 
 /* ---------- les formateurs ---------- */
@@ -389,6 +399,8 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
   .inscription { border-radius: 24px; }
   .ecran { padding: 6px; border-radius: 18px; }
   .ecran img { border-radius: 13px; }
+  .trade video { border-radius: 13px; }
+  .trade-son { right: 14px; bottom: 14px; min-height: 40px; padding: 0 12px; font-size: 13.5px; }
   .parcours-fin { justify-self: stretch; padding: 13px 16px; font-size: 15px; }
   .etape .etape-nom { font-size: 15.5px; }
   html[data-scene] .parcours { height: 260vh; }

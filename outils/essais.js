@@ -967,13 +967,22 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(!/\d,\d\d(&nbsp;|\s|\u00a0)?€/.test(html.replace(/<ul class="partenaire-prix"[\s\S]*?<\/ul>/, '')) && html.includes('Prix annoncé bientôt') && html.includes('annoncés d\'abord aux inscrits'), 'accueil : aucun prix affiché (prix_visibles = false)');
     verif(await apercu.locator('.reseaux a').count() === 8 && html.includes('instagram.com/fx_nojah') && html.includes('tiktok.com/@nojahonorderflow') && html.includes('t.me/+zSf9D4ee_4w5NzM0') && html.includes('discord.gg/zVJuSdCjSG'), 'accueil : les 4 réseaux, en haut et en bas');
     verif(await apercu.locator('#compteur').count() === 1 && t.includes('La formation ouvre dans') && t.includes('Ouverture le 3 janvier 2027 à 10 h, heure de Paris') && t.includes('Le 3 janvier 2027 à 10 h, heure de Paris. Les inscrits') && +(await apercu.locator('#t-j').innerText()) > 0, 'accueil : compte à rebours jusqu\'au 3 janvier 2027');
-    verif(await apercu.locator('video').count() === 0 && !html.includes('absorption-v2') && !html.includes('#extrait'), 'accueil : plus d\'extrait vidéo (retiré à la demande de Nojah)');
+    verif(await apercu.locator('video').count() === 1 && await apercu.locator('#trade video[src="/assets/video/trade-direct.mp4"][muted][loop][playsinline]').count() === 1 && !html.includes('absorption-v2') && !html.includes('#extrait'), 'accueil : une seule vidéo, « Un trade en direct » (demande de Nojah, 19/12) ; plus l\'ancien extrait');
+    verif(await apercu.evaluate(() => { const v = document.querySelector('#trade video'); return v.hasAttribute('controls') && v.paused; }), 'trade en direct, mouvement réduit : pas de lecture automatique, la vidéo a ses commandes');
     verif(await apercu.evaluate(() => !document.documentElement.hasAttribute('data-scene') && document.documentElement.getAttribute('data-rubans') !== 'animes' && !document.querySelector('.fp[data-vif]') && document.querySelectorAll('.etape.allumee').length === 8
       && getComputedStyle(document.querySelector('.fp-grille')).display === 'grid' && getComputedStyle(document.querySelector('.carte-lecture')).display === 'none'),
       'aperçu en mouvement réduit : pas de scène, rubans fixes ou absents, footprint en grille fixe, les 8 étapes allumées');
     verif(await apercu.evaluate(() => !/C6F432|198, 244, 50/i.test(getComputedStyle(document.querySelector('.parcours')).backgroundColor + getComputedStyle(document.body).backgroundColor)), 'aperçu : le vert n\'est jamais un fond de page');
     const anime = await fenetre({ reducedMotion: 'no-preference' });
     await anime.goto(URL + '/');
+    await anime.evaluate(() => document.getElementById('trade').scrollIntoView({ block: 'center' })); await pause(1500);
+    const tr1 = await anime.evaluate(() => { const v = document.querySelector('#trade video'); return { lit: !v.paused, muet: v.muted, cmd: v.hasAttribute('controls') }; });
+    verif(tr1.lit && tr1.muet && !tr1.cmd, 'trade en direct : la vidéo tourne toute seule à l\'écran, sans le son');
+    await anime.click('[data-trade-son]'); await pause(300);
+    const tr2 = await anime.evaluate(() => { const v = document.querySelector('#trade video'), b = document.querySelector('[data-trade-son]'); return { muet: v.muted, presse: b.getAttribute('aria-pressed'), txt: b.innerText.trim() }; });
+    verif(!tr2.muet && tr2.presse === 'true' && tr2.txt === 'Couper le son', 'trade en direct : le bouton met le son (et devient « Couper le son »)');
+    await anime.click('[data-trade-son]'); await anime.evaluate(() => window.scrollTo(0, 0)); await pause(600);
+    verif(await anime.evaluate(() => document.querySelector('#trade video').paused && document.querySelector('#trade video').muted), 'trade en direct : son recoupé, et pause quand la vidéo sort de l\'écran');
     await pause(900);
     verif(await anime.evaluate(() => document.documentElement.hasAttribute('data-scene') && !!document.querySelector('.fp[data-vif]') && getComputedStyle(document.querySelector('.fp-toile')).display === 'block' && getComputedStyle(document.querySelector('.fp-grille')).display === 'none'),
       'aperçu animé : la scène du parcours est en place, le footprint vivant remplace la grille');
