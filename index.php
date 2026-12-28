@@ -30,8 +30,10 @@ $pages = [
     '/module' => 'module',
     '/quiz' => 'quiz',
     '/lives' => 'lives',
-    '/classement' => 'classement',
     '/certificat' => 'certificat',
+    '/certificat/fichier' => 'certificat_fichier',
+    '/temoins' => 'temoins',
+    '/conditions-de-vente' => 'ventes',
     '/video' => 'video',
     '/diapo' => 'diapo',
     '/admin/essai' => 'admin_essai',
@@ -51,6 +53,8 @@ if (!in_array(methode(), ['GET', 'HEAD', 'POST'], true)) {
     header('Allow: GET, HEAD, POST');
     exit;
 }
+
+if (chemin() === '/classement') rediriger('/espace');     // retiré le 28/12/2026
 
 $page = $pages[chemin()] ?? null;
 if ($page === null) {

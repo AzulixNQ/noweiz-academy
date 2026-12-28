@@ -11,7 +11,7 @@ if (!$premier && $invitation === null) {
     if ($jeton_invitation !== '') {
         page_message('Invitation expirée', "Ce lien d'invitation n'est plus valable.", "Il a déjà servi, ou il a expiré. Demande un nouveau lien à la personne qui te l'a envoyé.", '/connexion', 'Se connecter');
     } else {
-        page_message('Inscriptions fermées', 'Les inscriptions ne sont pas ouvertes.', "Un compte se crée avec un lien d'invitation. Les inscriptions ouvriront avec la cohorte 1, " . ouverture_txt() . ".", '/connexion', 'Se connecter');
+        page_message('Inscriptions fermées', 'Les inscriptions ne sont pas ouvertes.', "Un compte se crée avec un lien d'invitation. Les inscriptions ouvriront avec la classe 1, " . ouverture_txt() . ".", '/connexion', 'Se connecter');
     }
     exit;
 }
@@ -74,7 +74,7 @@ page_debut('Créer ton compte');
       <?= champ('mdp', 'Ton mot de passe', ['type' => 'password', 'erreur' => $err['mdp'] ?? '', 'autocomplete' => 'new-password', 'mdp' => true, 'max' => 72,
           'aide' => reglage('mdp_min') . ' caractères ou plus. Une phrase que tu retiens marche très bien.']) ?>
       <?= champ('discord', 'Ton pseudo Discord', ['valeur' => $v['discord'], 'erreur' => $err['discord'] ?? '', 'autocomplete' => 'off', 'placeholder' => 'pseudo', 'max' => 40, 'facultatif' => true, 'brut' => true,
-          'aide' => 'Il servira à t\'ouvrir le salon privé de ta cohorte.']) ?>
+          'aide' => 'Il servira à t\'ouvrir le salon privé de ta classe.']) ?>
       <div class="piege" aria-hidden="true"><label for="c-site">Ne remplis pas ce champ</label><input id="c-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
       <button type="submit" class="btn btn-main btn-full">Créer mon compte</button>
     </form>

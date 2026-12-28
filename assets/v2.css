@@ -256,13 +256,44 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
 .offre-prix span { display: block; margin-top: 6px; color: var(--gris); font-size: 14.5px; }
 .offre-prix-bientot b { font-size: clamp(22px, .8vw + 14px, 28px); letter-spacing: -.025em; }
 .offre .bouton { margin-top: 22px; }
-.mentorat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 56px; margin-top: 16px; padding: clamp(22px, 2.2vw, 32px); border-radius: 26px; }
-.mentorat > div { flex: 1 1 420px; min-width: 0; }
-.mentorat h3 { font-size: 23px; font-weight: 520; font-stretch: 108%; line-height: 1.15; letter-spacing: -.03em; }
-.mentorat p { margin-top: 8px; max-width: 60ch; color: var(--gris); font-size: 16px; }
-.mentorat .mentorat-prix { flex: 0 1 340px; margin-top: 0; }
-.mentorat-prix b { display: block; color: var(--encre); font-size: 30px; font-weight: 520; font-stretch: 110%; line-height: 1.1; letter-spacing: -.035em; }
-.mentorat-prix span { display: block; margin-top: 4px; font-size: 14.5px; }
+
+.offre-lancement em { color: var(--citron); font-style: normal; font-weight: 560; }
+
+/* ---------- le mentorat : la seule partie de la page posée sur le vert ---------- */
+.mento { position: relative; isolation: isolate; overflow: hidden; padding: clamp(26px, 4.4vw, 68px); border-radius: clamp(26px, 3vw, 40px); background: var(--citron); color: var(--noir); }
+.mento-lueur { position: absolute; z-index: -1; inset: 0; background:
+  radial-gradient(circle min(620px, 90vw) at 96% 0%, #F1FFBE 0%, rgba(198, 244, 50, 0) 100%),
+  radial-gradient(circle min(760px, 110vw) at 0% 100%, #79DE3E 0%, rgba(198, 244, 50, 0) 100%),
+  radial-gradient(circle min(620px, 90vw) at 84% 104%, #34C27A 0%, rgba(140, 226, 70, 0) 100%); }
+.mento-tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 56px; }
+.mento-tete > div { flex: 1 1 460px; min-width: 0; }
+.mento-tag { display: inline-block; margin-bottom: 16px; padding: 6px 14px; border-radius: 999px; background: var(--noir); color: var(--citron); font-size: 14.5px; font-weight: 560; }
+.mento .titre-2 span + span { color: var(--noir); }
+.mento-texte { flex: 0 1 390px; color: #1C2408; font-size: clamp(17px, .4vw + 15px, 19px); line-height: 1.45; text-wrap: pretty; }
+.mento-plus { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 28px; margin-top: clamp(30px, 4vw, 52px); }
+.mento-plus li { display: grid; align-content: start; }
+.mento-plus svg { width: 34px; height: 34px; margin-bottom: 12px; fill: none; stroke: var(--noir); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mento-plus b { font-size: 18.5px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+.mento-plus span { margin-top: 5px; color: #26300E; font-size: 15.5px; line-height: 1.4; }
+.mento-offres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: clamp(30px, 4vw, 52px); }
+.mento-offre { display: flex; flex-direction: column; padding: clamp(20px, 2vw, 28px); border-radius: 22px; background: var(--noir); color: var(--encre); }
+.mento-offre h3 { margin-top: 10px; font-size: clamp(24px, 1vw + 16px, 31px); font-weight: 520; font-stretch: 110%; line-height: 1.05; letter-spacing: -.035em; }
+.mento-offre .bouton { margin-top: 20px; }
+.mento-offre .bouton-vert { box-shadow: none; }
+.mento-pack { box-shadow: 0 0 0 2px var(--noir), 0 0 0 5px #F4FFC9; }
+.mento-note { max-width: 72ch; margin-top: 22px; color: #26300E; font-size: 15px; line-height: 1.45; }
+.mento :focus-visible { outline-color: #FFFFFF; }
+
+/* ---------- le bandeau des cookies ---------- */
+.temoins { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; max-width: 860px; margin-inline: auto; padding: 18px 22px; border: 1px solid var(--filet-2); border-radius: 20px; background: #131514; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .9); }
+.temoins[hidden] { display: none; }
+.temoins > div { flex: 1 1 340px; min-width: 0; }
+.temoins h2 { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.temoins p { margin-top: 3px; color: var(--gris); font-size: 14.5px; line-height: 1.45; }
+.temoins a { color: var(--encre); }
+.temoins-act { display: flex; flex: 0 1 auto; gap: 8px; margin: 0; }
+.temoins button { min-width: 118px; min-height: 44px; padding: 8px 18px; border: 1px solid rgba(255, 255, 255, .34); border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--encre); font: inherit; font-size: 15px; font-weight: 560; cursor: pointer; }
+.temoins button:hover { background: rgba(255, 255, 255, .16); }
 
 /* ---------- l'espace élève en image ---------- */
 .onglets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(26px, 4vw, 44px); }
@@ -296,16 +327,10 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
 .formateur dt { color: var(--gris-2); font-size: 14px; }
 .formateur dd { margin-top: 2px; font-size: 17px; }
 .gain { color: var(--citron); font-weight: 560; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.preuves { margin-top: clamp(40px, 6vw, 72px); }
-.preuves-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
-.preuves-tete h3 { font-size: 21px; font-weight: 520; letter-spacing: -.025em; }
-.preuves-tete a { color: var(--gris); font-size: 15px; }
-.preuves-tete a:hover { color: var(--encre); }
 .wall { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 .wall-row { display: flex; width: max-content; animation: glisse 130s linear infinite; }
 .wall-row:nth-child(even) { animation-direction: reverse; }
-.wall-row img { height: clamp(108px, 12vw, 164px); width: auto; margin-right: 14px; border: 1px solid var(--filet); border-radius: 12px; }
-.wall-row img.doux { filter: saturate(.72) brightness(.8); }
+.wall-row img { height: clamp(140px, 15vw, 214px); width: auto; margin-right: 14px; border: 1px solid var(--filet); border-radius: 12px; }
 @keyframes glisse { to { transform: translateX(-50%); } }
 
 /* ---------- les questions ---------- */
@@ -458,7 +483,6 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
   .compteur-case b { font-size: 30px; }
   .reseaux a { padding: 0 12px; }
 }
-.preuves-total { margin-top: 6px; max-width: 64ch; color: var(--gris); font-size: 15px; line-height: 1.5; }
 
 /* ---------- le partenaire Omegga (accueil, avant les questions) ---------- */
 .partenaire { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "tete tete" "texte ecran"; align-items: start; gap: clamp(28px, 4vw, 64px); padding: clamp(24px, 3vw, 48px); border-radius: 30px; overflow: hidden; }
@@ -634,4 +658,53 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
   .periode button { flex: 1 1 0; justify-content: center; padding-inline: 10px; }
   .periode button small { display: none; }
   .etapes-om li { padding-left: 54px; }
+}
+
+/* 28/12 : le mentorat et le bandeau, sur écran étroit */
+@media (max-width: 1080px) { .mento-plus { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .mento-offres { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+  .mento-plus { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .mento-plus li { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
+  .mento-plus svg { grid-row: 1 / span 2; margin: 0; }
+  .temoins { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 16px; }
+  .temoins-act { flex: 1 1 100%; } .temoins button { flex: 1 1 0; }
+}
+
+/* ---------- les payouts, mis en avant (demande de Nojah, 28/12) ---------- */
+.payouts { position: relative; padding-block: clamp(40px, 6vw, 84px) clamp(48px, 7vw, 104px); }
+.payouts-in { padding: clamp(24px, 3.4vw, 52px); border-radius: 30px; overflow: hidden; }
+.payouts-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 48px; }
+.payouts-tete .titre-2 { max-width: 13ch; }
+.payouts-total { display: grid; justify-items: end; text-align: right; }
+.payouts-total b { font-size: clamp(54px, 6.4vw, 104px); font-weight: 560; font-stretch: 108%; line-height: .95; letter-spacing: -.042em; }
+.payouts-total span { margin-top: 12px; color: var(--gris); font-size: 16px; }
+.payouts-firmes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(28px, 3.4vw, 48px); border-block: 1px solid var(--filet); }
+.payouts-firmes li { display: grid; gap: 2px; padding: 20px 24px; border-left: 1px solid var(--filet); }
+.payouts-firmes li:first-child { padding-left: 0; border-left: 0; }
+.payouts-firmes span { font-size: 16px; }
+.payouts-firmes b { font-size: clamp(24px, 1.6vw + 12px, 36px); font-weight: 520; line-height: 1.2; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.payouts-firmes small { color: var(--gris); font-size: 14.5px; }
+.maxx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(24px, 4vw, 64px); margin-top: clamp(28px, 3.4vw, 48px); }
+.maxx-tag { display: inline-block; padding: 6px 13px; border-radius: 999px; background: var(--citron); color: var(--noir); font-size: 14px; font-weight: 600; }
+.maxx h3 { margin-top: 16px; font-size: clamp(28px, 1.6vw + 16px, 42px); font-weight: 480; font-stretch: 111%; line-height: 1.08; letter-spacing: -.04em; }
+.maxx-texte > p:last-child { margin-top: 12px; max-width: 46ch; color: var(--gris); }
+.maxx-preuve { padding: 8px; border: 1px solid rgba(198, 244, 50, .42); border-radius: 22px; background: rgba(0, 0, 0, .35); box-shadow: 0 0 90px -36px rgba(198, 244, 50, .5); }
+.maxx-preuve img { display: block; width: 100%; height: auto; border-radius: 15px; }
+.maxx-preuve figcaption { margin: 9px 8px 3px; color: var(--gris); font-size: 14px; }
+.payouts .wall { margin-top: clamp(24px, 3vw, 40px); }
+.payouts-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; margin-top: 22px; color: var(--gris); font-size: 15px; }
+.payouts-pied p:first-child { max-width: 66ch; }
+.payouts-pied a, .faits dd a { text-underline-offset: 3px; }
+.payouts-pied a:hover, .faits dd a:hover { color: var(--encre); }
+@media (max-width: 860px) {
+  .payouts-tete, .maxx { grid-template-columns: minmax(0, 1fr); }
+  .payouts-total { justify-items: start; text-align: left; }
+}
+@media (max-width: 620px) {
+  .payouts-firmes { grid-template-columns: minmax(0, 1fr); }
+  .payouts-firmes li, .payouts-firmes li:first-child { grid-template-columns: 1fr auto; padding: 14px 0; border-left: 0; border-top: 1px solid var(--filet); }
+  .payouts-firmes li:first-child { border-top: 0; }
+  .payouts-firmes small { grid-column: 1 / -1; }
+  .payouts-firmes b { font-size: 24px; }
 }

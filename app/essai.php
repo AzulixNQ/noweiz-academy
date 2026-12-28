@@ -101,7 +101,7 @@ function essai_ict_assurer(): ?int
     $cid = (int) valeur('SELECT id FROM cohortes WHERE essai = 1 AND parcours_id = ? ORDER BY id LIMIT 1', [$ict]);
     if ($cid === 0) {
         requete('INSERT INTO cohortes (parcours_id, nom, debut, places, discord, essai, cree_le) VALUES (?, ?, ?, ?, ?, 1, ?)',
-            [$ict, "Cohorte d'essai", (int) strtotime('today', $maintenant), (int) $of['places'], (string) ($of['discord'] ?? reglage('discord')), $maintenant]);
+            [$ict, "Classe de démonstration", (int) strtotime('today', $maintenant), (int) $of['places'], (string) ($of['discord'] ?? reglage('discord')), $maintenant]);
         $cid = (int) base()->lastInsertId();
     }
     foreach (lignes('SELECT compte_id FROM inscriptions WHERE cohorte_id = ?', [(int) $of['id']]) as $r) {
@@ -138,7 +138,7 @@ function essai_creer(int $compte_id): int
     bloc_debut();
     try {
         requete('INSERT INTO cohortes (parcours_id, nom, debut, places, discord, essai, cree_le) VALUES (?, ?, ?, ?, ?, 1, ?)',
-            [$of, "Cohorte d'essai", $debut, 50, (string) reglage('discord'), $maintenant]);
+            [$of, "Classe de démonstration", $debut, 50, (string) reglage('discord'), $maintenant]);
         $cid = (int) base()->lastInsertId();
         requete('INSERT INTO inscriptions (compte_id, cohorte_id, cree_le) VALUES (?, ?, ?)', [$compte_id, $cid, $maintenant]);
         $modules = [];
@@ -149,7 +149,7 @@ function essai_creer(int $compte_id): int
             foreach ($lecons as $j => $lt) {
                 $avec_video = $i === 2 && $j === 0 && $video !== null;
                 requete('INSERT INTO lecons (module_id, numero, titre, texte, video, duree, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                    [$mid, $j + 1, $lt, $avec_video ? "Leçon d'essai avec une vraie vidéo. Les autres leçons n'ont pas encore de vidéo." : "Leçon d'essai : la vidéo et le texte de Nojah viendront ici.",
+                    [$mid, $j + 1, $lt, $avec_video ? "Leçon de démonstration avec une vraie vidéo. Les autres n'en ont pas." : "Leçon de démonstration : la vidéo et le texte de Nojah viendront ici.",
                      $avec_video ? $video : null, $avec_video ? 64 : null, $maintenant]);
             }
             foreach ($questions as $k => [$enonce, $choix, $explication]) {
@@ -163,9 +163,9 @@ function essai_creer(int $compte_id): int
         }
         // Un live passé (module 2) avec son replay, et le prochain live (module 3), jeudi à 20 h.
         requete('INSERT INTO lives (cohorte_id, module_id, debut, duree, titre, lien, replay, replay_duree, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [$cid, $modules[2], (int) strtotime('today 20:00', $debut + 10 * 86400), 60, "Live d'essai : les exercices du module 2", null, $video, $video !== null ? 64 : null, $maintenant]);
+            [$cid, $modules[2], (int) strtotime('today 20:00', $debut + 10 * 86400), 60, 'Les exercices du module 2', null, $video, $video !== null ? 64 : null, $maintenant]);
         requete('INSERT INTO lives (cohorte_id, module_id, debut, duree, titre, lien, replay, replay_duree, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [$cid, $modules[3], (int) strtotime('next thursday 20:00', $maintenant), 60, "Live d'essai : les exercices du module 3", null, null, null, $maintenant]);
+            [$cid, $modules[3], (int) strtotime('next thursday 20:00', $maintenant), 60, 'Les exercices du module 3', null, null, null, $maintenant]);
         bloc_fin();
     } catch (Throwable $e) {
         bloc_annuler();

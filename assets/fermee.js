@@ -54,16 +54,15 @@
   });
 
   /* ---------- les certificats de payout de Nojah, en deux rangées qui défilent ---------- */
-  var CERTS = ['ftmo-2026-11-30', 'lucid-2026-06-11', 'lucid-2026-06-22', 'lucid-2026-07-17', 'lucid-2026-07-24', 'lucid-2026-07-31', 'lucid-2026-08-07', 'lucid-2026-08-12', 'lucid-2026-08-17', 'lucid-2026-08-18', 'lucid-2026-08-20', 'lucid-2026-10-20', 'lucid-2026-10-23', 'topstep-2026-11-19', 'topstep-2026-11-26'];
+  var CERTS = ['ftmo-2026-12-14', 'topstep-2026-12-04', 'autres/ftmo-total-bronze', 'lucid-2026-08-20', 'ftmo-2026-11-30', 'lucid-2026-08-12', 'topstep-2026-11-26', 'lucid-2026-10-23', 'lucid-2026-08-17', 'topstep-2026-11-19', 'autres/ftmo-verification-2026-11-13', 'lucid-2026-07-24', 'lucid-2026-10-20', 'lucid-2026-07-30', 'lucid-2026-08-07', 'topstep-2026-02-23', 'autres/ftmo-challenge-2026-11-09', 'lucid-2026-07-31', 'lucid-2026-08-18', 'lucid-2026-07-17', 'lucid-2026-06-22', 'lucid-2026-06-11'];
   var wall = $('#wall');
   if (wall) {
     for (var r = 0; r < 2; r++) {
       var row = document.createElement('div'); row.className = 'wall-row';
-      var ordre = CERTS.slice(r * 6).concat(CERTS.slice(0, r * 6));
+      var ordre = CERTS.slice(r * 11).concat(CERTS.slice(0, r * 11));
       ordre.concat(ordre).forEach(function (c) {
-        var im = new Image(); im.src = '/assets/img/certificats/' + c + '.webp'; im.alt = ''; im.decoding = 'async'; im.loading = 'lazy';
-        im.width = (c.indexOf('topstep') > -1 || c.indexOf('ftmo') > -1) ? 300 : 425; im.height = 300;
-        if (c.indexOf('2026-10') > -1) im.className = 'doux';
+        var im = new Image(); im.src = '/assets/img/certificats/' + c + '.webp?v=2'; im.alt = ''; im.decoding = 'async'; im.loading = 'lazy';
+        im.width = (c.indexOf('topstep') > -1 || c.indexOf('ftmo') > -1) ? 300 : 419; im.height = 300;
         row.appendChild(im);
       });
       wall.appendChild(row);
@@ -72,9 +71,9 @@
 
   /* ---------- l'aperçu de l'espace élève : trois écrans ---------- */
   var SHOTS = {
-    espace: ["Aperçu du tableau de bord de l'élève : module de la semaine, prochain live, progression et classement.", "Le tableau de bord : ce que tu as à faire cette semaine, d'un coup d'œil."],
-    modules: ["Aperçu du parcours : les modules validés, le module en cours et les modules verrouillés.", "Ton parcours : les modules validés, celui en cours, et la date d'ouverture des suivants."],
-    module: ["Aperçu d'un module : la vidéo de la leçon, la liste des leçons et le quiz.", "Un module : la vidéo, les leçons, le quiz, et le live de la semaine."]
+    espace: ["Aperçu du tableau de bord de l'élève : le module en cours et la progression.", "Le tableau de bord : où tu en es, d'un coup d'œil."],
+    modules: ["Aperçu du parcours : les modules validés, le module en cours et les modules verrouillés.", "Ton parcours : les modules validés, celui en cours, et ce qui t'attend ensuite."],
+    module: ["Aperçu d'un module : la vidéo de la leçon, la liste des leçons et le quiz.", "Un module : la vidéo, les leçons et le quiz."]
   };
   var onglets = $('.tabs');
   if (onglets) onglets.hidden = false;

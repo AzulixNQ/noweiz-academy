@@ -113,7 +113,7 @@ page_debut('Mon compte', ['zone' => 'app', 'courant' => 'compte']);
             <?= champ('prenom', 'Ton prénom', ['valeur' => $v['prenom'], 'erreur' => $err['profil']['prenom'] ?? '', 'autocomplete' => 'given-name', 'max' => 60]) ?>
             <?= champ('discord', 'Ton pseudo Discord', ['valeur' => $v['discord'], 'erreur' => $err['profil']['discord'] ?? '', 'autocomplete' => 'off', 'placeholder' => 'pseudo', 'max' => 40, 'facultatif' => true, 'brut' => true]) ?>
           </div>
-          <p class="hint">Le pseudo Discord servira à t'ouvrir le salon privé de ta cohorte.</p>
+          <p class="hint">Le pseudo Discord servira à t'ouvrir le salon privé de ta classe.</p>
           <button type="submit" class="btn btn-main">Enregistrer</button>
         </form>
       </section>

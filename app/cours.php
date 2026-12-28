@@ -6,10 +6,39 @@ declare(strict_types=1);
    Les règles :
    - le module n s'ouvre pour une cohorte le jour du départ + (n − 1) semaines, et seulement si le module n − 1 est validé ;
    - un module est validé quand son quiz est réussi (réglage quiz_seuil, 70 % par défaut) ; sans quiz, quand toutes ses leçons sont vues ;
-   - un administrateur ou un formateur qui n'est pas inscrit dans une cohorte la voit en aperçu : tout est ouvert, rien n'est enregistré ;
-   - les points : 10 par leçon vue, 10 par bonne réponse (meilleur essai de chaque quiz). Barème à valider par Nojah et Weizix. */
+   - 28/12/2026 : une classe a une formule. « mentorat » : départ commun, un module par semaine, appels sur Discord.
+     « video » : les vidéos seules, sans accompagnement ; chacun avance à son rythme, seul le quiz ouvre le module suivant ;
+   - un administrateur ou un formateur qui n'est pas inscrit dans une cohorte la voit en aperçu : tout est ouvert, rien n'est enregistré.
+   Le classement a été retiré le 28/12/2026, à la demande de Nojah et Weizix. */
 
 const SEMAINE = 7 * 86400;
+
+/* Les blocs de chaque parcours (liste de Nojah et Weizix, 27/12/2026). Un bloc sans module ne s'affiche pas : l'order flow n'a
+   pas de modules annexes. Les blocs affichés sont numérotés à la suite. */
+const BLOCS = [
+    1 => 'Concepts fondamentaux du trading',
+    2 => 'Modules annexes',
+    3 => 'Psychologie et gestion de prop firm',
+];
+
+const FORMULES = ['video' => 'Vidéos, sans accompagnement', 'mentorat' => 'Mentorat, avec accompagnement'];
+
+/** Cette classe est-elle en vidéos seules (sans départ commun ni appels) ? */
+function formule_video(?array $cohorte): bool
+{
+    return $cohorte !== null && ($cohorte['formule'] ?? 'mentorat') === 'video';
+}
+
+/** Les modules (ou leur progression) rangés par bloc : [['numero' => 1, 'nom' => …, 'modules' => […]], …], sans les blocs vides. */
+function par_blocs(array $modules): array
+{
+    $out = [];
+    foreach (BLOCS as $b => $nom) {
+        $m = array_values(array_filter($modules, static fn($x) => (int) ($x['bloc'] ?? 1) === $b));
+        if ($m !== []) $out[] = ['bloc' => $b, 'numero' => count($out) + 1, 'nom' => $nom, 'modules' => $m];
+    }
+    return $out;
+}
 
 function lignes(string $sql, array $params = []): array
 {
@@ -93,7 +122,7 @@ function inscrit_parcours(int $compte_id, int $parcours_id): bool
 function modules_parcours(int $parcours_id): array
 {
     return lignes('SELECT m.*, (SELECT COUNT(*) FROM lecons l WHERE l.module_id = m.id) AS nb_lecons, (SELECT COUNT(*) FROM questions q WHERE q.module_id = m.id) AS nb_questions
-                   FROM modules m WHERE m.parcours_id = ? ORDER BY m.numero', [$parcours_id]);
+                   FROM modules m WHERE m.parcours_id = ? ORDER BY m.bloc, m.numero', [$parcours_id]);
 }
 
 function module_par_id(int $id): ?array
@@ -163,13 +192,14 @@ function progression(array $compte, array $cohorte): array
     [$vues] = vues_compte((int) $compte['id'], (int) $cohorte['parcours_id']);
     $quiz = meilleurs_quiz((int) $compte['id'], (int) $cohorte['parcours_id']);
     $apercu = !empty($cohorte['apercu']);
+    $libre = formule_video($cohorte);          // vidéos seules : pas de date par module, seul le quiz ouvre la suite
     $maintenant = time();
     $seuil = quiz_seuil();
     $precedent = true;
     $out = [];
     foreach ($mods as $i => $m) {
         $mid = (int) $m['id'];
-        $ouvre_le = (int) $cohorte['debut'] + $i * SEMAINE;
+        $ouvre_le = (int) $cohorte['debut'] + ($libre ? 0 : $i * SEMAINE);
         $nb_vues = min((int) $m['nb_lecons'], $vues[$mid] ?? 0);
         $q = $quiz[$mid] ?? null;
         $valide = (int) $m['nb_questions'] > 0 ? ($q !== null && $q['pct'] >= $seuil) : ((int) $m['nb_lecons'] > 0 && $nb_vues >= (int) $m['nb_lecons']);
@@ -217,36 +247,6 @@ function texte_verrou(array $m, array $prog): string
     if ($m['raison'] === 'date') return "S'ouvre le " . date_fr((int) $m['ouvre_le']);
     $prec = $prog[$m['position'] - 2] ?? null;
     return $prec !== null ? "S'ouvre quand le quiz du module " . $prec['numero'] . ' est validé' : 'Verrouillé';
-}
-
-/* ---------- les points et le classement ---------- */
-
-function points_compte(int $compte_id, int $parcours_id): int
-{
-    [, $liste] = vues_compte($compte_id, $parcours_id);
-    $pts = 10 * count($liste);
-    foreach (meilleurs_quiz($compte_id, $parcours_id) as $q) {
-        // le meilleur essai en nombre de bonnes réponses (et pas en pourcentage)
-        $pts += 10 * $q['note'];
-    }
-    return $pts;
-}
-
-/** Le classement d'une cohorte : [['compte_id', 'prenom', 'points', 'rang'], …], du premier au dernier. */
-function classement(array $cohorte): array
-{
-    $eleves = lignes('SELECT c.id, c.prenom FROM inscriptions i JOIN comptes c ON c.id = i.compte_id WHERE i.cohorte_id = ?', [$cohorte['id']]);
-    $out = [];
-    foreach ($eleves as $e) $out[] = ['compte_id' => (int) $e['id'], 'prenom' => $e['prenom'], 'points' => points_compte((int) $e['id'], (int) $cohorte['parcours_id'])];
-    usort($out, static fn($a, $b) => [$b['points'], $a['prenom']] <=> [$a['points'], $b['prenom']]);
-    $rang = 0;
-    $avant = null;
-    foreach ($out as $i => &$l) {
-        if ($l['points'] !== $avant) $rang = $i + 1;    // ex aequo : même rang
-        $l['rang'] = $rang;
-        $avant = $l['points'];
-    }
-    return $out;
 }
 
 /* ---------- les leçons vues et les quiz ---------- */
@@ -508,6 +508,22 @@ function servir_image(string $fichier): void
     readfile($fichier);
 }
 
+/* ---------- le lecteur protégé ---------- */
+
+/**
+ * Le lecteur d'une vidéo de cours (28/12/2026). Le nom et l'e-mail de l'élève passent sur l'image et changent de place : une
+ * copie filmée dit d'où elle vient. Le plein écran est celui de la page (et pas du navigateur) pour que ce nom y reste.
+ * Les commandes sont dans assets/lecteur.js ; sans JavaScript, celles du navigateur reviennent.
+ */
+function lecteur_html(array $compte, string $genre, int $id, string $libelle): string
+{
+    return '<div class="lecteur" data-lecteur>'
+        . '<video class="player-vrai" controls preload="metadata" playsinline controlslist="nodownload nofullscreen noremoteplayback" disablepictureinpicture disableremoteplayback'
+        . ' src="' . e(lien_video($compte, $genre, $id)) . '" aria-label="' . e($libelle) . '"></video>'
+        . '<p class="lecteur-nom" data-lecteur-nom aria-hidden="true">' . e($compte['prenom']) . '<br>' . e((string) $compte['email']) . '</p></div>'
+        . '<p class="hint video-regle">Vidéo réservée à ton compte : ton nom et ton e-mail sont dessus. L\'enregistrer ou la partager entraîne la fermeture du compte, sans remboursement. <a href="/conditions">Conditions d\'utilisation</a></p>';
+}
+
 /** La diapo sous la vidéo : les pages côte à côte (on fait défiler), flèches, points et plein écran avec assets/diapo.js. */
 function diapo_html(array $compte, int $lecon_id, array $pages): string
 {
@@ -525,4 +541,55 @@ function diapo_html(array $compte, int $lecon_id, array $pages): string
         . '<div class="diapo-pied" data-diapo-pied hidden><div class="diapo-points" data-diapo-points></div>'
         . '<button type="button" class="btn btn-line diapo-plein" data-diapo-plein>Plein écran</button></div></section>';
     return $h;
+}
+
+/* ---------- les certificats des élèves (28/12/2026) ---------- */
+
+/* Un élève ajoute ses certificats (payouts, comptes validés) au fil du temps. Les fichiers sont rangés hors du site, dans
+   <données>/certificats, sous un nom tiré au hasard ; seuls lui et l'équipe du site les voient. */
+
+const CERTIFICAT_MAX = 8 * 1024 * 1024;
+
+function dossier_certificats(): string
+{
+    $d = dossier_donnees() . '/certificats';
+    if (!is_dir($d)) @mkdir($d, 0700, true);
+    return $d;
+}
+
+function certificats_compte(int $compte_id): array
+{
+    return lignes('SELECT * FROM certificats WHERE compte_id = ? ORDER BY COALESCE(obtenu_le, cree_le) DESC, id DESC', [$compte_id]);
+}
+
+function fichier_certificat(array $c): ?string
+{
+    if (!preg_match('/^[a-f0-9]{32}\.(png|jpg|webp|pdf)$/', (string) $c['fichier'])) return null;
+    $f = dossier_certificats() . '/' . $c['fichier'];
+    return is_file($f) ? $f : null;
+}
+
+/** Range le fichier reçu (champ « fichier »). Renvoie son nom, ou un message d'erreur : [nom, erreur]. */
+function certificat_recu(): array
+{
+    $f = $_FILES['fichier'] ?? null;
+    if (!is_array($f) || !is_string($f['tmp_name'] ?? null) || (int) ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return [null, 'Choisis ton certificat : une image ou un PDF.'];
+    if ((int) $f['error'] === UPLOAD_ERR_INI_SIZE || (int) $f['error'] === UPLOAD_ERR_FORM_SIZE) return [null, 'Ce fichier est trop lourd (8 Mo au plus).'];
+    if ((int) $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) return [null, "L'envoi s'est coupé : recommence."];
+    if (filesize($f['tmp_name']) > CERTIFICAT_MAX) return [null, 'Ce fichier est trop lourd (8 Mo au plus).'];
+    $info = @getimagesize($f['tmp_name']);
+    $ext = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_WEBP => 'webp'][$info[2] ?? 0] ?? null;
+    if ($ext === null && (string) @file_get_contents($f['tmp_name'], false, null, 0, 5) === '%PDF-') $ext = 'pdf';
+    if ($ext === null) return [null, "Ce fichier n'est ni une image (PNG, JPEG, WebP) ni un PDF."];
+    $nom = bin2hex(random_bytes(16)) . '.' . $ext;
+    if (!@move_uploaded_file($f['tmp_name'], dossier_certificats() . '/' . $nom)) return [null, "Le fichier n'a pas pu être rangé. Réessaie dans un instant."];
+    @chmod(dossier_certificats() . '/' . $nom, 0600);
+    return [$nom, ''];
+}
+
+function certificat_effacer(array $c): void
+{
+    requete('DELETE FROM certificats WHERE id = ?', [$c['id']]);
+    $f = fichier_certificat($c);
+    if ($f !== null) @unlink($f);
 }

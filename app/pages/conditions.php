@@ -20,19 +20,20 @@ $nom = (string) reglage('nom');
 
   <h2>Les cours restent dans l'Academy</h2>
   <ul>
-    <li>Les vidéos, les replays des lives, les quiz, les textes et les supports sont réservés aux élèves inscrits, pour leur usage personnel.</li>
+    <li>Les vidéos, les replays des appels, les quiz, les textes et les supports sont réservés aux élèves inscrits, pour leur usage personnel.</li>
+    <li>Ton prénom et ton e-mail s'affichent sur chaque vidéo : une copie qui circule montre d'où elle vient.</li>
     <li><b>Il est interdit de les enregistrer</b> (enregistrement ou capture d'écran, téléchargement, photo ou film de l'écran), <b>de les copier, de les partager, de les diffuser ou de les revendre</b>, en tout ou en partie, où que ce soit : réseaux sociaux, Discord, Telegram, sites de partage, groupes privés.</li>
     <li>Ces contenus sont protégés par le droit d'auteur : ils appartiennent à <?= e($nom) ?> et à leurs auteurs.</li>
   </ul>
 
   <h2>Si ces règles ne sont pas respectées</h2>
   <ul>
-    <li><?= e($nom) ?> peut fermer le compte concerné tout de suite, <b>sans remboursement</b>, et le retirer de la cohorte et du Discord.</li>
+    <li><?= e($nom) ?> peut fermer le compte concerné tout de suite, <b>sans remboursement</b>, et le retirer de la classe et du Discord.</li>
     <li>La diffusion des cours sans accord peut faire l'objet de poursuites.</li>
   </ul>
 
   <h2>Le trading</h2>
-  <p>Le trading comporte un risque de perte. <?= e($nom) ?> est une formation : Nojah et Weizix y partagent leur méthode, pas des conseils en investissement. Plus de détails dans les <a href="/mentions-legales">mentions légales</a>.</p>
+  <p>Le trading comporte un risque de perte. <?= e($nom) ?> est une formation : Nojah et Weizix y partagent leur méthode, pas des conseils en investissement. Plus de détails dans les <a href="/mentions-legales">mentions légales</a>. Pour l'achat, vois les <a href="/conditions-de-vente">conditions de vente</a>.</p>
 
   <h2>Une question ?</h2>
   <p>Par e-mail : <a href="mailto:<?= e((string) reglage('contact')) ?>"><?= e((string) reglage('contact')) ?></a>, ou sur le <a href="<?= e((string) reglage('discord')) ?>" target="_blank" rel="noopener">Discord</a>.</p>

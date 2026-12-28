@@ -113,6 +113,10 @@ function creer_compte(string $prenom, string $email, string $mdp, string $discor
         );
         $id = (int) base()->lastInsertId();
         if ($invitation !== null) requete('UPDATE liens SET utilise_le = ?, utilise_par = ? WHERE id = ?', [time(), $id, $invitation['id']]);
+        // 28/12 : l'invitation peut ouvrir une ou deux classes tout de suite (« 12,15 »)
+        foreach (array_filter(array_map('intval', explode(',', (string) ($invitation['acces'] ?? '')))) as $cid) {
+            if (valeur('SELECT 1 FROM cohortes WHERE id = ?', [$cid])) inscrire_cohorte($id, $cid);
+        }
         bloc_fin();
     } catch (Throwable $e) {
         bloc_annuler();
@@ -140,6 +144,7 @@ function supprimer_compte(int $id): void
     requete('DELETE FROM sessions WHERE compte_id = ?', [$id]);
     requete('DELETE FROM liens WHERE compte_id = ? OR (cree_par = ? AND utilise_le IS NULL)', [$id, $id]);
     // sa progression dans la formation part avec lui
+    foreach (certificats_compte($id) as $c) certificat_effacer($c);
     requete('DELETE FROM inscriptions WHERE compte_id = ?', [$id]);
     requete('DELETE FROM vues WHERE compte_id = ?', [$id]);
     requete('DELETE FROM quiz WHERE compte_id = ?', [$id]);
@@ -150,12 +155,12 @@ function supprimer_compte(int $id): void
 /* ---------- les liens à usage unique ---------- */
 
 /** Crée un lien et renvoie son jeton (lui seul ouvre le lien : la base n'en garde que l'empreinte). */
-function creer_lien(string $type, int $duree, ?int $compte_id = null, ?string $role = null, ?string $note = null, ?int $cree_par = null): string
+function creer_lien(string $type, int $duree, ?int $compte_id = null, ?string $role = null, ?string $note = null, ?int $cree_par = null, ?string $acces = null): string
 {
     $jeton = bin2hex(random_bytes(24));
     requete(
-        'INSERT INTO liens (type, jeton, compte_id, role, note, cree_par, cree_le, expire_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [$type, empreinte($jeton), $compte_id, $role, $note, $cree_par, time(), time() + $duree]
+        'INSERT INTO liens (type, jeton, compte_id, role, note, cree_par, cree_le, expire_le, acces) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [$type, empreinte($jeton), $compte_id, $role, $note, $cree_par, time(), time() + $duree, $acces]
     );
     return $jeton;
 }

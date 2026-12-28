@@ -52,7 +52,7 @@ page_debut('Quiz du module ' . (int) $module['numero'], ['zone' => 'app', 'coura
         if ($apercu) echo 'Aperçu : ce résultat n\'est pas enregistré.';
         elseif ($resultat['reussi'] && $suite !== null) echo $suite['ouvre_le'] > time() ? 'Le module ' . (int) $suite['numero'] . ' s\'ouvre le ' . e(date_fr((int) $suite['ouvre_le'])) . '.' : 'Le module ' . (int) $suite['numero'] . ' est ouvert.';
         elseif ($resultat['reussi']) echo 'C\'était le dernier module : ton certificat est prêt si tous les quiz sont validés.';
-        else echo 'Revois les leçons des questions fausses, puis refais le quiz : on garde ton meilleur essai.';
+        else echo 'Revois les leçons des questions fausses, puis refais le quiz : on garde ton meilleur résultat.';
       ?></p>
       <div class="lecon-act">
 <?php if ($resultat['reussi'] && $suite !== null && $suite['ouvre_le'] <= time() && !$apercu): ?>
@@ -91,7 +91,7 @@ page_debut('Quiz du module ' . (int) $module['numero'], ['zone' => 'app', 'coura
 <?php endforeach; ?>
     </div>
 <?php else: ?>
-    <p class="intro-app"><?= count($questions) ?> questions. Il faut <?= $seuil ?> % de bonnes réponses pour valider le module<?= $suite !== null ? ' et ouvrir le suivant' : '' ?>. Tu peux le refaire autant de fois que tu veux.<?= $module['quiz'] !== null ? ' Ton meilleur essai : ' . (int) $module['quiz']['note'] . '/' . (int) $module['quiz']['total'] . '.' : '' ?></p>
+    <p class="intro-app"><?= count($questions) ?> questions. Il faut <?= $seuil ?> % de bonnes réponses pour valider le module<?= $suite !== null ? ' et ouvrir le suivant' : '' ?>. Tu peux le refaire autant de fois que tu veux.<?= $module['quiz'] !== null ? ' Ton meilleur résultat : ' . (int) $module['quiz']['note'] . '/' . (int) $module['quiz']['total'] . '.' : '' ?></p>
 <?php if ($erreur !== ''): ?>
     <?= bloc_message('err', $erreur) ?>
 <?php endif; ?>

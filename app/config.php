@@ -13,8 +13,16 @@ return [
     'autres_adresses' => ['test.noweiz.com'],
     // Version de test : bandeau « Version de test », pages non référencées. Ouverture au public le 26/11/2026 à 10 h (heure de Paris).
     'test' => getenv('NA_TEST') !== false ? getenv('NA_TEST') === '1' : time() < strtotime('2026-11-26T10:00:00+01:00'),
-    // Les prix des parcours : cachés pour l'instant (annoncés d'abord aux inscrits de la liste d'attente).
-    'prix_visibles' => false,
+    // Les prix (définitifs, Weizix le 27/12/2026). « ensuite » : le prix qui remplacera celui du lancement ; il doit vraiment s'appliquer
+    // après, sinon retirer la ligne. Pas de « −10 % » affiché : une remise se calcule sur un prix réellement pratiqué avant.
+    'prix_visibles' => true,
+    'tarifs' => [
+        'video' => ['of' => ['prix' => 749.99, 'ensuite' => 833.35], 'ict' => ['prix' => 349.99, 'ensuite' => 388.88], 'pack' => ['prix' => 949.99]],
+        'mentorat' => ['of' => ['prix' => 1149.99], 'ict' => ['prix' => 549.99], 'pack' => ['prix' => 1499.99]],
+    ],
+    // Les pages de paiement, une par offre (https://…). Vide : le bouton mène à la liste d'attente. Elles ne servent qu'à partir de la
+    // date d'ouverture. À remplir quand Nojah et Weizix ont leur société et leur compte de paiement.
+    'paiement' => ['video-of' => '', 'video-ict' => '', 'video-pack' => '', 'mentorat-of' => '', 'mentorat-ict' => '', 'mentorat-pack' => ''],
     // L'éditeur du site (mentions légales) et le responsable des données (confidentialité). À remplir avant l'ouverture.
     'editeur' => [
         'nom' => '',                 // la société (ou le nom de la personne)
@@ -22,6 +30,8 @@ return [
         'adresse' => '',
         'immatriculation' => '',     // ex. RCS Paris 123 456 789
         'directeur' => '',           // le directeur de la publication
+        'tva' => '',                 // le numéro de TVA, ou « TVA non applicable, art. 293 B du CGI »
+        'mediateur' => '',           // le médiateur de la consommation : nom, adresse, site (obligatoire pour vendre à des particuliers)
     ],
     'discord' => 'https://discord.gg/zVJuSdCjSG',   // le serveur Noweiz HUB, salon d'arrivée (l'ancien lien ouvrait #logs, un salon privé)
     // Les réseaux, affichés sur l'accueil (icône, nom, lien)
@@ -52,8 +62,8 @@ return [
 
     // La page d'accueil (liste d'attente). ouverture : vide = « 2027 » ; une date (ex. '2027-01-11T18:00:00+01:00') = compte à rebours.
     // compteur : « ouverture » = jusqu'à la date d'ouverture ; « annee » = jusqu'au début de l'année d'ouverture (la date exacte n'est pas encore fixée).
-    // 14/12/2026 (Weizix, transmis par Louis ; Nojah d'accord) : ouverture le 3 janvier 2027 à 10 h, compte à rebours jusque-là.
-    'ouverture' => '2027-01-03T10:00:00+01:00',
+    // 28/12/2026 (liste de Nojah et Weizix) : ouverture le 4 janvier 2027 à 0 h 05 (avant : le 3 janvier à 10 h).
+    'ouverture' => '2027-01-04T00:05:00+01:00',
     'compteur' => 'ouverture',
     'compteur_min' => 25,            // le compteur « X inscrits » ne s'affiche qu'à partir de ce nombre d'inscrits confirmés
 

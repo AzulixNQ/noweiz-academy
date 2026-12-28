@@ -33,13 +33,13 @@ if (methode() === 'POST') {
     } elseif ($action === 'modifier' && $admin) {
         $nom = texte_recu('nom', 80);
         $debut = date_recue(champ_recu('jour', 10));
-        $places = (int) champ_recu('places', 4);
+        $places = (int) champ_recu('places', 5);
         $lien = texte_recu('discord', 300);
-        if ($nom === '') $erreurs['cohorte'] = 'Donne un nom à la cohorte.';
+        if ($nom === '') $erreurs['cohorte'] = 'Donne un nom à la classe.';
         elseif ($debut === null) $erreurs['cohorte'] = 'Donne la date de départ.';
-        elseif ($places < 1 || $places > 500) $erreurs['cohorte'] = 'Le nombre de places va de 1 à 500.';
+        elseif ($places < 1 || $places > 9999) $erreurs['cohorte'] = 'Le nombre de places va de 1 à 9999.';
         elseif (!lien_discord_valable($lien)) $erreurs['cohorte'] = 'Le lien du salon doit être un lien Discord.';
-        else { cohorte_modifier($id, $nom, $debut, $places, $lien); annoncer('profil'); rediriger($retour . '#reglages'); }
+        else { cohorte_modifier($id, $nom, $debut, $places, $lien, champ_recu('formule', 10)); annoncer('profil'); rediriger($retour . '#reglages'); }
     } else {
         rediriger($retour);
     }
@@ -48,6 +48,8 @@ if (methode() === 'POST') {
 $mods = modules_parcours((int) $cohorte['parcours_id']);
 $nb = count($mods);
 $sem = semaine_cohorte($cohorte, $nb);
+$libre = formule_video($cohorte);      // les vidéos seules : pas de semaine, pas d'appels
+$certifs = lignes('SELECT f.*, p.prenom FROM certificats f JOIN inscriptions i ON i.compte_id = f.compte_id JOIN comptes p ON p.id = f.compte_id WHERE i.cohorte_id = ? ORDER BY COALESCE(f.obtenu_le, f.cree_le) DESC, f.id DESC LIMIT 60', [$id]);
 $suivi = suivi_cohorte($cohorte);
 $compte_etats = array_count_values(array_column($suivi, 'etat'));
 $retard = array_values(array_filter($suivi, static fn($s) => $s['etat'] === 'en_retard'));
@@ -64,12 +66,12 @@ $autres = array_values(array_filter(lignes('SELECT id, prenom, email, role FROM 
 
 page_debut($cohorte['nom'], ['zone' => 'app', 'courant' => 'formateur']);
 ?>
-    <p class="crumb"><a href="/formateur?p=<?= (int) $cohorte['parcours_id'] ?>">Espace formateur</a> / <?= e($cohorte['parcours_nom']) ?> · <?= $sem === 0 ? 'départ le ' . e(date_fr((int) $cohorte['debut'])) : 'semaine ' . $sem . ' sur ' . max(1, $nb) ?></p>
-    <h1 class="h1-app"><?= e($cohorte['nom']) ?><?php if (!empty($cohorte['essai'])): ?> <span class="tag">essai</span><?php endif; ?></h1>
+    <p class="crumb"><a href="/formateur?p=<?= (int) $cohorte['parcours_id'] ?>">Espace formateur</a> / <?= e($cohorte['parcours_nom']) ?> · <?= $libre ? 'vidéos, sans accompagnement' : ($sem === 0 ? 'départ le ' . e(date_fr((int) $cohorte['debut'])) : 'semaine ' . $sem . ' sur ' . max(1, $nb)) ?></p>
+    <h1 class="h1-app"><?= e($cohorte['nom']) ?><?php if (!empty($cohorte['essai'])): ?> <span class="tag">démonstration</span><?php endif; ?></h1>
     <?= annonce_html() ?>
     <dl class="kpis">
-      <div class="kpi"><dt>Élèves</dt><dd><?= count($suivi) ?></dd><dd>sur <?= (int) $cohorte['places'] ?> places</dd></div>
-      <div class="kpi"><dt>À jour</dt><dd><?= ($compte_etats['a_jour'] ?? 0) + ($compte_etats['termine'] ?? 0) ?></dd><dd><?= $module_semaine !== null ? 'module ' . (int) $module_semaine['numero'] . ' ouvert' : 'avant le départ' ?></dd></div>
+      <div class="kpi"><dt>Élèves</dt><dd><?= count($suivi) ?></dd><dd><?= $libre ? 'avec les vidéos' : 'sur ' . (int) $cohorte['places'] . ' places' ?></dd></div>
+      <div class="kpi"><dt>À jour</dt><dd><?= ($compte_etats['a_jour'] ?? 0) + ($compte_etats['termine'] ?? 0) ?></dd><dd><?= $libre ? 'à leur rythme' : ($module_semaine !== null ? 'module ' . (int) $module_semaine['numero'] . ' ouvert' : 'avant le départ') ?></dd></div>
       <div class="kpi"><dt>En retard</dt><dd><?= count($retard) ?></dd><dd>bloqués par un quiz</dd></div>
       <div class="kpi"><dt>Pas commencé</dt><dd><?= $compte_etats['pas_commence'] ?? 0 ?></dd><dd>aucune leçon vue</dd></div>
     </dl>
@@ -116,16 +118,17 @@ page_debut($cohorte['nom'], ['zone' => 'app', 'courant' => 'formateur']);
 <?php foreach (array_slice(array_reverse($stats), 0, 2) as $st): $s = $st['stats']; ?>
         <section class="box">
           <h2>Quiz du module <?= (int) $st['module']['numero'] ?></h2>
-          <p><?= (int) $s['eleves'] ?> élève<?= $s['eleves'] > 1 ? 's l\'ont' : ' l\'a' ?> fait. Moyenne des meilleurs essais : <?= e(number_format((float) $s['moyenne'], 1, ',', '')) ?> sur <?= (int) $s['total'] ?>.<?php if ($s['ratee'] !== null && $s['ratee']['pct'] < 100): ?> La plus ratée est la <?= (int) $s['ratee']['numero'] ?> (<?= (int) $s['ratee']['pct'] ?> % de bonnes réponses) : à reprendre au live.<?php endif; ?></p>
+          <p><?= (int) $s['eleves'] ?> élève<?= $s['eleves'] > 1 ? 's l\'ont' : ' l\'a' ?> fait. Moyenne des meilleurs résultats : <?= e(number_format((float) $s['moyenne'], 1, ',', '')) ?> sur <?= (int) $s['total'] ?>.<?php if ($s['ratee'] !== null && $s['ratee']['pct'] < 100): ?> La plus ratée est la <?= (int) $s['ratee']['numero'] ?> (<?= (int) $s['ratee']['pct'] ?> % de bonnes réponses) : à reprendre<?= $libre ? '' : ' au prochain appel' ?>.<?php endif; ?></p>
         </section>
 <?php endforeach; ?>
       </div>
     </div>
 
-    <h2 class="titre-section" id="lives">Lives et replays</h2>
-    <p class="intro-app">Pour programmer un live, passe par la page d'accueil de l'espace formateur. Après le live, glisse le replay sur sa ligne.</p>
+<?php if (!$libre): ?>
+    <h2 class="titre-section" id="lives">Appels et replays</h2>
+    <p class="intro-app">Pour programmer un appel, passe par la page d'accueil de l'espace formateur. Après l'appel, glisse le replay sur sa ligne.</p>
 <?php if ($lives === []): ?>
-    <p class="note-faint mt-16">Aucun live programmé.</p>
+    <p class="note-faint mt-16">Aucun appel programmé.</p>
 <?php else: ?>
     <ol class="lives">
 <?php foreach ($lives as $l):
@@ -147,10 +150,23 @@ page_debut($cohorte['nom'], ['zone' => 'app', 'courant' => 'formateur']);
 <?php endforeach; ?>
     </ol>
 <?php endif; ?>
+<?php endif; ?>
+<?php if ($certifs !== []): ?>
+
+    <h2 class="titre-section" id="certificats">Les certificats des élèves</h2>
+    <ul class="certs">
+<?php foreach ($certifs as $c): $pdf = str_ends_with((string) $c['fichier'], '.pdf'); ?>
+      <li class="cert-carte">
+        <a class="cert-vue" href="/certificat/fichier?id=<?= (int) $c['id'] ?>"<?= $pdf ? '' : ' target="_blank" rel="noopener"' ?>><?php if ($pdf): ?><span class="cert-pdf">PDF</span><?php else: ?><img src="/certificat/fichier?id=<?= (int) $c['id'] ?>" alt="" loading="lazy" decoding="async"><?php endif; ?></a>
+        <div class="cert-bas"><span><b><?= e((string) $c['titre']) ?></b><small><?= e($c['prenom'] . ' · ' . date_fr((int) ($c['obtenu_le'] ?: $c['cree_le']))) ?></small></span></div>
+      </li>
+<?php endforeach; ?>
+    </ul>
+<?php endif; ?>
 
     <h2 class="titre-section" id="eleves">Les inscrits</h2>
     <section class="box mw-980" aria-label="Les inscrits">
-      <p>En attendant le paiement en ligne, on inscrit les élèves à la main : ils doivent d'abord avoir un compte (invitation depuis « Comptes et invitations »).</p>
+      <p>Le plus simple : une invitation depuis « Comptes et invitations », qui ouvre l'accès toute seule. Ici, tu ajoutes quelqu'un qui a déjà un compte.</p>
 <?php if ($suivi !== []): ?>
       <ul class="list">
 <?php foreach ($suivi as $s): ?>
@@ -174,8 +190,8 @@ page_debut($cohorte['nom'], ['zone' => 'app', 'courant' => 'formateur']);
     </section>
 
 <?php if ($admin): ?>
-    <h2 class="titre-section" id="reglages">Réglages de la cohorte</h2>
-    <section class="box mw-980" aria-label="Réglages de la cohorte">
+    <h2 class="titre-section" id="reglages">Réglages de la classe</h2>
+    <section class="box mw-980" aria-label="Réglages de la classe">
 <?php if (isset($erreurs['cohorte'])): ?><?= bloc_message('err', $erreurs['cohorte']) ?><?php endif; ?>
       <form method="post" action="/formateur/cohorte?id=<?= $id ?>">
         <?= champ_jeton() ?>
@@ -183,8 +199,10 @@ page_debut($cohorte['nom'], ['zone' => 'app', 'courant' => 'formateur']);
         <div class="champs-3">
           <div class="field"><label for="ch-nom">Nom</label><input class="input" id="ch-nom" name="nom" maxlength="80" required value="<?= e($cohorte['nom']) ?>"></div>
           <div class="field"><label for="ch-jour">Départ (module 1)</label><input class="input" type="date" id="ch-jour" name="jour" required value="<?= e(date('Y-m-d', (int) $cohorte['debut'])) ?>"></div>
-          <div class="field"><label for="ch-places">Places</label><input class="input" type="number" id="ch-places" name="places" min="1" max="500" value="<?= (int) $cohorte['places'] ?>"></div>
+          <div class="field"><label for="ch-places">Places</label><input class="input" type="number" id="ch-places" name="places" min="1" max="9999" value="<?= (int) $cohorte['places'] ?>"></div>
         </div>
+        <?= choix_formule('ch-formule', (string) $cohorte['formule']) ?>
+
         <div class="field"><label for="ch-discord">Lien du salon Discord</label><input class="input" type="url" id="ch-discord" name="discord" maxlength="300" value="<?= e((string) $cohorte['discord']) ?>" placeholder="https://discord.gg/…"></div>
         <button type="submit" class="btn btn-line">Enregistrer</button>
       </form>

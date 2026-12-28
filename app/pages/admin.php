@@ -13,10 +13,21 @@ if (methode() === 'POST') {
         $note = champ_recu('note', 80);
         $role = champ_recu('role', 20);
         if (!isset(ROLES[$role])) $role = 'eleve';
+        // 28/12 : l'accès ouvert par l'invitation. « v:1,2 » = les vidéos de ces parcours ; « c:12 » = cette classe.
+        $acces = null;
+        $choix = champ_recu('acces', 40);
+        if (preg_match('/^v:(\d+(?:,\d+)*)$/', $choix, $x)) {
+            $ids = [];
+            foreach (explode(',', $x[1]) as $p) if (valeur('SELECT 1 FROM parcours WHERE id = ?', [(int) $p])) $ids[] = classe_videos((int) $p);
+            $acces = $ids !== [] ? implode(',', $ids) : null;
+        } elseif (preg_match('/^c:(\d+(?:,\d+)*)$/', $choix, $x)) {
+            $ids = array_filter(array_map('intval', explode(',', $x[1])), static fn($c) => cohorte_par_id($c) !== null);
+            $acces = $ids !== [] ? implode(',', $ids) : null;
+        }
         if ($note === '') {
             $erreur = "Écris pour qui est l'invitation : ça t'aidera à t'y retrouver dans la liste.";
         } else {
-            $jeton = creer_lien('invitation', (int) reglage('invitation_jours') * 86400, null, $role, $note, (int) $moi['id']);
+            $jeton = creer_lien('invitation', (int) reglage('invitation_jours') * 86400, null, $role, $note, (int) $moi['id'], $acces);
             // Le lien n'est montré qu'une fois, à la page suivante : la base n'en garde que l'empreinte.
             poser_temoin('invitation', $jeton, 120);
             rediriger('/admin#invitation');
@@ -49,7 +60,7 @@ if ($nouveau !== '') effacer_temoin('invitation');
 if (lien_valable('invitation', $nouveau) === null) $nouveau = '';
 
 $comptes = requete('SELECT id, prenom, email, discord, role, confirme_le, cree_le, vu_le FROM comptes ORDER BY cree_le DESC, id DESC')->fetchAll();
-$invitations = requete("SELECT id, role, note, cree_le, expire_le FROM liens WHERE type = 'invitation' AND utilise_le IS NULL AND expire_le > ? ORDER BY cree_le DESC, id DESC", [time()])->fetchAll();
+$invitations = requete("SELECT id, role, note, cree_le, expire_le, acces FROM liens WHERE type = 'invitation' AND utilise_le IS NULL AND expire_le > ? ORDER BY cree_le DESC, id DESC", [time()])->fetchAll();
 
 page_debut('Comptes et invitations', ['zone' => 'app', 'courant' => 'admin']);
 ?>
@@ -87,6 +98,26 @@ page_debut('Comptes et invitations', ['zone' => 'app', 'courant' => 'admin']);
               </select>
             </div>
           </div>
+          <div class="field"><label for="c-acces">Ce que ça lui ouvre</label>
+            <select class="input" id="c-acces" name="acces">
+              <option value="">Rien pour l'instant</option>
+<?php $pp = lignes('SELECT id, nom FROM parcours ORDER BY ordre, id'); ?>
+              <optgroup label="Vidéos, sans accompagnement">
+<?php foreach ($pp as $p): ?>
+                <option value="v:<?= (int) $p['id'] ?>">Vidéos <?= e((string) $p['nom']) ?></option>
+<?php endforeach; ?>
+                <option value="v:<?= e(implode(',', array_column($pp, 'id'))) ?>">Vidéos, le pack</option>
+              </optgroup>
+<?php $cc = lignes("SELECT c.id, c.nom, p.nom AS parcours FROM cohortes c JOIN parcours p ON p.id = c.parcours_id WHERE c.formule = 'mentorat' AND c.essai = 0 ORDER BY c.debut DESC, c.id DESC"); if ($cc !== []): ?>
+              <optgroup label="Mentorat, avec accompagnement">
+<?php foreach ($cc as $c): ?>
+                <option value="c:<?= (int) $c['id'] ?>">Mentorat <?= e($c['parcours'] . ' · ' . $c['nom']) ?></option>
+<?php endforeach; ?>
+              </optgroup>
+<?php endif; ?>
+            </select>
+          </div>
+          <p class="hint">L'accès s'ouvre tout seul quand la personne crée son compte. Pour le pack avec mentorat, choisis une des deux classes, puis inscris la personne dans l'autre depuis « Espace formateur ».</p>
           <p class="hint">Élève : son espace. Formateur : l'espace formateur des parcours que tu lui confies (leçons, vidéos, quiz, lives, suivi des élèves). Administrateur : tout, y compris cette page.</p>
           <button type="submit" class="btn btn-main">Créer le lien d'invitation</button>
         </form>
@@ -103,7 +134,7 @@ page_debut('Comptes et invitations', ['zone' => 'app', 'courant' => 'admin']);
             <tbody>
 <?php foreach ($invitations as $i): ?>
               <tr>
-                <th scope="row"><?= e((string) $i['note']) ?></th>
+                <th scope="row"><?= e((string) $i['note']) ?><?php $na = nom_acces((string) ($i['acces'] ?? '')); if ($na !== ''): ?><small class="sous"><?= e($na) ?></small><?php endif; ?></th>
                 <td><?= e(ROLES[$i['role']] ?? 'Élève') ?></td>
                 <td><?= e(date_fr((int) $i['cree_le'])) ?></td>
                 <td><?= e(date_fr((int) $i['expire_le'])) ?></td>

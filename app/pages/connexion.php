@@ -14,9 +14,9 @@ if (methode() === 'POST') {
     $cle = cle_limite('connexion', normaliser_email($email));
     $cle_ip = cle_limite('connexion-ip', adresse_visiteur());
     if (essais($cle, 900) >= 8) {
-        $erreur = "Trop d'essais avec cette adresse. Réessaie dans " . attente_minutes($cle, 900) . ' min, ou demande un nouveau mot de passe.';
+        $erreur = "Trop de tentatives avec cette adresse. Réessaie dans " . attente_minutes($cle, 900) . ' min, ou demande un nouveau mot de passe.';
     } elseif (essais($cle_ip, 900) >= 40) {
-        $erreur = "Trop d'essais. Réessaie dans " . attente_minutes($cle_ip, 900) . ' min.';
+        $erreur = "Trop de tentatives. Réessaie dans " . attente_minutes($cle_ip, 900) . ' min.';
     } else {
         $c = ($email !== '' && $mdp !== '') ? authentifier($email, $mdp) : null;
         if ($c === null) {

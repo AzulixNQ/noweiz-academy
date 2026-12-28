@@ -3,6 +3,19 @@
 Le début du vrai site de la formation : de vrais comptes, avec e-mail et mot de passe, dans une vraie base.
 Le design est celui de la maquette validée (`assets/maquette.css` en est la copie).
 
+## Le 28/12/2026 (la liste de Nojah et Weizix)
+
+- **Deux formules** : les vidéos seules (`cohortes.formule = 'video'` : une classe « Vidéos, à ton rythme » par parcours, créée toute seule, sans semaine ni appel) et le mentorat (`'mentorat'` : une classe, un module par semaine, des appels Discord et leurs replays). Prix et liens de paiement : `app/config.php` (`tarifs`, `paiement`). Avant l'ouverture, ou sans lien, les boutons mènent à la liste d'attente.
+- **Invitation avec accès** (`liens.acces`) : la personne qui crée son compte avec ce lien est inscrite tout de suite dans les classes choisies.
+- **Blocs** (`modules.bloc`, constante `BLOCS`) : 1 concepts fondamentaux, 2 modules annexes, 3 psychologie et gestion de prop firm. Un bloc vide ne s'affiche pas et les numéros se suivent.
+- **Certificats des élèves** (table `certificats`, fichiers hors du site, 8 Mo, images ou PDF) : `/certificat`, ouverts seulement par l'élève et l'équipe (`/certificat/fichier`).
+- **Lecteur protégé** (`assets/lecteur.js`) : nos boutons, le nom et l'e-mail de l'élève posés sur la vidéo et qui changent de place, un plein écran qui les garde. En plus de l'existant : lien signé, une seule connexion, envoi par morceaux, pas de téléchargement.
+- **Cookies** : bandeau « Refuser / Accepter » (`na_temoins`, 6 mois) ; la mesure Cloudflare ne se charge qu'après un accord. « Gérer les cookies » en bas de chaque page.
+- **Conditions de vente** (`/conditions-de-vente`) : projet, complété par `editeur` dans `app/config.php` (société, TVA, médiateur), à faire relire avant la première vente.
+- Le classement est retiré (`/classement` renvoie au tableau de bord). Le mot « cohorte » ne s'affiche plus nulle part : « classe » (les noms techniques, eux, n'ont pas changé).
+- Le site ouvre le 4 janvier 2027 à 0 h 05.
+- **Les payouts en avant** (demande de Nojah, 28/12 au soir) : la section `#payouts`, juste sous le haut de page : 44 035 $ en 20 payouts (13 Lucid Trading, 5 Topstep, 2 FTMO), l'invitation LucidMaxx (`assets/img/lucidmaxx.webp`) et le mur. Un payout de plus : ajouter son image dans `assets/img/certificats/` (hauteur 440, WebP), son nom dans `CERTS` (`assets/fermee.js`), et changer les totaux dans `app/pages/accueil.php`. `certificats/autres/` : challenge, vérification et total FTMO (dans le mur, pas dans le compte). Les QR codes restent visibles, à la demande de Nojah. Le premier payout (870 $, Topstep, 20/08/2025) n'a pas de certificat : sa preuve est l'historique Topstep, sur Noweiz HUB.
+
 ## Ce qui marche
 - **Créer un compte** : le tout premier compte est l'administrateur ; ensuite, un compte se crée seulement avec un lien d'invitation (valable 7 jours, une seule fois).
 - **Se connecter, se déconnecter**, rester connecté 30 jours sur un appareil.

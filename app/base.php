@@ -278,6 +278,23 @@ function migrations(string $pilote): array
                 UNIQUE (compte_id, parcours_id)
             )$fin",
         ],
+        // 5 (28/12/2026) : les blocs de modules, la formule d'une classe (mentorat, ou vidéos seules), l'accès donné par une
+        //    invitation, et les certificats que les élèves ajoutent au fil du temps
+        array_merge([
+            "ALTER TABLE modules ADD COLUMN bloc $ref NOT NULL DEFAULT 1",
+            "ALTER TABLE cohortes ADD COLUMN formule $court NOT NULL DEFAULT 'mentorat'",
+            "ALTER TABLE liens ADD COLUMN acces $court NULL",
+            "UPDATE modules SET bloc = 2 WHERE essai = 0 AND parcours_id IN (SELECT id FROM parcours WHERE cle = 'ict') AND (titre LIKE 'Sessions%' OR titre LIKE 'Supply%')",
+            "UPDATE cohortes SET nom = REPLACE(REPLACE(nom, 'Cohorte d''essai', 'Classe de démonstration'), 'Cohorte', 'Classe')",
+            "CREATE TABLE IF NOT EXISTS certificats (
+                id $id,
+                compte_id $ref NOT NULL,
+                titre $court NOT NULL,
+                fichier $court NOT NULL,
+                obtenu_le $date NULL,
+                cree_le $date NOT NULL" . $dans('certificats_compte', 'compte_id') . "
+            )$fin",
+        ], $apart('certificats_compte', 'certificats', 'compte_id')),
     ];
 }
 
