@@ -118,7 +118,7 @@ page_debut($cohorte['nom'], ['zone' => 'app', 'courant' => 'formateur']);
 <?php foreach (array_slice(array_reverse($stats), 0, 2) as $st): $s = $st['stats']; ?>
         <section class="box">
           <h2>Quiz du module <?= (int) $st['module']['numero'] ?></h2>
-          <p><?= (int) $s['eleves'] ?> élève<?= $s['eleves'] > 1 ? 's l\'ont' : ' l\'a' ?> fait. Moyenne des meilleurs essais : <?= e(number_format((float) $s['moyenne'], 1, ',', '')) ?> sur <?= (int) $s['total'] ?>.<?php if ($s['ratee'] !== null && $s['ratee']['pct'] < 100): ?> La plus ratée est la <?= (int) $s['ratee']['numero'] ?> (<?= (int) $s['ratee']['pct'] ?> % de bonnes réponses) : à reprendre<?= $libre ? '' : ' au prochain appel' ?>.<?php endif; ?></p>
+          <p><?= (int) $s['eleves'] ?> élève<?= $s['eleves'] > 1 ? 's l\'ont' : ' l\'a' ?> fait. Moyenne des meilleurs résultats : <?= e(number_format((float) $s['moyenne'], 1, ',', '')) ?> sur <?= (int) $s['total'] ?>.<?php if ($s['ratee'] !== null && $s['ratee']['pct'] < 100): ?> La plus ratée est la <?= (int) $s['ratee']['numero'] ?> (<?= (int) $s['ratee']['pct'] ?> % de bonnes réponses) : à reprendre<?= $libre ? '' : ' au prochain appel' ?>.<?php endif; ?></p>
         </section>
 <?php endforeach; ?>
       </div>

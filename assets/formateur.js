@@ -68,7 +68,7 @@
         } catch (e) {
           if (signal.aborted) throw new Error('Envoi annulé.');
           if (++essai > 4) throw new Error((e && e.message ? e.message + ' ' : '') + 'La connexion a coupé plusieurs fois : réessaie.');
-          ui.texte.textContent = 'Connexion coupée, nouvel essai…';
+          ui.texte.textContent = 'Connexion coupée, on recommence…';
           await pause(1500 * essai);
         }
       }

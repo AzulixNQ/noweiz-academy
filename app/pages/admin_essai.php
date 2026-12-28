@@ -61,7 +61,7 @@ page_debut("Classe de démonstration", ['zone' => 'app', 'courant' => 'essai']);
       <button type="submit" class="btn btn-main">Créer la classe de démonstration</button>
     </form>
 <?php else: ?>
-    <p class="msg msg-info" role="status">Le parcours order flow a déjà de vrais modules : on ne mélange pas l'essai avec eux.</p>
+    <p class="msg msg-info" role="status">Le parcours order flow a déjà de vrais modules : on ne mélange pas la démonstration avec eux.</p>
 <?php endif; ?>
 <?php else:
     $inscrits = lignes('SELECT c.id, c.prenom, c.role FROM inscriptions i JOIN comptes c ON c.id = i.compte_id WHERE i.cohorte_id = ? ORDER BY c.prenom', [$essai['id']]);

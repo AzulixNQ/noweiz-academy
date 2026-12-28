@@ -318,7 +318,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     const essai = await fenetre();
     for (let i = 0; i < 8; i++) await connecter(essai, 'carol@exemple.fr', 'faux ' + i);
     await connecter(essai, 'carol@exemple.fr', 'faux 9');
-    verif((await texte(essai)).includes('Trop d\'essais avec cette adresse'), 'au 9e essai raté, l\'adresse est bloquée un quart d\'heure');
+    verif((await texte(essai)).includes('Trop de tentatives avec cette adresse'), 'au 9e essai raté, l\'adresse est bloquée un quart d\'heure');
     await connecter(essai, 'alice@exemple.fr', 'faux');
     verif((await texte(essai)).includes('E-mail ou mot de passe incorrect'), 'le blocage ne touche pas les autres adresses');
 
@@ -810,7 +810,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif((await texte(eleve)).includes('Voir le replay'), 'Dan voit le replay du live');
     await alice.goto(URL + '/formateur/cohorte?id=' + cohorte1);
     t = await texte(alice);
-    verif(t.includes('1 / 2') && /À jour|Terminé/.test(t) && t.includes('Moyenne des meilleurs essais : 1,0 sur 1'), 'suivi : Dan à jour, 1 module validé sur 2, chiffres du quiz');
+    verif(t.includes('1 / 2') && /À jour|Terminé/.test(t) && t.includes('Moyenne des meilleurs résultats : 1,0 sur 1'), 'suivi : Dan à jour, 1 module validé sur 2, chiffres du quiz');
     await alice.goto(URL + '/formateur/lecon?id=' + lecon1.id);
     await alice.selectOption('#f-cle', '');
     await envoyer(alice, 'form:has(input[value=fiche]) button[type=submit]');
@@ -959,7 +959,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
       const e1 = recus[0] || { brut: '' };
       verif(/^From: Noweiz Academy <contact@boite\.exemple>$/m.test(e1.brut) && /^To: <zoe@exemple\.fr>$/m.test(e1.brut) && /^Date: /m.test(e1.brut) && /^Message-ID: <[a-f0-9]{32}@boite\.exemple>$/m.test(e1.brut),
         'e-mail complet : expéditeur = la boîte, destinataire, date, identifiant');
-      verif(sujetDe(e1).includes('Essai d\'envoi') && corpsDe(e1).includes('L\'envoi des e-mails fonctionne'), 'objet et texte de l\'essai lisibles');
+      verif(sujetDe(e1).includes('Test d\'envoi') && corpsDe(e1).includes('L\'envoi des e-mails fonctionne'), 'objet et texte de l\'essai lisibles');
       const garde = base2("SELECT valeur FROM reglages WHERE cle = 'smtp'")[0].valeur;
       const tout = fs.readdirSync(donnees2).filter(f => fs.statSync(path.join(donnees2, f)).isFile()).map(f => fs.readFileSync(path.join(donnees2, f))).reduce((a, b) => Buffer.concat([a, b]), Buffer.alloc(0));
       verif(!garde.includes(MDP_BOITE) && /"mdp":"s1:/.test(garde) && !tout.includes(Buffer.from(MDP_BOITE, 'utf8')) && !tout.includes(Buffer.from(MDP_BOITE, 'utf8').toString('base64')),
@@ -995,7 +995,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
       await zoe.fill('#c-essai', 'ailleurs@exemple.fr');
       await Promise.all([zoe.waitForNavigation(), zoe.click('form:has(input[value=essai]) button[type=submit]')]);
       t = await texte(zoe);
-      verif(t.includes('OVH a accepté l\'e-mail d\'essai') && !t.includes('Dernière panne') && recus.length === 3 && recus[2].a === 'ailleurs@exemple.fr' && await sante2() === 'boîte', 'boîte revenue : l\'essai passe, la panne s\'efface');
+      verif(t.includes('OVH a accepté l\'e-mail de test') && !t.includes('Dernière panne') && recus.length === 3 && recus[2].a === 'ailleurs@exemple.fr' && await sante2() === 'boîte', 'boîte revenue : l\'essai passe, la panne s\'efface');
 
       // le serveur ne répond plus du tout : on n'attend pas à chaque e-mail
       await new Promise(r => fausseBoite.close(r));

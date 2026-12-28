@@ -24,7 +24,7 @@ $test = (bool) reglage('test');
     <li><b>Les certificats que tu ajoutes</b> (payouts, comptes validés) : pour garder une trace de tes résultats. Seuls toi et l'équipe des formateurs les voyez. Tu peux les effacer quand tu veux.</li>
     <li><b>Les dates</b> de création du compte et de ta dernière visite.</li>
     <li><b>Tes connexions en cours</b>, pour te garder connecté <?= (int) reglage('session_jours') ?> jours sur un appareil.</li>
-    <li><b>Les essais ratés</b> (connexion, inscriptions trop nombreuses), sous une forme qui ne permet pas de retrouver ton e-mail ni ton adresse IP, pendant un jour au plus : ils servent à bloquer les robots.</li>
+    <li><b>Les tentatives ratées</b> (connexion, inscriptions trop nombreuses), sous une forme qui ne permet pas de retrouver ton e-mail ni ton adresse IP, pendant un jour au plus : elles servent à bloquer les robots.</li>
   </ul>
   <p>Le site t'écrit seulement pour ton compte : confirmer ton adresse, choisir un nouveau mot de passe, te prévenir d'un changement de mot de passe ou d'adresse. Tu peux voir et corriger tes informations, et <b>supprimer ton compte</b>, à tout moment depuis « Mon compte » : tout est effacé tout de suite.</p>
 
