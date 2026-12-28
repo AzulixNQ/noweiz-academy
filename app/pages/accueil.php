@@ -286,7 +286,7 @@ if (!headers_sent()) {
           </ul>
 <?php if ($prix): $t = (array) ($tarifs['video'][$p] ?? []); ?>
           <p class="offre-prix"><b><?= $euros($t['prix'] ?? 0) ?></b><?php
-            if (!empty($t['ensuite'])): ?><span class="offre-lancement"><em>−<?= (int) round(100 - 100 * $t['prix'] / $t['ensuite']) ?>&nbsp;% au lancement</em> puis <?= $euros($t['ensuite']) ?></span><?php endif;
+            if (!empty($t['ensuite'])): ?><span class="offre-lancement"><em>Prix de lancement</em>, puis <?= $euros($t['ensuite']) ?></span><?php endif;
             if ($p === 'pack'): $e = $tarifs['video']['of']['prix'] + $tarifs['video']['ict']['prix'] - $t['prix']; ?><span class="offre-lancement"><em><?= $euros($e) ?> de moins</em> que séparément</span><?php endif; ?></p>
 <?php else: ?>
           <p class="offre-prix offre-prix-bientot"><b>Prix annoncé bientôt</b><span>d'abord aux inscrits de la liste d'attente</span></p>

@@ -14,7 +14,7 @@ return [
     // Version de test : bandeau « Version de test », pages non référencées. Ouverture au public le 26/11/2026 à 10 h (heure de Paris).
     'test' => getenv('NA_TEST') !== false ? getenv('NA_TEST') === '1' : time() < strtotime('2026-11-26T10:00:00+01:00'),
     // Les prix (définitifs, Weizix le 27/12/2026). « ensuite » : le prix qui remplacera celui du lancement ; il doit vraiment s'appliquer
-    // après, sinon retirer la ligne (une remise se calcule sur un prix réellement pratiqué).
+    // après, sinon retirer la ligne. Pas de « −10 % » affiché : une remise se calcule sur un prix réellement pratiqué avant.
     'prix_visibles' => true,
     'tarifs' => [
         'video' => ['of' => ['prix' => 749.99, 'ensuite' => 833.35], 'ict' => ['prix' => 349.99, 'ensuite' => 388.88], 'pack' => ['prix' => 949.99]],
