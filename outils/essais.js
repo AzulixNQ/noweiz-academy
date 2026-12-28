@@ -37,7 +37,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     const c = await nav.newContext(Object.assign({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR', reducedMotion: 'reduce' }, o || {}));   // sans défilement doux : les clics des essais tombent juste
     const p = await c.newPage();
     p.on('pageerror', e => erreursPage.push('erreur de script : ' + e.message));
-    p.on('console', m => { if (m.type() === 'error' && !/status of 40[34]|status of 42[12]/.test(m.text()) && !(/cloudflareinsights\.com/.test(m.text()) || (m.text() === 'Failed to load resource: net::ERR_FAILED' && /cloudflareinsights\.com/.test((m.location() || {}).url || '')))) erreursPage.push('console : ' + m.text()); });   // 14/12 : la mesure d'audience de Cloudflare ne répond pas en local
+    p.on('console', m => { if (m.type() === 'error' && !/status of 40[34]|status of 42[12]/.test(m.text()) && !(/cloudflareinsights\.com/.test(m.text()) || (m.text() === 'Failed to load resource: net::ERR_FAILED' && /cloudflareinsights\.com/.test((m.location() || {}).url || '')))) erreursPage.push(p.url().replace(URL, '') + ' : ' + m.text()); });   // 14/12 : la mesure d'audience de Cloudflare ne répond pas en local
     return p;
   }
   const texte = p => p.evaluate(() => document.body.innerText);
@@ -102,6 +102,28 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(alice.url() === URL + '/espace' && t.includes('Ton adresse e-mail est confirmée') && !t.includes('pas encore confirmée'), 'le lien confirme l\'adresse');
     await alice.goto(lienAlice);
     verif(alice.url() === URL + '/espace', 'le lien déjà utilisé ramène à l\'espace sans erreur');
+
+    // 28/12 : le bandeau des cookies, « Refuser » aussi simple qu'« Accepter »
+    const visite = await fenetre();
+    await visite.goto(URL + '/');
+    verif(await visite.locator('#bandeau-temoins').isVisible(), 'cookies : le bandeau s\'affiche à la première visite');
+    const tb = await visite.evaluate(() => [...document.querySelectorAll('.temoins-act button')].map(b => { const c = getComputedStyle(b); return b.textContent + '|' + c.backgroundColor + '|' + Math.round(b.offsetWidth); }));
+    verif(tb.length === 2 && tb[0].split('|').slice(1).join() === tb[1].split('|').slice(1).join(), 'cookies : les deux boutons se valent');
+    await photo(visite, 'pc-accueil');
+    await visite.click('.temoins-act button[value=non]');
+    verif(!await visite.locator('#bandeau-temoins').isVisible() && !(await visite.content()).includes('beacon.min.js'), 'cookies : refusés, pas de mesure');
+    await visite.goto(URL + '/confidentialite');
+    verif(!await visite.locator('#bandeau-temoins').isVisible(), 'cookies : le choix est retenu');
+    await visite.click('.foot-links [data-temoins]');
+    verif(await visite.locator('#bandeau-temoins').isVisible(), 'cookies : « Gérer les cookies » rouvre le bandeau');
+    await visite.click('.temoins-act button[value=oui]');
+    verif((await visite.context().cookies()).some(c => c.name === 'na_temoins' && c.value === 'oui'), 'cookies : le nouveau choix est gardé');
+    for (const p of ['/conditions-de-vente', '/mentions-legales', '/conditions']) verif((await visite.goto(URL + p)).status() === 200, p + ' s\'ouvre');
+    await visite.goto(URL + '/');
+    t = await texte(visite);
+    verif(['749,99', '349,99', '949,99', '1 149,99', '549,99', '1 499,99'].every(x => t.replace(/[\u00a0\u202f]/g, ' ').includes(x)), 'accueil : les six prix');
+    verif(!/cohorte|bilan|4 fois/i.test(t), 'accueil : plus de « cohorte », de « bilan » ni de paiement en 4 fois');
+    await visite.context().close();
 
     /* ---------- B. inscriptions fermées ---------- */
     console.log('B. Inscriptions fermées');
@@ -495,7 +517,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     const base = (sql) => JSON.parse(require('child_process').execFileSync('php', ['-r', 'require "app/demarrage.php"; echo json_encode(lignes($argv[1]));', sql],
       { cwd: racine, env: Object.assign({}, process.env, { NA_DONNEES: donnees, NA_COURRIER: 'fichier', NA_URL: URL }) }).toString());
     await eleve.goto(URL + '/espace');
-    verif((await texte(eleve)).includes('Aucune cohorte'), 'sans cohorte : « Aucune cohorte pour l\'instant »');
+    verif((await texte(eleve)).includes('Aucune formation'), 'sans accès : « Aucune formation pour l\'instant »');
     verif(!(await eleve.locator('.side-nav').innerText()).includes('Mon parcours'), 'sans cohorte, pas de « Mon parcours » dans le menu');
     await eleve.goto(URL + '/parcours');
     verif(new window_URL(eleve.url()).pathname === '/espace', '/parcours sans cohorte renvoie au tableau de bord');
@@ -503,14 +525,14 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
 
     await alice.goto(URL + '/admin/essai');
     await envoyer(alice, 'form:has(input[value=creer]) button[type=submit]');
-    verif((await texte(alice)).includes('La cohorte d\'essai est prête'), 'cohorte d\'essai créée');
+    verif((await texte(alice)).includes('La classe de démonstration est prête'), 'cohorte d\'essai créée');
     const mods = base('SELECT id, numero FROM modules ORDER BY numero').map(m => m.id);
     verif(mods.length === 8 && base('SELECT COUNT(*) AS n FROM lecons')[0].n === 40 && base('SELECT COUNT(*) AS n FROM questions')[0].n === 24, '8 modules, 40 leçons, 24 questions');
     verif(fs.readdirSync(path.join(donnees, 'videos')).length === 1, 'la vidéo d\'essai est copiée hors du site');
     await alice.goto(URL + '/espace');
     t = await texte(alice);
     verif(t.includes('Semaine 3 : Ordres limite et ordres au marché'), 'tableau de bord : semaine 3, module 1 à travailler');
-    verif(t.includes('Live d\'essai : les exercices du module 3, sur Discord'), 'tableau de bord : le prochain live');
+    verif(t.includes('Les exercices du module 3'), 'tableau de bord : le prochain live');
     verif((await alice.locator('.side-nav').innerText()).includes('Mon parcours') && (await alice.locator('.side-box').innerText()).includes('Semaine 3 sur 8'), 'menu de l\'élève et semaine dans la barre de côté');
     await alice.goto(URL + '/parcours');
     t = await texte(alice);
@@ -556,7 +578,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(/^\/video\?g=l&id=\d+&e=\d+&s=[a-f0-9]{40}$/.test(src || ''), 'la leçon a une vidéo avec un lien signé');
     const lue = await alice.waitForFunction(() => { const v = document.querySelector('video.player-vrai'); return v && v.readyState >= 1 && v.duration > 60; }, null, { timeout: 15000 }).then(() => true, () => false);
     verif(lue, 'le lecteur du navigateur charge la vidéo (plus d\'une minute)');
-    verif(await alice.getAttribute('video.player-vrai', 'controlslist') === 'nodownload noremoteplayback', 'pas de bouton Télécharger dans le lecteur');
+    verif(await alice.getAttribute('video.player-vrai', 'controlslist') === 'nodownload nofullscreen noremoteplayback' && await alice.locator('[data-lecteur] .lecteur-barre button').count() >= 5 && (await alice.locator('[data-lecteur-nom]').textContent()).includes('alice@exemple.fr'), 'lecteur protégé : nos boutons, et le nom de l\'élève sur la vidéo');
     await photo(alice, 'pc-video');
     let v = await alice.request.get(URL + src, { headers: { Range: 'bytes=0-' } });
     verif(v.status() === 206 && v.headers()['content-type'] === 'video/mp4' && /^bytes 0-4194303\/\d+$/.test(v.headers()['content-range'] || ''), 'vidéo envoyée par morceaux de 4 Mo (206)');
@@ -573,25 +595,47 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
 
     // classement, inscription de Dan, lives, certificat
     await alice.goto(URL + '/classement');
-    verif(/Toi \(Alice\)\s*\d+ pts/.test(await texte(alice)), 'classement : Alice avec ses points');
+    verif(new window_URL(alice.url()).pathname === '/espace' && !/lassement/.test(await texte(alice)), 'plus de classement : /classement renvoie au tableau de bord');
     await alice.goto(URL + '/admin/essai');
     await alice.selectOption('#es-qui', { label: 'Dan (Élève)' });
     await envoyer(alice, 'form:has(input[value=inscrire]) button[type=submit]');
     verif((await texte(alice)).includes('Compte inscrit'), 'Dan inscrit dans la cohorte d\'essai');
     await eleve.goto(URL + '/espace');
     t = await texte(eleve);
-    verif(t.includes('Semaine 3') && t.includes('Tu es 2e sur 2'), 'Dan voit la cohorte et sa place au classement');
+    verif(t.includes('Semaine 3') && !/lassement|\d+ pts/.test(t), 'Dan voit sa classe, sans classement');
     verif((await eleve.goto(URL + '/module?id=' + mods[1])).status() === 404, 'pour Dan, le module 2 reste fermé (son quiz 1 n\'est pas fait)');
-    await eleve.goto(URL + '/classement');
-    t = await texte(eleve);
-    verif(t.includes('Alice') && t.includes('Toi (Dan)') && !t.includes('alice@exemple.fr'), 'classement : prénoms seulement');
     await eleve.goto(URL + '/lives');
     t = await texte(eleve);
-    verif(t.includes('Live d\'essai : les exercices du module 3') && t.includes('Voir le replay'), 'lives : le prochain live et un replay');
+    verif(t.includes('Les exercices du module 3') && t.includes('Voir le replay'), 'lives : le prochain live et un replay');
     await envoyer(eleve, 'a[href^="/lives?replay="]');
     verif(await eleve.locator('video.player-vrai').count() === 1, 'le replay se regarde dans la page');
     await eleve.goto(URL + '/certificat');
     verif((await texte(eleve)).includes('Il se débloque quand les 8 modules sont validés'), 'certificat : pas avant les 8 modules');
+
+    // 28/12 : l'élève ajoute ses certificats, l'équipe les voit, les autres élèves non
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    await eleve.fill('#ct-titre', 'Payout Topstep');
+    await eleve.setInputFiles('#ct-fichier', { name: 'page.html', mimeType: 'image/png', buffer: Buffer.from('<script>alert(1)</script>') });
+    await envoyer(eleve, 'form:has(input[value=ajouter]) button[type=submit]');
+    verif((await texte(eleve)).includes('ni une image'), 'certificat : un fichier qui n\'est pas une image est refusé');
+    await eleve.fill('#ct-titre', 'Payout Topstep');
+    await eleve.fill('#ct-jour', '2026-12-20');
+    await eleve.setInputFiles('#ct-fichier', { name: 'payout.png', mimeType: 'image/png', buffer: png });
+    await envoyer(eleve, 'form:has(input[value=ajouter]) button[type=submit]');
+    t = await texte(eleve);
+    verif(t.includes('Certificat ajouté') && t.includes('Payout Topstep') && t.includes('20 décembre 2026'), 'certificat ajouté, avec sa date');
+    const cert = await eleve.getAttribute('.cert-vue', 'href');
+    v = await eleve.request.get(URL + cert);
+    verif(v.status() === 200 && v.headers()['content-type'] === 'image/png', 'l\'élève ouvre son certificat');
+    v = await alice.request.get(URL + cert);
+    verif(v.status() === 200, 'l\'équipe du site aussi');
+    v = await bob.request.get(URL + cert);
+    verif(v.headers()['content-type'] !== 'image/png', 'un autre élève ne l\'ouvre pas');
+    r = await fetch(URL + cert, { redirect: 'manual' });
+    verif(r.status !== 200, 'sans connexion non plus');
+    await photo(eleve, 'pc-certificats');
+    await envoyer(eleve, '.cert-carte button');
+    verif((await texte(eleve)).includes('Certificat effacé') && fs.readdirSync(path.join(donnees, 'certificats')).length === 0, 'certificat effacé, fichier compris');
 
     // 13/12 : les deux parcours en haut de la colonne (Order flow | ICT), la cohorte d'essai ICT avec les mêmes élèves, « Débloquer ce parcours »
     const ict = base("SELECT c.id FROM cohortes c JOIN parcours p ON p.id = c.parcours_id WHERE c.essai = 1 AND p.cle = 'ict'");
@@ -612,7 +656,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(await eleve.locator('.side-tab.off').count() === 2, 'sans parcours : les deux onglets grisés');
     await eleve.goto(URL + '/debloquer?p=' + base("SELECT id FROM parcours WHERE cle = 'ict'")[0].id);
     t = await texte(eleve);
-    verif(t.includes('Débloquer le parcours ICT') && t.includes('Nous écrire sur le Discord'), 'page « Débloquer le parcours ICT »');
+    verif(t.includes('Débloquer le parcours ICT') && t.includes('Nous écrire par e-mail'), 'page « Débloquer le parcours ICT »');
     await photo(eleve, 'pc-debloquer');
     await alice.goto(URL + '/admin/essai');
     await alice.selectOption('#es-qui', { label: 'Dan (Élève)' });
@@ -622,7 +666,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     // téléphone
     const telA = await fenetre({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await connecter(telA, 'alice@exemple.fr', M.alice);
-    for (const [ch, nom] of [['/espace', 'tel-espace'], ['/parcours', 'tel-parcours'], ['/module?id=' + mods[2], 'tel-module'], ['/quiz?m=' + mods[2], 'tel-quiz'], ['/lives', 'tel-lives'], ['/classement', 'tel-classement']]) {
+    for (const [ch, nom] of [['/espace', 'tel-espace'], ['/parcours', 'tel-parcours'], ['/module?id=' + mods[2], 'tel-module'], ['/quiz?m=' + mods[2], 'tel-quiz'], ['/lives', 'tel-lives'], ['/certificat', 'tel-certificat']]) {
       await telA.goto(URL + ch);
       const large = await telA.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       verif(large <= 0, ch + ' ne déborde pas sur téléphone (' + large + ' px)');
@@ -633,11 +677,11 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     // tout effacer
     await alice.goto(URL + '/admin/essai');
     await envoyer(alice, 'form:has(input[value=supprimer]) button[type=submit]');
-    verif((await texte(alice)).includes('La cohorte d\'essai est effacée'), 'cohorte d\'essai effacée');
+    verif((await texte(alice)).includes('La classe de démonstration est effacée'), 'cohorte d\'essai effacée');
     verif(['modules', 'lecons', 'questions', 'cohortes', 'inscriptions', 'vues', 'quiz', 'lives'].every(tb => base('SELECT COUNT(*) AS n FROM ' + tb)[0].n === 0), 'plus rien de l\'essai dans la base');
     verif(fs.readdirSync(path.join(donnees, 'videos')).length === 0, 'la vidéo copiée est effacée');
     await eleve.goto(URL + '/espace');
-    verif((await texte(eleve)).includes('Aucune cohorte'), 'Dan revient à « Aucune cohorte »');
+    verif((await texte(eleve)).includes('Aucune formation'), 'Dan revient à « Aucune formation »');
 
     /* ---------- L. l'espace formateur ---------- */
     console.log('L. L\'espace formateur');
@@ -707,10 +751,10 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     await photo(alice, 'pc-formateur-module');
     // une cohorte, un élève, un live passé et son replay
     await alice.goto(URL + '/formateur');
-    await alice.fill('#ch-nom', 'Cohorte 1');
+    await alice.fill('#ch-nom', 'Classe 1');
     await alice.fill('#ch-jour', new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10));
     await envoyer(alice, 'form:has(input[value=cohorte]) button[type=submit]');
-    verif((await texte(alice)).includes('Cohorte créée'), 'cohorte créée par l\'administrateur');
+    verif((await texte(alice)).includes('Classe créée'), 'classe créée par l\'administrateur');
     const cohorte1 = new window_URL(alice.url()).searchParams.get('id');
     await alice.selectOption('#in-qui', { label: 'Dan (Élève, da…@exemple.fr)' });
     await envoyer(alice, 'form:has(input[value=inscrire]) button[type=submit]');
@@ -719,7 +763,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     await alice.fill('#lv-jour', new Date(Date.now() - 86400000).toISOString().slice(0, 10));
     await alice.fill('#lv-titre', 'Les exercices du module 1');
     await envoyer(alice, 'form:has(input[value=live]) button[type=submit]');
-    verif((await texte(alice)).includes('Live programmé'), 'live programmé');
+    verif((await texte(alice)).includes('Appel programmé'), 'appel programmé');
     await alice.fill('#lv-titre', 'Live à venir');
     await alice.fill('#lv-lien', 'https://exemple.fr/pas-discord');
     await envoyer(alice, 'form:has(input[value=live]) button[type=submit]');
@@ -772,6 +816,29 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     await envoyer(alice, 'form:has(input[value=fiche]) button[type=submit]');
     verif((await texte(alice)).includes('Fiche retirée') && !fs.existsSync(path.join(donnees, 'fiches', String(lecon1.id))) && await alice.locator('.diapo-fiche').count() === 0, 'fiche retirée');
 
+    // 28/12 : une invitation « vidéos order flow » ouvre l'accès toute seule ; l'ICT reste sous cadenas
+    await alice.goto(URL + '/admin');
+    await alice.fill('#c-note', 'Fay, vidéos OF');
+    const ofId = base("SELECT id FROM parcours WHERE cle = 'of'")[0].id, ictP = base("SELECT id FROM parcours WHERE cle = 'ict'")[0].id;
+    await alice.selectOption('#c-acces', 'v:' + ofId);
+    await envoyer(alice, 'form:has(input[value=inviter]) button[type=submit]');
+    verif((await texte(alice)).includes('Vidéos, à ton rythme'), 'invitation : ce qu\'elle ouvre est écrit dans la liste');
+    require('child_process').execFileSync('php', ['-r', 'require "app/demarrage.php"; requete("UPDATE cohortes SET debut = ? WHERE formule = ?", [time() - 3600, "video"]);'], { cwd: racine, env: Object.assign({}, process.env, { NA_DONNEES: donnees, NA_COURRIER: 'fichier', NA_URL: URL }) });
+    const fay = await fenetre();
+    await fay.goto(await alice.inputValue('#lien-invitation'));
+    await inscrire(fay, 'Fay', 'fay@exemple.fr', mdp());
+    await fay.goto(URL + '/espace');
+    t = await texte(fay);
+    verif(t.includes('Le mentorat') && !/Semaine \d/.test(t) && !(await fay.locator('.side-nav').innerText()).includes('Appels'), 'vidéos seules : pas de semaine, pas d\'appels, le mentorat proposé');
+    await photo(fay, 'pc-espace-video');
+    await fay.goto(URL + '/parcours');
+    t = await texte(fay);
+    verif(t.includes('Bloc 1') && t.includes('à ton rythme') && await fay.locator('.parcours-ferme').count() === 1 && (await fay.locator('.parcours-ferme').innerText()).includes('ICT'), 'parcours par blocs, ICT fermé avec un cadenas');
+    await photo(fay, 'pc-parcours-video');
+    verif(new window_URL((await fay.goto(URL + '/lives')).url()).pathname === '/espace', 'vidéos seules : la page des appels renvoie au tableau de bord');
+    const ictMod = base('SELECT id FROM modules WHERE parcours_id = ' + ictP);
+    if (ictMod.length) verif((await fay.goto(URL + '/module?id=' + ictMod[0].id)).status() === 404, 'un module ICT reste fermé pour elle');
+
     // un formateur : seulement les parcours de son équipe
     await alice.goto(URL + '/admin');
     await alice.fill('#c-note', 'Eve');
@@ -788,7 +855,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif((await texte(alice)).includes('Ajouté à l\'équipe'), 'Eve ajoutée à l\'équipe ICT');
     await eve.goto(URL + '/formateur');
     t = await texte(eve);
-    verif(t.includes('ICT avec Weizix') && !t.includes('Order flow avec Nojah') && !t.includes('Créer une cohorte'), 'Eve ne voit que l\'ICT, sans création de cohorte');
+    verif(t.includes('ICT avec Weizix') && !t.includes('Order flow avec Nojah') && !t.includes('Créer une classe'), 'Eve ne voit que l\'ICT, sans création de cohorte');
     verif((await eve.goto(URL + '/formateur/module?id=' + lecon1.module_id)).status() === 403, 'Eve ne peut pas ouvrir un module d\'order flow');
     verif((await eve.goto(URL + '/formateur/cohorte?id=' + cohorte1)).status() === 403, 'ni la cohorte d\'order flow');
     r = await eve.request.post(URL + '/formateur/envoi?action=debut', { form: { genre: 'lecon', id: String(lecon1.id), taille: '99999', nom: 'a.mp4' }, headers: { 'X-Jeton': await eve.inputValue('input[name=jeton]').catch(() => '') } });
@@ -964,9 +1031,9 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(!/8 semaines|huit semaines|par semaine|chaque semaine/i.test(t), 'accueil : aucune durée de formation annoncée (pas encore fixée)');
     verif((await apercu.locator('meta[name=robots]').count()) === 0, 'accueil ouvert au public : référençable (plus de noindex)');
     const html = await apercu.content();
-    verif(!/\d,\d\d(&nbsp;|\s|\u00a0)?€/.test(html.replace(/<ul class="partenaire-prix"[\s\S]*?<\/ul>/, '')) && html.includes('Prix annoncé bientôt') && html.includes('annoncés d\'abord aux inscrits'), 'accueil : aucun prix affiché (prix_visibles = false)');
+    verif(await apercu.locator('.offre').count() === 3 && await apercu.locator('.mento-offre').count() === 3 && !html.includes('Prix annoncé bientôt') && await apercu.locator('.offre a.bouton[href="#liste"], .mento-offre a.bouton[href="#liste"]').count() === 6, 'accueil : les deux formules, trois offres chacune, et la liste d\'attente tant que rien n\'est en vente');
     verif(await apercu.locator('.reseaux a').count() === 8 && html.includes('instagram.com/fx_nojah') && html.includes('tiktok.com/@nojahonorderflow') && html.includes('t.me/+zSf9D4ee_4w5NzM0') && html.includes('discord.gg/zVJuSdCjSG'), 'accueil : les 4 réseaux, en haut et en bas');
-    verif(await apercu.locator('#compteur').count() === 1 && t.includes('La formation ouvre dans') && t.includes('Ouverture le 3 janvier 2027 à 10 h, heure de Paris') && t.includes('Le 3 janvier 2027 à 10 h, heure de Paris. Les inscrits') && +(await apercu.locator('#t-j').innerText()) > 0, 'accueil : compte à rebours jusqu\'au 3 janvier 2027');
+    verif(await apercu.locator('#compteur').count() === 1 && t.includes('La formation ouvre dans') && t.includes('Ouverture le 4 janvier 2027 à 0 h 05, heure de Paris') && t.includes('Le 4 janvier 2027 à 0 h 05, heure de Paris. Les inscrits') && +(await apercu.locator('#t-j').innerText()) > 0, 'accueil : compte à rebours jusqu\'au 3 janvier 2027');
     verif(await apercu.locator('video').count() === 1 && await apercu.locator('#trade video[src="/assets/video/trade-direct.mp4"][muted][loop][playsinline]').count() === 1 && !html.includes('absorption-v2') && !html.includes('#extrait'), 'accueil : une seule vidéo, « Un trade en direct » (demande de Nojah, 19/12) ; plus l\'ancien extrait');
     verif(await apercu.evaluate(() => { const v = document.querySelector('#trade video'); return v.hasAttribute('controls') && v.paused; }), 'trade en direct, mouvement réduit : pas de lecture automatique, la vidéo a ses commandes');
     verif(await apercu.evaluate(() => !document.documentElement.hasAttribute('data-scene') && document.documentElement.getAttribute('data-rubans') !== 'animes' && !document.querySelector('.fp[data-vif]') && document.querySelectorAll('.etape.allumee').length === 8

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 $compte = exiger_connexion();
 $cohorte = cohorte_active($compte);
-if ($cohorte === null) rediriger('/espace');
+if ($cohorte === null || formule_video($cohorte)) rediriger('/espace');     // les appels sont ceux du mentorat
 $lives = lives_cohorte((int) $cohorte['id']);
 $maintenant = time();
 $a_venir = array_values(array_filter($lives, static fn($l) => (int) $l['debut'] + (int) $l['duree'] * 60 > $maintenant));
@@ -13,28 +13,26 @@ $replay = null;
 if (ctype_digit($voir)) foreach ($passes as $l) if ((int) $l['id'] === (int) $voir && fichier_video($l['replay']) !== null) $replay = $l;
 $salon = (string) ($cohorte['discord'] ?: reglage('discord'));
 
-page_debut('Lives et replays', ['zone' => 'app', 'courant' => 'lives']);
+page_debut('Appels et replays', ['zone' => 'app', 'courant' => 'lives']);
 ?>
     <p class="crumb"><?= e($cohorte['nom']) ?> · <?= e($cohorte['parcours_nom']) ?> avec <?= e($cohorte['formateur']) ?></p>
-    <h1 class="h1-app">Lives et replays</h1>
+    <h1 class="h1-app">Appels et replays</h1>
     <?= annonce_html() ?>
 <?php if ($replay !== null): ?>
     <section class="lesson mw-980" aria-labelledby="r-titre">
       <div class="lesson-main">
-        <video class="player-vrai" controls preload="metadata" playsinline controlslist="nodownload noremoteplayback" disablepictureinpicture
-               src="<?= e(lien_video($compte, 'r', (int) $replay['id'])) ?>" aria-label="Replay : <?= e($replay['titre']) ?>"></video>
-        <p class="hint video-regle">Vidéo réservée à ton compte. L'enregistrer ou la partager entraîne la fermeture du compte, sans remboursement. <a href="/conditions">Conditions d'utilisation</a></p>
+        <?= lecteur_html($compte, 'r', (int) $replay['id'], 'Replay : ' . $replay['titre']) ?>
         <div>
           <h2 id="r-titre">Replay · <?= e($replay['titre']) ?></h2>
-          <p class="lecon-texte">Live du <?= e(date_fr((int) $replay['debut'], true)) ?><?= $replay['replay_duree'] ? ', ' . e(duree_video((int) $replay['replay_duree'])) : '' ?>.</p>
-          <div class="lecon-act"><a class="btn btn-line" href="/lives">Tous les lives</a></div>
+          <p class="lecon-texte">Appel du <?= e(date_fr((int) $replay['debut'], true)) ?><?= $replay['replay_duree'] ? ', ' . e(duree_video((int) $replay['replay_duree'])) : '' ?>.</p>
+          <div class="lecon-act"><a class="btn btn-line" href="/lives">Tous les appels</a></div>
         </div>
       </div>
     </section>
 <?php endif; ?>
-    <p class="intro-app">Les lives se passent sur Discord, dans le salon de la cohorte. Le replay s'ajoute ici après chaque live.</p>
+    <p class="intro-app">Les appels avec <?= e($cohorte['formateur']) ?> se passent sur Discord, dans le salon de la classe. Le replay s'ajoute ici après chaque appel.</p>
 <?php if ($lives === []): ?>
-    <p class="msg msg-info mt-28" role="status">Aucun live n'est encore prévu pour cette cohorte.</p>
+    <p class="msg msg-info mt-28" role="status">Aucun appel n'est encore prévu pour cette classe.</p>
 <?php endif; ?>
 <?php if ($a_venir !== []): ?>
     <h2 class="eyebrow mt-32">À venir</h2>

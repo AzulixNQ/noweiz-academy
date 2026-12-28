@@ -61,10 +61,10 @@ function texte_annonce(string $code, string $detail = ''): ?array
         'courriel-branche' => ['ok', "La boîte est branchée et OVH a accepté l'e-mail d'essai. Vérifie qu'il arrive vraiment (regarde aussi les indésirables) : s'il n'arrive pas, débranche la boîte."],
         'courriel-essai' => ['ok', "OVH a accepté l'e-mail d'essai. Vérifie qu'il arrive vraiment (regarde aussi les indésirables)."],
         'courriel-debranche' => ['ok', "Boîte débranchée : les e-mails repartent par l'hébergement, et le mot de passe est effacé du site."],
-        'essai-cree' => ['ok', "La cohorte d'essai est prête : tu y es inscrit."],
-        'essai-inscrit' => ['ok', "Compte inscrit dans la cohorte d'essai."],
-        'essai-retire' => ['ok', "Compte retiré de la cohorte d'essai."],
-        'essai-supprime' => ['ok', "La cohorte d'essai est effacée."],
+        'essai-cree' => ['ok', "La classe de démonstration est prête : tu y es inscrit."],
+        'essai-inscrit' => ['ok', "Compte inscrit dans la classe de démonstration."],
+        'essai-retire' => ['ok', "Compte retiré de la classe de démonstration."],
+        'essai-supprime' => ['ok', "La classe de démonstration est effacée."],
         'module-cree' => ['ok', 'Module ajouté.'],
         'module-supprime' => ['ok', 'Module effacé.'],
         'lecon-creee' => ['ok', 'Leçon en ligne.'],
@@ -77,11 +77,13 @@ function texte_annonce(string $code, string $detail = ''): ?array
         'fiche-retiree' => ['ok', 'Fiche retirée.'],
         'question-enregistree' => ['ok', 'Question enregistrée.'],
         'question-supprimee' => ['ok', 'Question effacée.'],
-        'live-cree' => ['ok', 'Live programmé : il apparaît chez les élèves de la cohorte.'],
-        'live-supprime' => ['ok', 'Live effacé.'],
-        'cohorte-creee' => ['ok', 'Cohorte créée.'],
-        'eleve-inscrit' => ['ok', 'Élève inscrit dans la cohorte.'],
-        'eleve-retire' => ['ok', 'Élève retiré de la cohorte.'],
+        'live-cree' => ['ok', 'Appel programmé : il apparaît chez les élèves de la classe.'],
+        'live-supprime' => ['ok', 'Appel effacé.'],
+        'certificat-ajoute' => ['ok', 'Certificat ajouté.'],
+        'certificat-efface' => ['ok', 'Certificat effacé.'],
+        'cohorte-creee' => ['ok', 'Classe créée.'],
+        'eleve-inscrit' => ['ok', 'Élève inscrit dans la classe.'],
+        'eleve-retire' => ['ok', 'Élève retiré de la classe.'],
         'equipe-ajoute' => ['ok', "Ajouté à l'équipe du parcours."],
         'equipe-retire' => ['ok', "Retiré de l'équipe du parcours."],
     ];
@@ -137,9 +139,11 @@ function page_debut(string $titre, array $o = []): void
 <?php if (chemin() === '/module' || chemin() === '/formateur/lecon'): ?>
 <script src="<?= e(version_fichier('/assets/diapo.js')) ?>" defer></script>
 <?php endif; ?>
-<?php if (!reglage('test')): ?>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c4849740fbf447d280e8785637ef91bf"}'></script>
+<?php if (chemin() === '/module' || chemin() === '/lives'): ?>
+<script src="<?= e(version_fichier('/assets/lecteur.js')) ?>" defer></script>
 <?php endif; ?>
+<script src="<?= e(version_fichier('/assets/temoins.js')) ?>" defer></script>
+<?= mesure_html() ?>
 </head>
 <body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -174,27 +178,26 @@ function page_debut(string $titre, array $o = []): void
         $menu = ['espace' => ['/espace', 'Tableau de bord']];
         if ($cohorte !== null) {
             $menu['parcours'] = ['/parcours', 'Mon parcours'];
-            $menu['lives'] = ['/lives', 'Lives et replays'];
-            $menu['classement'] = ['/classement', 'Classement'];
-            $menu['certificat'] = ['/certificat', 'Certificat'];
+            if (!formule_video($cohorte)) $menu['lives'] = ['/lives', 'Appels et replays'];
+            $menu['certificat'] = ['/certificat', 'Certificats'];
         }
         if (in_array($compte['role'], ['admin', 'formateur'], true)) $menu['formateur'] = ['/formateur', 'Espace formateur'];
         $menu['compte'] = ['/compte', 'Mon compte'];
         if ($compte['role'] === 'admin') $menu['admin'] = ['/admin', 'Comptes et invitations'];
         if ($compte['role'] === 'admin') $menu['liste'] = ['/admin/liste-attente', "Liste d'attente"];
-        if ($compte['role'] === 'admin') $menu['essai'] = ['/admin/essai', "Cohorte d'essai"];
+        if ($compte['role'] === 'admin') $menu['essai'] = ['/admin/essai', "Classe de démonstration"];
         if ($compte['role'] === 'admin') $menu['courriel'] = ['/admin/courriel', 'E-mails'];
         if ($cohorte !== null) {
             $nb = count(modules_parcours((int) $cohorte['parcours_id']));
             $sem = semaine_cohorte($cohorte, $nb);
             $haut = $cohorte['nom'];
-            $bas = !empty($cohorte['apercu']) ? 'Aperçu formateur' : ($sem === 0 ? 'Départ le ' . date_fr((int) $cohorte['debut']) : 'Semaine ' . $sem . ' sur ' . $nb);
+            $bas = !empty($cohorte['apercu']) ? 'Aperçu formateur' : (formule_video($cohorte) ? ($sem === 0 ? 'Ouvre le ' . date_fr((int) $cohorte['debut']) : 'Tu avances quand tu veux') : ($sem === 0 ? 'Départ le ' . date_fr((int) $cohorte['debut']) : 'Semaine ' . $sem . ' sur ' . $nb));
         } else {
             $haut = ROLES[$compte['role']] ?? 'Élève';
             $bas = $compte['prenom'];
         }
         // 13/12 : les deux parcours en haut (Order flow | ICT). Celui qu'on n'a pas est grisé et mène à « Débloquer ce parcours ».
-        $retour = in_array($courant, ['espace', 'parcours', 'lives', 'classement', 'certificat'], true) && isset($menu[$courant]) ? $menu[$courant][0] : '/parcours';
+        $retour = in_array($courant, ['espace', 'parcours', 'lives', 'certificat'], true) && isset($menu[$courant]) ? $menu[$courant][0] : '/parcours';
         $visibles = cohortes_visibles($compte);
         $onglets = [];
         foreach (lignes('SELECT id, cle, nom FROM parcours ORDER BY ordre, id') as $p) {
@@ -231,7 +234,7 @@ function page_debut(string $titre, array $o = []): void
       <a href="<?= e($lien) ?>"<?= $cle === $courant ? ' aria-current="page"' : '' ?>><?= e($libelle) ?></a>
 <?php endforeach; ?>
     </div>
-    <a class="btn btn-line btn-sm" href="<?= e($discord) ?>" target="_blank" rel="noopener"><?= $cohorte !== null && !empty($cohorte['discord']) ? 'Salon Discord de la cohorte' : 'Rejoindre le Discord' ?></a>
+    <a class="btn btn-line btn-sm" href="<?= e($discord) ?>" target="_blank" rel="noopener"><?= $cohorte !== null && !empty($cohorte['discord']) ? 'Salon Discord de la classe' : 'Rejoindre le Discord' ?></a>
     <p class="side-foot">Connecté : <?= e($compte['email']) ?></p>
   </nav>
   <main class="main" id="contenu">
@@ -242,6 +245,32 @@ function page_debut(string $titre, array $o = []): void
         $t = $a !== null ? texte_annonce($a[0], $a[1]) : null;
         if ($t !== null) $GLOBALS['na_annonce'] = bloc_message($t[0], $t[1]);
     }
+}
+
+/* ---------- les cookies (28/12/2026) ---------- */
+
+/* Les cookies nécessaires (connexion, formulaires, classe affichée) marchent sans demander. La mesure d'audience de Cloudflare,
+   elle, ne se charge qu'après un « Accepter » : le choix est gardé 6 mois dans na_temoins (« oui » ou « non »), et se change
+   depuis « Gérer les cookies », en bas de chaque page. Refuser est aussi simple qu'accepter. */
+
+function choix_temoins(): string
+{
+    $v = $_COOKIE['na_temoins'] ?? '';
+    return in_array($v, ['oui', 'non'], true) ? $v : '';
+}
+
+function mesure_html(): string
+{
+    if (reglage('test') || choix_temoins() !== 'oui') return '';
+    return "<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{\"token\": \"c4849740fbf447d280e8785637ef91bf\"}'></script>\n";
+}
+
+function bandeau_temoins(): string
+{
+    return '<section class="temoins" id="bandeau-temoins" data-choix="' . e(choix_temoins()) . '" aria-labelledby="temoins-t"' . (choix_temoins() !== '' ? ' hidden' : '') . '>'
+        . '<div><h2 id="temoins-t">Ta vie privée</h2><p>Les cookies nécessaires font marcher ton compte. On aimerait aussi compter les visites, sans savoir qui tu es : tu es d\'accord ? <a href="/confidentialite#temoins">Le détail</a></p></div>'
+        . '<form class="temoins-act" method="post" action="/temoins">' . champ_jeton() . '<input type="hidden" name="retour" value="' . e(chemin()) . '">'
+        . '<button type="submit" name="choix" value="non">Refuser</button><button type="submit" name="choix" value="oui">Accepter</button></form></section>' . "\n";
 }
 
 /** L'annonce de la page (une fois), à placer là où elle doit s'afficher. */
@@ -260,9 +289,10 @@ function page_fin(array $o = []): void
 <footer class="foot">
   <div class="wrap foot-in">
     <p>© <?= date('Y') ?> <?= e((string) reglage('nom')) ?>.<?= reglage('test') ? ' Version de test : rien ici n\'est encore ouvert au public.' : '' ?></p>
-    <p class="foot-links"><a href="/">Le site</a><a href="/conditions">Conditions d'utilisation</a><a href="/confidentialite">Confidentialité</a><a href="/mentions-legales">Mentions légales</a></p>
+    <p class="foot-links"><a href="/">Le site</a><a href="mailto:<?= e((string) reglage('contact')) ?>">Nous écrire</a><a href="/conditions-de-vente">Conditions de vente</a><a href="/conditions">Conditions d'utilisation</a><a href="/confidentialite">Confidentialité</a><a href="/confidentialite#temoins" data-temoins>Gérer les cookies</a><a href="/mentions-legales">Mentions légales</a></p>
   </div>
 </footer>
+<?= bandeau_temoins() ?>
 </body>
 </html>
 <?php

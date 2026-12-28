@@ -52,7 +52,7 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
     <h1 class="h1-app">Module <?= (int) $module['numero'] ?> · <?= e($module['titre']) ?></h1>
     <?= annonce_html() ?>
 <?php if (!empty($module['essai'])): ?>
-    <p class="essai-note">Contenu d'essai pour tester le site : les vraies leçons seront celles de <?= e($cohorte['formateur']) ?>.</p>
+    <p class="essai-note">Contenu de démonstration : les vraies leçons sont celles de <?= e($cohorte['formateur']) ?>.</p>
 <?php endif; ?>
 <?php if ($l === null): ?>
     <p class="msg msg-info mt-28" role="status">Les leçons de ce module ne sont pas encore en ligne.</p>
@@ -60,9 +60,7 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
     <div class="lesson">
       <div class="lesson-main">
 <?php if (fichier_video($l['video']) !== null): ?>
-        <video class="player-vrai" controls preload="metadata" playsinline controlslist="nodownload noremoteplayback" disablepictureinpicture
-               src="<?= e(lien_video($compte, 'l', (int) $l['id'])) ?>" aria-label="Vidéo de la leçon <?= (int) $l['numero'] ?>"></video>
-        <p class="hint video-regle">Vidéo réservée à ton compte. L'enregistrer ou la partager entraîne la fermeture du compte, sans remboursement. <a href="/conditions">Conditions d'utilisation</a></p>
+        <?= lecteur_html($compte, 'l', (int) $l['id'], 'Vidéo de la leçon ' . (int) $l['numero']) ?>
 <?php else: ?>
         <div class="player player-vide"><p>La vidéo de cette leçon n'est pas encore en ligne.</p></div>
 <?php endif; ?>
@@ -115,9 +113,9 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
         </div>
 <?php if ($live !== null): ?>
         <div class="mini">
-          <p class="eyebrow">Live du module</p>
+          <p class="eyebrow">Appel du module</p>
           <b><?= e(date_fr((int) $live['debut'], true)) ?>, sur Discord</b>
-          <p><?= e($live['titre']) ?>. <?= $live['replay'] !== null ? 'Le replay est dans « Lives et replays ».' : 'Le replay s\'ajoute après le live.' ?></p>
+          <p><?= e($live['titre']) ?>. <?= $live['replay'] !== null ? 'Le replay est dans « Appels et replays ».' : 'Le replay s\'ajoute après l\'appel.' ?></p>
         </div>
 <?php endif; ?>
 <?php if ($suite !== null): ?>

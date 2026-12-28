@@ -52,7 +52,18 @@ $fin = $ouverture !== '' ? strtotime($ouverture) : false;
 $annee = reglage('compteur') === 'annee';
 $prix = (bool) reglage('prix_visibles');
 $titre = $nom . " : l'order flow avec Nojah, l'ICT avec Weizix";
-$desc = "Une formation par cohortes : des modules pas à pas, des lives sur Discord. Ouverture " . ouverture_txt() . ". Inscris-toi sur la liste d'attente.";
+$desc = "L'order flow et l'ICT en vidéo, module par module, seul ou avec un mentorat. Ouverture " . ouverture_txt() . ". Inscris-toi sur la liste d'attente.";
+/* 28/12/2026 (liste de Nojah et Weizix) : deux formules. Les vidéos seules, sans accompagnement ; le mentorat, avec.
+   Les prix sont dans app/config.php. « lancement » : le prix de l'ouverture, affiché avec celui qui le remplacera ensuite. */
+$tarifs = (array) reglage('tarifs');
+$euros = static fn($n): string => str_replace(' ', '&nbsp;', number_format((float) $n, 2, ',', ' ')) . '&nbsp;€';
+$ouvert = $fin === false ? false : time() >= $fin;
+$acheter = static function (string $formule, string $p) use ($ouvert): string {
+    $lien = (string) (((array) reglage('paiement'))[$formule . '-' . $p] ?? '');
+    $classe = $formule === 'mentorat' || $p === 'pack' ? 'bouton-vert' : 'bouton-verre';
+    if ($ouvert && str_starts_with($lien, 'https://')) return '<a class="bouton ' . $classe . '" href="' . e($lien) . '" rel="noopener">' . ($formule === 'mentorat' ? 'Prendre le mentorat' : 'Prendre les vidéos') . '</a>';
+    return '<a class="bouton ' . $classe . '" href="#liste" data-parcours="wl-p-' . $p . '">Être prévenu à l\'ouverture</a>';
+};
 $aria = static fn(string $c): string => isset($err[$c]) ? ' aria-invalid="true" aria-describedby="wl-' . $c . '-err"' : '';
 
 /* Le footprint d'exemple du haut de page, tel qu'il s'affiche sans animation (les six premières bougies de assets/footprint.js).
@@ -106,9 +117,8 @@ if (!headers_sent()) {
 <?php if (is_array(reglage('omegga')) && !empty(reglage('omegga')['visible'])): ?>
 <script src="<?= e(version_fichier('/assets/omegga.js')) ?>" defer></script>
 <?php endif; ?>
-<?php if (!reglage('test')): ?>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c4849740fbf447d280e8785637ef91bf"}'></script>
-<?php endif; ?>
+<script src="<?= e(version_fichier('/assets/temoins.js')) ?>" defer></script>
+<?= mesure_html() ?>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -130,7 +140,8 @@ if (!headers_sent()) {
 <?php endif; ?>
     <nav class="haut-nav" aria-label="Sections de la page">
       <a href="#rythme">Le rythme</a>
-      <a href="#parcours">Les parcours</a>
+      <a href="#parcours">Les vidéos</a>
+      <a href="#mentorat">Le mentorat</a>
       <a href="#apercu">L'espace élève</a>
       <a href="#formateurs">Les formateurs</a>
     </nav>
@@ -156,7 +167,7 @@ if (!headers_sent()) {
             <a class="etat etat-discord" href="<?= e((string) reglage('discord')) ?>" target="_blank" rel="noopener"><svg class="reseau-ico" aria-hidden="true"><use href="#i-discord"/></svg>Rejoindre le Discord</a>
           </div>
           <h1 class="titre"><span>L'order flow</span> <span>avec Nojah,</span> <span class="deux">l'ICT</span> <span class="deux">avec Weizix.</span></h1>
-          <p class="chapo">Une formation en cohorte, avec ta promo. Les modules s'ouvrent un par un, tu valides chacun par un quiz, et les lives se passent sur Discord.</p>
+          <p class="chapo">Des vidéos pas à pas, un quiz pour valider chaque module, et tu avances à ton rythme. Envie d'être suivi&nbsp;? Avec le mentorat, tu rejoins une classe, tu fais des appels avec ton formateur et il répond à tes questions.</p>
 <?php if ($fin === false): ?>
           <p class="sous-actions" id="ouverture">Ouverture en 2027. La date exacte sera annoncée d'abord aux inscrits de la liste d'attente.</p>
 <?php else: ?>
@@ -223,10 +234,10 @@ if (!headers_sent()) {
       </div>
 
       <dl class="faits verre" id="bref">
-        <div><dt>Pas à pas</dt><dd>un module à la fois, jusqu'à ton bilan avec ton formateur</dd></div>
+        <div><dt>Pas à pas</dt><dd>des vidéos courtes, un module à la fois</dd></div>
         <div><dt>2 parcours</dt><dd>l'order flow, l'ICT, ou les deux ensemble</dd></div>
         <div><dt>70&nbsp;%</dt><dd>au quiz d'un module pour ouvrir le suivant</dd></div>
-        <div><dt>20 à 50</dt><dd>élèves par cohorte, et des lives sur Discord</dd></div>
+        <div><dt>2 formules</dt><dd>les vidéos seules, ou le mentorat avec ta classe</dd></div>
         <div><dt><?= $certificats ?> certificats</dt><dd>de payout de Nojah et Weizix, à vérifier un par un</dd></div>
       </dl>
     </div>
@@ -236,15 +247,15 @@ if (!headers_sent()) {
     <div class="parcours-colle">
       <div class="cadre parcours-in">
         <div class="parcours-tete">
-          <h2 class="titre-2" id="parcours-titre"><span>Ta promo,</span> <span>un module à la fois.</span></h2>
-          <p class="parcours-texte">Ta cohorte, c'est ta promo : 20 à 50 élèves qui avancent au même rythme. À chaque module, des vidéos courtes, un quiz, puis le live sur Discord. À 70&nbsp;% au quiz, le module suivant s'ouvre.</p>
+          <h2 class="titre-2" id="parcours-titre"><span>Tes vidéos,</span> <span>un module à la fois.</span></h2>
+          <p class="parcours-texte">À chaque module, des vidéos courtes, puis un quiz. À 70&nbsp;% de bonnes réponses, le module suivant s'ouvre. Tu t'arrêtes et tu reprends quand tu veux.</p>
         </div>
         <ol class="chemin">
-<?php foreach (['Vidéos', 'Quiz', 'Live', 'Vidéos', 'Quiz', 'Live', '…', 'Bilan'] as $etape): /* 8 étapes : le ruban lumineux passe par 8 points (rubans.js) ; la durée des formations n'est pas encore fixée */ ?>
+<?php foreach (['Vidéos', 'Quiz', 'Vidéos', 'Quiz', 'Vidéos', 'Quiz', '…', 'Certificat'] as $etape): /* 8 étapes : le ruban lumineux passe par 8 points (rubans.js) ; la durée des formations n'est pas encore fixée */ ?>
           <li class="etape"><i class="noeud" data-noeud aria-hidden="true"></i><span class="etape-nom"><?= e($etape) ?></span></li>
 <?php endforeach; ?>
         </ol>
-        <p class="parcours-fin verre">Et à la fin : 30&nbsp;minutes seul avec ton formateur pour faire le point, ton certificat, et l'accès aux cours et aux replays à vie.</p>
+        <p class="parcours-fin verre">Et à la fin : ton certificat, et l'accès aux cours à vie.</p>
       </div>
     </div>
   </section>
@@ -252,70 +263,75 @@ if (!headers_sent()) {
   <section class="bloc" id="parcours" aria-labelledby="prix-titre">
     <div class="cadre">
       <div class="bloc-tete">
-        <h2 class="titre-2" id="prix-titre"><span>Deux parcours,</span> <span>trois façons de venir.</span></h2>
-        <p class="bloc-texte">Chaque parcours a ses cohortes. Tu prends l'un, l'autre, ou les deux ensemble. Tout se paie en 2 à 4 fois.</p>
+        <h2 class="titre-2" id="prix-titre"><span>Les vidéos,</span> <span>à ton rythme.</span></h2>
+        <p class="bloc-texte">Toute la formation, sans accompagnement : tu suis les vidéos seul, quand tu veux. Pas d'appel ni de réponse personnelle ici, c'est le rôle du <a href="#mentorat">mentorat</a>. Tu peux payer en 2&nbsp;fois.</p>
       </div>
       <div class="offres">
-        <article class="offre offre-of verre">
-          <p class="offre-qui"><i class="point point-of" aria-hidden="true"></i>Avec Nojah</p>
-          <h3>Order flow</h3>
-          <p class="offre-texte">Lire qui achète et qui vend, en direct : carnet d'ordres, footprint, absorption, volume profile, VWAP.</p>
+<?php foreach ([
+    'of' => ['offre-of', 'Avec Nojah', '<i class="point point-of" aria-hidden="true"></i>', 'Order flow', "Lire qui achète et qui vend, en direct : carnet d'ordres, footprint, absorption, volume profile, VWAP.",
+        ['Tous les modules order flow, en vidéo', 'Un quiz par module', 'La psychologie et la gestion de prop firm', 'Certificat de fin de parcours']],
+    'ict' => ['offre-ict', 'Avec Weizix', '<i class="point point-ict" aria-hidden="true"></i>', 'ICT', 'La liquidité, la structure du marché et les déséquilibres de prix (fair value gaps).',
+        ['Tous les modules ICT, en vidéo', 'Un quiz par module', 'La psychologie et la gestion de prop firm', 'Certificat de fin de parcours']],
+    'pack' => ['offre-pack', 'Avec Nojah et Weizix', '<span class="points"><i class="point point-of" aria-hidden="true"></i><i class="point point-ict" aria-hidden="true"></i></span>', 'Le pack', 'Les deux parcours, pour lire le même marché de deux façons.',
+        ["Tout l'order flow et tout l'ICT", 'Tous les quiz des deux parcours', 'La psychologie et la gestion de prop firm', 'Deux certificats']],
+] as $p => [$cl, $qui, $points, $nomo, $texte, $liste]): ?>
+        <article class="offre <?= $cl ?> verre">
+          <p class="offre-qui"><?= $points ?><?= e($qui) ?></p>
+          <h3><?= e($nomo) ?></h3>
+          <p class="offre-texte"><?= e($texte) ?></p>
           <ul class="offre-liste">
-            <li>Des modules pas à pas, un quiz par module</li>
-            <li>Lives sur Discord et replays</li>
-            <li>Un appel bilan avec Nojah, à la fin</li>
-            <li>Certificat de fin de parcours</li>
+<?php foreach ($liste as $x): ?>
+            <li><?= e($x) ?></li>
+<?php endforeach; ?>
           </ul>
-<?php if ($prix): ?>
-          <p class="offre-prix"><b>599,99&nbsp;€</b><span>1&nbsp;199,99&nbsp;€ avec le mentorat</span></p>
+<?php if ($prix): $t = (array) ($tarifs['video'][$p] ?? []); ?>
+          <p class="offre-prix"><b><?= $euros($t['prix'] ?? 0) ?></b><?php
+            if (!empty($t['ensuite'])): ?><span class="offre-lancement"><em>−<?= (int) round(100 - 100 * $t['prix'] / $t['ensuite']) ?>&nbsp;% au lancement</em> puis <?= $euros($t['ensuite']) ?></span><?php endif;
+            if ($p === 'pack'): $e = $tarifs['video']['of']['prix'] + $tarifs['video']['ict']['prix'] - $t['prix']; ?><span class="offre-lancement"><em><?= $euros($e) ?> de moins</em> que séparément</span><?php endif; ?></p>
 <?php else: ?>
           <p class="offre-prix offre-prix-bientot"><b>Prix annoncé bientôt</b><span>d'abord aux inscrits de la liste d'attente</span></p>
 <?php endif; ?>
-          <a class="bouton bouton-verre" href="#liste" data-parcours="wl-p-of">Être prévenu à l'ouverture</a>
+          <?= $acheter('video', $p) ?>
+
         </article>
-        <article class="offre offre-ict verre">
-          <p class="offre-qui"><i class="point point-ict" aria-hidden="true"></i>Avec Weizix</p>
-          <h3>ICT</h3>
-          <p class="offre-texte">La liquidité, la structure du marché et les déséquilibres de prix (fair value gaps).</p>
-          <ul class="offre-liste">
-            <li>Des modules pas à pas, un quiz par module</li>
-            <li>Lives sur Discord et replays</li>
-            <li>Un appel bilan avec Weizix, à la fin</li>
-            <li>Certificat de fin de parcours</li>
-          </ul>
-<?php if ($prix): ?>
-          <p class="offre-prix"><b>349,99&nbsp;€</b><span>699,99&nbsp;€ avec le mentorat</span></p>
-<?php else: ?>
-          <p class="offre-prix offre-prix-bientot"><b>Prix annoncé bientôt</b><span>d'abord aux inscrits de la liste d'attente</span></p>
-<?php endif; ?>
-          <a class="bouton bouton-verre" href="#liste" data-parcours="wl-p-ict">Être prévenu à l'ouverture</a>
-        </article>
-        <article class="offre offre-pack verre">
-          <p class="offre-qui"><span class="points"><i class="point point-of" aria-hidden="true"></i><i class="point point-ict" aria-hidden="true"></i></span>Avec Nojah et Weizix</p>
-          <h3>Le pack</h3>
-          <p class="offre-texte">Les deux parcours, pour lire le même marché de deux façons.</p>
-          <ul class="offre-liste">
-            <li>Tout l'order flow et tout l'ICT</li>
-            <li>Les lives des deux cohortes</li>
-            <li>Un appel bilan avec chacun, à la fin</li>
-            <li>Deux certificats</li>
-          </ul>
-<?php if ($prix): ?>
-          <p class="offre-prix"><b>899,99&nbsp;€</b><span>49,99&nbsp;€ de moins que les deux pris séparément</span><span>1&nbsp;799,99&nbsp;€ avec le mentorat</span></p>
-<?php else: ?>
-          <p class="offre-prix offre-prix-bientot"><b>Prix annoncé bientôt</b><span>d'abord aux inscrits de la liste d'attente</span></p>
-<?php endif; ?>
-          <a class="bouton bouton-vert" href="#liste" data-parcours="wl-p-pack">Être prévenu à l'ouverture</a>
-        </article>
+<?php endforeach; ?>
       </div>
-      <div class="mentorat verre">
-        <div>
-          <h3>Le mentorat, en option</h3>
-          <p>Après ta cohorte, 4 appels individuels de 45&nbsp;minutes avec ton formateur. Vous regardez tes trades ensemble, un par un.</p>
+    </div>
+  </section>
+
+  <section class="bloc bloc-mentorat" id="mentorat" aria-labelledby="mentorat-titre">
+    <div class="cadre">
+      <div class="mento">
+        <i class="mento-lueur" aria-hidden="true"></i>
+        <div class="mento-tete">
+          <div>
+            <p class="mento-tag">Avec accompagnement</p>
+            <h2 class="titre-2" id="mentorat-titre"><span>Le mentorat :</span> <span class="mento-vif">tu n'apprends plus seul.</span></h2>
+          </div>
+          <p class="mento-texte">Toute la formation en vidéo, et ton formateur avec toi : tu lui montres tes trades, il te dit ce qui va et ce qui ne va pas.</p>
         </div>
-<?php if ($prix): ?>
-        <p class="mentorat-prix"><b>Dès 699,99&nbsp;€</b><span>formation comprise : 699,99&nbsp;€ l'ICT, 1&nbsp;199,99&nbsp;€ l'order flow, 1&nbsp;799,99&nbsp;€ le pack</span></p>
+        <ul class="mento-plus">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h7A2.5 2.5 0 0 1 16 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 16.5zM16 10.5l4.5-2.6v8.2L16 13.5"/></svg><b>Des appels en direct</b><span>Sur Discord, avec ton formateur et ta classe.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7L7.5 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5zM9.8 9.7a2.25 2.25 0 1 1 3.2 2.05c-.7.3-1 .7-1 1.35M12 14.6v.01"/></svg><b>Tes questions, ses réponses</b><span>Tu ne restes pas bloqué sur un module.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM15.7 11.2a2.5 2.5 0 1 0 0-5M3 18.5c.5-3 2.7-4.7 5.5-4.7s5 1.7 5.5 4.7M16 14.2c2.5 0 4.400 1.5 4.9 4.3"/></svg><b>Ta classe</b><span>Un départ commun, et vous avancez ensemble.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5.5 19.5c.6-3.3 3.2-5.2 6.5-5.2s5.9 1.9 6.5 5.2"/></svg><b>Un appel seul avec lui</b><span>À la fin de ta classe, rien que pour toi.</span></li>
+        </ul>
+        <div class="mento-offres">
+<?php foreach (['of' => ['Order flow', 'Avec Nojah'], 'ict' => ['ICT', 'Avec Weizix'], 'pack' => ['Le pack', 'Avec Nojah et Weizix']] as $p => [$nomo, $qui]): ?>
+          <article class="mento-offre<?= $p === 'pack' ? ' mento-pack' : '' ?>">
+            <p class="offre-qui"><?= e($qui) ?></p>
+            <h3><?= e($nomo) ?></h3>
+<?php if ($prix): $t = (array) ($tarifs['mentorat'][$p] ?? []); ?>
+            <p class="offre-prix"><b><?= $euros($t['prix'] ?? 0) ?></b><span class="offre-lancement"><?php if ($p === 'pack'): $e = $tarifs['mentorat']['of']['prix'] + $tarifs['mentorat']['ict']['prix'] - $t['prix']; ?><em><?= $euros($e) ?> de moins</em> que séparément<?php else: ?>vidéos et accompagnement compris<?php endif; ?></span></p>
+<?php else: ?>
+            <p class="offre-prix offre-prix-bientot"><b>Prix annoncé bientôt</b></p>
 <?php endif; ?>
+            <?= $acheter('mentorat', $p) ?>
+
+          </article>
+<?php endforeach; ?>
+        </div>
+        <p class="mento-note">Paiement en 2&nbsp;fois possible. Le mentorat t'aide à appliquer la méthode : il ne donne pas de signaux et ne promet aucun gain.</p>
       </div>
     </div>
   </section>
@@ -324,7 +340,7 @@ if (!headers_sent()) {
     <div class="cadre">
       <div class="bloc-tete">
         <h2 class="titre-2" id="apercu-titre"><span>Ton espace élève.</span></h2>
-        <p class="bloc-texte">Tout est au même endroit : ton module de la semaine, le prochain live, ta progression et le classement de ta cohorte.</p>
+        <p class="bloc-texte">Tout est au même endroit : ton module en cours, ta progression et tes certificats.</p>
       </div>
       <div class="tabs onglets" role="group" aria-label="Écran à afficher" hidden>
         <button type="button" class="onglet" aria-pressed="true" data-shot="espace">Tableau de bord</button>
@@ -332,9 +348,9 @@ if (!headers_sent()) {
         <button type="button" class="onglet" aria-pressed="false" data-shot="module">Un module</button>
       </div>
       <figure class="ecran verre">
-        <img id="shot-img" src="/assets/img/apercu-espace.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Aperçu du tableau de bord de l'élève : module de la semaine, prochain live, progression et classement.">
+        <img id="shot-img" src="/assets/img/apercu-espace.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Aperçu du tableau de bord de l'élève : le module en cours et la progression.">
       </figure>
-      <p class="ecran-note"><span id="shot-cap">Le tableau de bord : ce que tu as à faire cette semaine, d'un coup d'œil.</span> Les noms, les titres et les chiffres de l'aperçu sont des exemples.</p>
+      <p class="ecran-note"><span id="shot-cap">Le tableau de bord : où tu en es, d'un coup d'œil.</span> Les noms, les titres et les chiffres de l'aperçu sont des exemples.</p>
     </div>
   </section>
 
@@ -349,7 +365,7 @@ if (!headers_sent()) {
           <dl>
             <div><dt>Sa méthode</dt><dd>L'order flow</dd></div>
             <div><dt>Son marché</dt><dd>Le Nasdaq, en futures : NQ et MNQ</dd></div>
-            <div><dt>Comptes funded</dt><dd>Lucid Trading et Topstep, tradés avec Weizix</dd></div>
+            <div><dt>Comptes funded</dt><dd>Lucid Trading, Topstep et FTMO, tradés avec Weizix</dd></div>
           </dl>
         </article>
         <article class="formateur formateur-ict verre">
@@ -357,7 +373,7 @@ if (!headers_sent()) {
           <dl>
             <div><dt>Sa méthode</dt><dd>L'ICT (Inner Circle Trader)</dd></div>
             <div><dt>L'ICT, en bref</dt><dd>La liquidité, la structure du marché et les déséquilibres de prix (fair value gaps)</dd></div>
-            <div><dt>Comptes funded</dt><dd>Lucid Trading et Topstep, tradés avec Nojah</dd></div>
+            <div><dt>Comptes funded</dt><dd>Lucid Trading, Topstep et FTMO, tradés avec Nojah</dd></div>
           </dl>
         </article>
       </div>
@@ -440,16 +456,18 @@ if (!headers_sent()) {
       </div>
       <div class="faq">
         <details open><summary>Quand ouvre la formation ?</summary><p><?= $annee || $fin === false ? "En 2027. La date exacte sera annoncée d'abord aux inscrits de la liste d'attente." : e(ucfirst(ouverture_txt())) . (date('H:i', $fin) !== '00:00' ? ', heure de Paris' : '') . ". Les inscrits de la liste d'attente sont prévenus en premier." ?></p></details>
-        <details><summary>À quoi sert la liste d'attente ?</summary><p>Tu laisses ton e-mail et on te prévient à l'ouverture. Les inscrits passent en premier sur les 50&nbsp;places de la cohorte 1.</p></details>
+        <details><summary>Les vidéos ou le mentorat : quelle différence ?</summary><p>Avec les vidéos, tu suis toute la formation seul, à ton rythme, sans accompagnement. Avec le mentorat, tu as les mêmes vidéos, et en plus ta classe, des appels sur Discord avec ton formateur, des réponses à tes questions et un appel seul avec lui à la fin.</p></details>
 <?php if ($prix): ?>
-        <details><summary>Combien ça coûte ?</summary><p>349,99&nbsp;€ le parcours ICT, 599,99&nbsp;€ le parcours order flow, 899,99&nbsp;€ les deux ensemble. Avec le mentorat : 699,99&nbsp;€, 1&nbsp;199,99&nbsp;€ et 1&nbsp;799,99&nbsp;€.</p></details>
+        <details><summary>Combien ça coûte ?</summary><p>Les vidéos : <?= $euros($tarifs['video']['of']['prix']) ?> l'order flow, <?= $euros($tarifs['video']['ict']['prix']) ?> l'ICT, <?= $euros($tarifs['video']['pack']['prix']) ?> les deux. Le mentorat, vidéos comprises : <?= $euros($tarifs['mentorat']['of']['prix']) ?> l'order flow, <?= $euros($tarifs['mentorat']['ict']['prix']) ?> l'ICT, <?= $euros($tarifs['mentorat']['pack']['prix']) ?> les deux.</p></details>
 <?php else: ?>
         <details><summary>Combien ça coûte ?</summary><p>Les prix seront annoncés d'abord aux inscrits de la liste d'attente, avant l'ouverture.</p></details>
 <?php endif; ?>
-        <details><summary>Je pourrai payer en plusieurs fois ?</summary><p>Oui, en 2 à 4 fois. L'accès reste ouvert tant que les échéances sont payées.</p></details>
-        <details><summary>Je garde l'accès après ma cohorte ?</summary><p>Oui, à vie : les modules, les quiz et les replays des lives.</p></details>
-        <details><summary>Et si je rate un live ?</summary><p>Le replay est ajouté au module concerné.</p></details>
-        <details><summary>Et après la formation ?</summary><p>Tu as un appel bilan de 30&nbsp;minutes avec ton formateur, compris dans le prix. Pour continuer, le mentorat ajoute 4 appels individuels de 45&nbsp;minutes : il se choisit avec la formation<?= $prix ? ' (699,99&nbsp;€ l\'ICT, 1&nbsp;199,99&nbsp;€ l\'order flow, 1&nbsp;799,99&nbsp;€ le pack, formation comprise)' : '' ?>.</p></details>
+        <details><summary>Je peux payer en plusieurs fois ?</summary><p>Oui, en 2&nbsp;fois. L'accès reste ouvert tant que les échéances sont payées.</p></details>
+        <details><summary>Je garde l'accès après la formation ?</summary><p>Oui, à vie : les vidéos et les quiz. Avec le mentorat, les replays des appels aussi.</p></details>
+        <details><summary>Et les lives ?</summary><p>Ils se passent sur <a href="https://www.tiktok.com/@nojahonorderflow" target="_blank" rel="noopener">TikTok</a>, ouverts à tout le monde. Discord sert aux appels du mentorat.</p></details>
+        <details><summary>Je rate un appel du mentorat ?</summary><p>Son replay est ajouté à ton espace.</p></details>
+        <details><summary>À quoi sert la liste d'attente ?</summary><p>Tu laisses ton e-mail et on te prévient à l'ouverture, avant tout le monde.</p></details>
+        <details><summary>Comment vous joindre ?</summary><p>Par e-mail à <a href="mailto:<?= e((string) reglage('contact')) ?>"><?= e((string) reglage('contact')) ?></a>, ou sur le <a href="<?= e((string) reglage('discord')) ?>" target="_blank" rel="noopener">Discord</a>.</p></details>
         <details><summary>Que faites-vous de mon e-mail ?</summary><p>On s'en sert seulement pour t'écrire au sujet de l'ouverture. Tu peux te désinscrire quand tu veux, avec le lien en bas de chaque e-mail. Le détail est sur la page <a href="/confidentialite#liste-attente">Confidentialité</a>.</p></details>
       </div>
     </div>
@@ -468,7 +486,7 @@ if (!headers_sent()) {
           <ol class="apres">
             <li>Pas d'e-mail dans 5 minutes ? Regarde dans les <b>indésirables</b> ou l'onglet <b>Promotions</b>.</li>
             <li>Le lien marche pendant <?= e(duree_lisible((int) reglage('confirmation_heures') * 60)) ?>.</li>
-            <li>En attendant, rejoins le Discord : c'est là que se passent les lives et les annonces.</li>
+            <li>En attendant, rejoins le Discord : c'est là qu'on fait les annonces.</li>
           </ol>
           <a class="bouton bouton-vert bouton-plein" href="<?= e((string) reglage('discord')) ?>" target="_blank" rel="noopener">Rejoindre le Discord</a>
         </div>
@@ -476,7 +494,7 @@ if (!headers_sent()) {
         <div class="inscription-texte">
           <h2 class="titre-2" id="liste-titre">Inscris-toi sur la liste d'attente</h2>
           <ul class="avantages">
-            <li>Tu passes en premier sur les 50&nbsp;places de la cohorte 1.</li>
+            <li>Tu es prévenu en premier, avant les réseaux.</li>
             <li>Tu connais la date d'ouverture avant tout le monde.</li>
             <li>Un e-mail à l'ouverture, rien d'autre.</li>
           </ul>
@@ -532,9 +550,10 @@ if (!headers_sent()) {
 <?php endforeach; ?>
     </ul>
 <?php endif; ?>
-    <p class="pied-liens"><a href="/conditions">Conditions d'utilisation</a><a href="/confidentialite">Confidentialité</a><a href="/mentions-legales">Mentions légales</a><a href="<?= $compte !== null ? '/espace' : '/connexion' ?>" class="pale"><?= $compte !== null ? 'Mon espace' : 'Se connecter' ?></a></p>
+    <p class="pied-liens"><a href="mailto:<?= e((string) reglage('contact')) ?>">Nous écrire</a><a href="/conditions-de-vente">Conditions de vente</a><a href="/conditions">Conditions d'utilisation</a><a href="/confidentialite">Confidentialité</a><a href="/confidentialite#temoins" data-temoins>Gérer les cookies</a><a href="/mentions-legales">Mentions légales</a><a href="<?= $compte !== null ? '/espace' : '/connexion' ?>" class="pale"><?= $compte !== null ? 'Mon espace' : 'Se connecter' ?></a></p>
   </div>
 </footer>
 </div>
+<?= bandeau_temoins() ?>
 </body>
 </html>

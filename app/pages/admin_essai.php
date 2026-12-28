@@ -47,18 +47,18 @@ if (methode() === 'POST') {
 
 $essai = essai_cohorte();
 $essai_ict = $essai !== null ? essai_ict_assurer() : null;   // 13/12 : la cohorte d'essai ICT, mêmes élèves
-page_debut("Cohorte d'essai", ['zone' => 'app', 'courant' => 'essai']);
+page_debut("Classe de démonstration", ['zone' => 'app', 'courant' => 'essai']);
 ?>
     <p class="crumb">Administration</p>
-    <h1 class="h1-app">Cohorte d'essai</h1>
+    <h1 class="h1-app">Classe de démonstration</h1>
     <?= annonce_html() ?>
 <?php if ($essai === null): ?>
-    <p class="intro-app">Pour essayer l'espace élève avant que les vrais cours existent : une cohorte d'order flow qui a démarré il y a 15 jours (semaine 3), avec les 8 modules de la trame, 5 leçons chacun, un quiz de 3 questions par module, une vraie vidéo en module 3 si un fichier video-essai.mp4 est posé dans le dossier de données et deux lives. Tu y es inscrit tout de suite ; tu pourras y inscrire Johan ou Weizix. Tout s'efface d'un clic.</p>
+    <p class="intro-app">Pour essayer l'espace élève avant que les vrais cours existent : une classe d'order flow qui a démarré il y a 15 jours (semaine 3), avec les 8 modules de la trame, 5 leçons chacun, un quiz de 3 questions par module, une vraie vidéo en module 3 si un fichier video-essai.mp4 est posé dans le dossier de données et deux lives. Tu y es inscrit tout de suite ; tu pourras y inscrire Johan ou Weizix. Tout s'efface d'un clic.</p>
 <?php if (essai_possible()): ?>
     <form class="mt-24" method="post" action="/admin/essai">
       <?= champ_jeton() ?>
       <input type="hidden" name="action" value="creer">
-      <button type="submit" class="btn btn-main">Créer la cohorte d'essai</button>
+      <button type="submit" class="btn btn-main">Créer la classe de démonstration</button>
     </form>
 <?php else: ?>
     <p class="msg msg-info" role="status">Le parcours order flow a déjà de vrais modules : on ne mélange pas l'essai avec eux.</p>
@@ -106,8 +106,8 @@ page_debut("Cohorte d'essai", ['zone' => 'app', 'courant' => 'essai']);
     <form class="mt-28" method="post" action="/admin/essai">
       <?= champ_jeton() ?>
       <input type="hidden" name="action" value="supprimer">
-      <button type="submit" class="btn btn-line">Effacer la cohorte d'essai</button>
-      <p class="hint mt-8">Efface la cohorte, ses modules, ses leçons, les quiz, la progression de chacun et la vidéo copiée. Les comptes restent.</p>
+      <button type="submit" class="btn btn-line">Effacer la classe de démonstration</button>
+      <p class="hint mt-8">Efface la classe, ses modules, ses leçons, les quiz, la progression de chacun et la vidéo copiée. Les comptes restent.</p>
     </form>
 <?php endif; ?>
 <?php

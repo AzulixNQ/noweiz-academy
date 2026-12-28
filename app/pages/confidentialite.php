@@ -6,7 +6,7 @@ $test = (bool) reglage('test');
 ?>
 <main class="wrap page texte" id="contenu">
   <h1 class="h1">Ce que le site garde sur toi</h1>
-  <p class="intro">Le strict nécessaire pour te prévenir de l'ouverture et faire marcher ton compte. Rien n'est vendu ni partagé, et il n'y a ni publicité ni outil de suivi.</p>
+  <p class="intro">Le strict nécessaire pour te prévenir de l'ouverture et faire marcher ton compte. Rien n'est vendu ni partagé, et il n'y a pas de publicité.</p>
 
   <h2 id="liste-attente">La liste d'attente</h2>
   <ul>
@@ -19,17 +19,21 @@ $test = (bool) reglage('test');
 
   <h2>Ton compte</h2>
   <ul>
-    <li><b>Ton prénom, ton e-mail et ton pseudo Discord</b> (si tu le donnes) : pour t'identifier, t'écrire au sujet de ton compte et t'ouvrir le salon de ta cohorte.</li>
+    <li><b>Ton prénom, ton e-mail et ton pseudo Discord</b> (si tu le donnes) : pour t'identifier, t'écrire au sujet de ton compte et t'ouvrir le salon de ta classe.</li>
     <li><b>Ton mot de passe</b>, sous une forme brouillée : personne ne peut le lire, pas même l'équipe.</li>
+    <li><b>Les certificats que tu ajoutes</b> (payouts, comptes validés) : pour garder une trace de tes résultats. Seuls toi et l'équipe des formateurs les voyez. Tu peux les effacer quand tu veux.</li>
     <li><b>Les dates</b> de création du compte et de ta dernière visite.</li>
     <li><b>Tes connexions en cours</b>, pour te garder connecté <?= (int) reglage('session_jours') ?> jours sur un appareil.</li>
     <li><b>Les essais ratés</b> (connexion, inscriptions trop nombreuses), sous une forme qui ne permet pas de retrouver ton e-mail ni ton adresse IP, pendant un jour au plus : ils servent à bloquer les robots.</li>
   </ul>
   <p>Le site t'écrit seulement pour ton compte : confirmer ton adresse, choisir un nouveau mot de passe, te prévenir d'un changement de mot de passe ou d'adresse. Tu peux voir et corriger tes informations, et <b>supprimer ton compte</b>, à tout moment depuis « Mon compte » : tout est effacé tout de suite.</p>
 
-  <h2>Les témoins (cookies)</h2>
-  <p>Deux ou trois petits fichiers, tous nécessaires : un pour ta connexion, un pour protéger les formulaires, un pour afficher un message d'une page à la suivante. Aucun ne sert à te suivre : il n'y a donc pas de bandeau à accepter.</p>
-  <p>Pour compter ses visites, le site utilise Cloudflare Web Analytics, sans témoin ni identifiant : des totaux par page, pays, navigateur et site d'origine, qui ne permettent pas de te reconnaître ni de te suivre d'un site à l'autre.</p>
+  <h2 id="temoins">Les cookies</h2>
+  <ul>
+    <li><b>Nécessaires</b> : un pour ta connexion, un pour protéger les formulaires, un pour afficher un message d'une page à la suivante, un pour te souvenir de ton choix sur cette page. Sans eux, le site ne marche pas : ils sont toujours là.</li>
+    <li><b>Mesure des visites</b>, seulement si tu acceptes : Cloudflare Web Analytics compte les visites par page, pays, navigateur et site d'origine. Aucun cookie, aucun identifiant : on ne peut pas te reconnaître ni te suivre d'un site à l'autre.</li>
+  </ul>
+  <p>Ton choix est gardé 6&nbsp;mois. Tu peux en changer quand tu veux : <a href="#temoins" data-temoins>gérer les cookies</a>.</p>
 
   <h2>Qui y a accès</h2>
   <p>L'équipe de <?= e((string) reglage('nom')) ?>. Les informations sont gardées chez OVHcloud, l'hébergeur du site, en France ; les e-mails partent de ses serveurs. OVHcloud n'a pas le droit de s'en servir pour son propre compte.</p>

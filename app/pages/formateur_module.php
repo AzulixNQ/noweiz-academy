@@ -16,7 +16,7 @@ if (methode() === 'POST') {
     if ($action === 'modifier') {
         $titre = texte_recu('titre', 120);
         if ($titre === '') $erreur = 'Donne un titre au module.';
-        else { module_modifier($id, $titre, texte_recu('resume', 400, true)); annoncer('profil'); rediriger($retour); }
+        else { module_modifier($id, $titre, texte_recu('resume', 400, true), (int) champ_recu('bloc', 2)); annoncer('profil'); rediriger($retour); }
     } elseif ($action === 'lecon-deplacer') {
         $l = lecon_par_id((int) champ_recu('lecon', 12));
         if ($l !== null && (int) $l['module_id'] === $id) lecon_deplacer((int) $l['id'], champ_recu('sens', 3) === '-1' ? -1 : 1);
@@ -48,7 +48,7 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
 <?php if ($confirmer): ?>
     <section class="box mt-28 mw-640 box-danger" aria-labelledby="sup-t">
       <h2 id="sup-t">Effacer ce module ?</h2>
-      <p>Ses <?= count($lecons) ?> leçons (avec leurs vidéos), son quiz et la progression des élèves sur ce module seront effacés. Les lives restent. On ne peut pas revenir en arrière.</p>
+      <p>Ses <?= count($lecons) ?> leçons (avec leurs vidéos), son quiz et la progression des élèves sur ce module seront effacés. Les appels restent. On ne peut pas revenir en arrière.</p>
       <div class="lecon-act">
         <?= bouton_action('supprimer', 'Effacer le module', [], 'btn btn-main') ?>
         <a class="btn btn-line" href="/formateur/module?id=<?= $id ?>">Garder le module</a>
@@ -81,6 +81,8 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
           <input type="hidden" name="action" value="modifier">
           <div class="field"><label for="m-titre">Titre</label><input class="input" id="m-titre" name="titre" maxlength="120" required value="<?= e($module['titre']) ?>"></div>
           <div class="field"><label for="m-resume">En une phrase</label><textarea class="input" id="m-resume" name="resume" rows="3" maxlength="400"><?= e((string) $module['resume']) ?></textarea></div>
+          <?= choix_bloc('m-bloc', (int) $module['bloc']) ?>
+
           <button type="submit" class="btn btn-line">Enregistrer</button>
         </form>
 <?php if ($cohorte_apercu !== null): ?>

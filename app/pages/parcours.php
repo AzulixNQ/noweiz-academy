@@ -6,27 +6,36 @@ $cohorte = cohorte_active($compte);
 if ($cohorte === null) rediriger('/espace');
 $prog = progression($compte, $cohorte);
 $apercu = !empty($cohorte['apercu']);
+$libre = formule_video($cohorte);
+// L'autre parcours, quand l'élève ne l'a pas : montré fermé, avec son cadenas. Ses modules ne s'ouvrent pas (acces_module).
+$fermes = [];
+$ouverts = array_map(static fn($c) => (int) $c['parcours_id'], cohortes_visibles($compte));
+foreach (lignes('SELECT * FROM parcours ORDER BY ordre, id') as $p) if (!in_array((int) $p['id'], $ouverts, true)) $fermes[] = $p;
 $cadenas = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
 
 page_debut('Mon parcours', ['zone' => 'app', 'courant' => 'parcours']);
 ?>
-    <p class="crumb"><?= e($cohorte['nom']) ?> · départ le <?= e(date_fr((int) $cohorte['debut'])) ?></p>
+    <p class="crumb"><?= e($cohorte['nom']) ?><?= $libre ? '' : ' · départ le ' . e(date_fr((int) $cohorte['debut'])) ?></p>
     <h1 class="h1-app">Mon parcours : <?= e(mb_strtoupper($cohorte['parcours_nom']) === $cohorte['parcours_nom'] ? $cohorte['parcours_nom'] : mb_strtolower($cohorte['parcours_nom'])) ?></h1>
     <?= annonce_html() ?>
     <p class="intro-app"><?= $apercu
         ? 'Aperçu : tous les modules sont ouverts pour toi.'
-        : 'Un module s\'ouvre chaque semaine pour ta cohorte, une fois le quiz du module précédent validé (' . quiz_seuil() . ' % de bonnes réponses).' ?></p>
+        : ($libre
+            ? 'Tu avances à ton rythme : le quiz d\'un module (' . quiz_seuil() . ' % de bonnes réponses) ouvre le suivant.'
+            : 'Un module s\'ouvre chaque semaine pour ta classe, une fois le quiz du module précédent validé (' . quiz_seuil() . ' % de bonnes réponses).') ?></p>
 <?php if ($prog === []): ?>
     <p class="msg msg-info mt-28" role="status">Les modules de ce parcours ne sont pas encore en ligne.</p>
 <?php else: ?>
+<?php foreach (par_blocs($prog) as $bloc): ?>
+    <h2 class="bloc-titre"><span>Bloc <?= (int) $bloc['numero'] ?></span><?= e($bloc['nom']) ?></h2>
     <ol class="mods">
-<?php foreach ($prog as $m):
+<?php foreach ($bloc['modules'] as $m):
     $classe = $m['etat'] === 'verrouille' ? ' lock' : ((!$m['valide'] && $m['ouvert'] && !$apercu) ? ' now' : '');
     $details = (int) $m['nb_lecons'] . ' leçon' . ($m['nb_lecons'] > 1 ? 's' : '') . ((int) $m['nb_questions'] > 0 ? ' · 1 quiz' : '');
 ?>
       <li class="mod<?= $classe ?>">
         <span class="no"><?= sprintf('%02d', (int) $m['numero']) ?></span>
-        <div class="mid"><h2><?= e($m['titre']) ?></h2><small><?= e($details) ?></small></div>
+        <div class="mid"><h3><?= e($m['titre']) ?></h3><small><?= e($details) ?></small></div>
         <div class="end-side">
 <?php if ($m['etat'] === 'verrouille'): ?>
           <?= $cadenas ?><span><?= e(texte_verrou($m, $prog)) ?></span>
@@ -41,6 +50,14 @@ page_debut('Mon parcours', ['zone' => 'app', 'courant' => 'parcours']);
       </li>
 <?php endforeach; ?>
     </ol>
+<?php endforeach; ?>
 <?php endif; ?>
+<?php foreach ($fermes as $p): ?>
+    <a class="parcours-ferme" href="/debloquer?p=<?= (int) $p['id'] ?>">
+      <?= $cadenas ?>
+      <span class="grow"><b>Parcours <?= e((string) $p['nom']) ?>, avec <?= e((string) $p['formateur']) ?></b><small>Il ne fait pas partie de ton accès.</small></span>
+      <span class="btn btn-line btn-sm">Débloquer</span>
+    </a>
+<?php endforeach; ?>
 <?php
 page_fin(['zone' => 'app']);

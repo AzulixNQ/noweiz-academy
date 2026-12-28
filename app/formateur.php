@@ -98,25 +98,48 @@ function date_recue(string $jour, string $heure = '00:00'): ?int
 
 /* ---------- les modules ---------- */
 
-function module_creer(int $parcours_id, string $titre, string $resume): int
+function module_creer(int $parcours_id, string $titre, string $resume, int $bloc = 1): int
 {
     $n = (int) valeur('SELECT COALESCE(MAX(numero), 0) FROM modules WHERE parcours_id = ?', [$parcours_id]) + 1;
-    requete('INSERT INTO modules (parcours_id, numero, titre, resume, essai, cree_le) VALUES (?, ?, ?, ?, 0, ?)', [$parcours_id, $n, $titre, $resume !== '' ? $resume : null, time()]);
-    return (int) base()->lastInsertId();
+    requete('INSERT INTO modules (parcours_id, numero, titre, resume, essai, cree_le, bloc) VALUES (?, ?, ?, ?, 0, ?, ?)', [$parcours_id, $n, $titre, $resume !== '' ? $resume : null, time(), isset(BLOCS[$bloc]) ? $bloc : 1]);
+    $id = (int) base()->lastInsertId();
+    renumeroter_modules($parcours_id);
+    return $id;
 }
 
-function module_modifier(int $id, string $titre, string $resume): void
+function module_modifier(int $id, string $titre, string $resume, ?int $bloc = null): void
 {
     requete('UPDATE modules SET titre = ?, resume = ? WHERE id = ?', [$titre, $resume !== '' ? $resume : null, $id]);
+    if ($bloc !== null && isset(BLOCS[$bloc])) {
+        requete('UPDATE modules SET bloc = ? WHERE id = ?', [$bloc, $id]);
+        $m = module_par_id($id);
+        if ($m !== null) renumeroter_modules((int) $m['parcours_id']);
+    }
 }
 
-/** Remonte (-1) ou descend (+1) un module dans son parcours. */
+/** Le choix du bloc d'un module, pour les formulaires. */
+function choix_bloc(string $id, int $actuel = 1): string
+{
+    $h = '<div class="field"><label for="' . e($id) . '">Bloc</label><select class="input" id="' . e($id) . '" name="bloc">';
+    foreach (BLOCS as $b => $nom) $h .= '<option value="' . $b . '"' . ($b === $actuel ? ' selected' : '') . '>' . e($nom) . '</option>';
+    return $h . '</select></div>';
+}
+
+/** Le choix de la formule d'une classe, pour les formulaires. */
+function choix_formule(string $id, string $actuelle = 'mentorat'): string
+{
+    $h = '<div class="field"><label for="' . e($id) . '">Formule</label><select class="input" id="' . e($id) . '" name="formule">';
+    foreach (FORMULES as $f => $nom) $h .= '<option value="' . $f . '"' . ($f === $actuelle ? ' selected' : '') . '>' . e($nom) . '</option>';
+    return $h . '</select></div>';
+}
+
+/** Remonte (-1) ou descend (+1) un module dans son bloc. */
 function module_deplacer(int $id, int $sens): void
 {
     $m = module_par_id($id);
     if ($m === null) return;
-    $voisin = ligne('SELECT * FROM modules WHERE parcours_id = ? AND numero ' . ($sens < 0 ? '<' : '>') . ' ? ORDER BY numero ' . ($sens < 0 ? 'DESC' : 'ASC') . ' LIMIT 1',
-        [$m['parcours_id'], $m['numero']]);
+    $voisin = ligne('SELECT * FROM modules WHERE parcours_id = ? AND bloc = ? AND numero ' . ($sens < 0 ? '<' : '>') . ' ? ORDER BY numero ' . ($sens < 0 ? 'DESC' : 'ASC') . ' LIMIT 1',
+        [$m['parcours_id'], $m['bloc'], $m['numero']]);
     if ($voisin === null) return;
     bloc_debut();
     requete('UPDATE modules SET numero = ? WHERE id = ?', [$voisin['numero'], $m['id']]);
@@ -126,7 +149,7 @@ function module_deplacer(int $id, int $sens): void
 
 function renumeroter_modules(int $parcours_id): void
 {
-    foreach (lignes('SELECT id FROM modules WHERE parcours_id = ? ORDER BY numero, id', [$parcours_id]) as $i => $m) {
+    foreach (lignes('SELECT id FROM modules WHERE parcours_id = ? ORDER BY bloc, numero, id', [$parcours_id]) as $i => $m) {
         requete('UPDATE modules SET numero = ? WHERE id = ?', [$i + 1, $m['id']]);
     }
 }
@@ -241,16 +264,37 @@ function cohortes_parcours(int $parcours_id): array
     return lignes('SELECT c.*, (SELECT COUNT(*) FROM inscriptions i WHERE i.cohorte_id = c.id) AS nb_eleves FROM cohortes c WHERE c.parcours_id = ? ORDER BY c.debut DESC, c.id DESC', [$parcours_id]);
 }
 
-function cohorte_creer(int $parcours_id, string $nom, int $debut, int $places, string $discord): int
+function cohorte_creer(int $parcours_id, string $nom, int $debut, int $places, string $discord, string $formule = 'mentorat'): int
 {
-    requete('INSERT INTO cohortes (parcours_id, nom, debut, places, discord, essai, cree_le) VALUES (?, ?, ?, ?, ?, 0, ?)',
-        [$parcours_id, $nom, $debut, $places, $discord !== '' ? $discord : null, time()]);
+    requete('INSERT INTO cohortes (parcours_id, nom, debut, places, discord, essai, cree_le, formule) VALUES (?, ?, ?, ?, ?, 0, ?, ?)',
+        [$parcours_id, $nom, $debut, $places, $discord !== '' ? $discord : null, time(), isset(FORMULES[$formule]) ? $formule : 'mentorat']);
     return (int) base()->lastInsertId();
 }
 
-function cohorte_modifier(int $id, string $nom, int $debut, int $places, string $discord): void
+function cohorte_modifier(int $id, string $nom, int $debut, int $places, string $discord, string $formule = 'mentorat'): void
 {
-    requete('UPDATE cohortes SET nom = ?, debut = ?, places = ?, discord = ? WHERE id = ?', [$nom, $debut, $places, $discord !== '' ? $discord : null, $id]);
+    requete('UPDATE cohortes SET nom = ?, debut = ?, places = ?, discord = ?, formule = ? WHERE id = ?',
+        [$nom, $debut, $places, $discord !== '' ? $discord : null, isset(FORMULES[$formule]) ? $formule : 'mentorat', $id]);
+}
+
+/** La classe « vidéos seules » d'un parcours, créée au premier besoin : une seule, sans départ commun, ouverte à la date d'ouverture. */
+function classe_videos(int $parcours_id): int
+{
+    $id = (int) valeur("SELECT id FROM cohortes WHERE parcours_id = ? AND formule = 'video' AND essai = 0 ORDER BY id LIMIT 1", [$parcours_id]);
+    if ($id > 0) return $id;
+    $o = (string) reglage('ouverture');
+    return cohorte_creer($parcours_id, 'Vidéos, à ton rythme', ($o !== '' ? (int) strtotime($o) : 0) ?: time(), 9999, '', 'video');
+}
+
+/** Ce qu'ouvre une invitation, en clair : « Order flow · Vidéos, à ton rythme ». */
+function nom_acces(string $acces): string
+{
+    $noms = [];
+    foreach (array_filter(array_map('intval', explode(',', $acces))) as $id) {
+        $c = cohorte_par_id($id);
+        if ($c !== null) $noms[] = $c['parcours_nom'] . ' · ' . $c['nom'];
+    }
+    return implode(', ', $noms);
 }
 
 function eleves_cohorte(int $cohorte_id): array

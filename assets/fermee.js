@@ -72,9 +72,9 @@
 
   /* ---------- l'aperçu de l'espace élève : trois écrans ---------- */
   var SHOTS = {
-    espace: ["Aperçu du tableau de bord de l'élève : module de la semaine, prochain live, progression et classement.", "Le tableau de bord : ce que tu as à faire cette semaine, d'un coup d'œil."],
-    modules: ["Aperçu du parcours : les modules validés, le module en cours et les modules verrouillés.", "Ton parcours : les modules validés, celui en cours, et la date d'ouverture des suivants."],
-    module: ["Aperçu d'un module : la vidéo de la leçon, la liste des leçons et le quiz.", "Un module : la vidéo, les leçons, le quiz, et le live de la semaine."]
+    espace: ["Aperçu du tableau de bord de l'élève : le module en cours et la progression.", "Le tableau de bord : où tu en es, d'un coup d'œil."],
+    modules: ["Aperçu du parcours : les modules validés, le module en cours et les modules verrouillés.", "Ton parcours : les modules validés, celui en cours, et ce qui t'attend ensuite."],
+    module: ["Aperçu d'un module : la vidéo de la leçon, la liste des leçons et le quiz.", "Un module : la vidéo, les leçons et le quiz."]
   };
   var onglets = $('.tabs');
   if (onglets) onglets.hidden = false;

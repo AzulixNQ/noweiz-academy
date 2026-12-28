@@ -23,7 +23,7 @@ if (methode() === 'POST') {
     if ($action === 'module') {
         $titre = texte_recu('titre', 120);
         if ($titre === '') { $erreurs['module'] = 'Donne un titre au module.'; }
-        else { module_creer($pid, $titre, texte_recu('resume', 400, true)); annoncer('module-cree'); rediriger($retour . '#modules'); }
+        else { module_creer($pid, $titre, texte_recu('resume', 400, true), (int) champ_recu('bloc', 2)); annoncer('module-cree'); rediriger($retour . '#modules'); }
     } elseif ($action === 'deplacer') {
         $m = module_par_id((int) champ_recu('module', 12));
         if ($m !== null && (int) $m['parcours_id'] === $pid) module_deplacer((int) $m['id'], champ_recu('sens', 3) === '-1' ? -1 : 1);
@@ -34,9 +34,9 @@ if (methode() === 'POST') {
         $titre = texte_recu('titre', 120);
         $mid = (int) champ_recu('module', 12);
         $lien = texte_recu('lien', 300);
-        if ($c === null || (int) $c['parcours_id'] !== $pid) $erreurs['live'] = 'Choisis la cohorte.';
-        elseif ($debut === null) $erreurs['live'] = 'Donne la date et l\'heure du live.';
-        elseif ($titre === '') $erreurs['live'] = 'Donne un titre au live (par exemple : « Les exercices du module 3 »).';
+        if ($c === null || (int) $c['parcours_id'] !== $pid) $erreurs['live'] = 'Choisis la classe.';
+        elseif ($debut === null) $erreurs['live'] = 'Donne la date et l\'heure de l\'appel.';
+        elseif ($titre === '') $erreurs['live'] = 'Donne un titre à l\'appel (par exemple : « Les exercices du module 3 »).';
         elseif (!lien_discord_valable($lien)) $erreurs['live'] = 'Le lien doit être un lien Discord (https://discord.gg/… ou https://discord.com/…).';
         else {
             $m = $mid > 0 ? module_par_id($mid) : null;
@@ -49,11 +49,11 @@ if (methode() === 'POST') {
         $debut = date_recue(champ_recu('jour', 10));
         $places = (int) champ_recu('places', 4);
         $lien = texte_recu('discord', 300);
-        if ($nom === '') $erreurs['cohorte'] = 'Donne un nom à la cohorte (par exemple : « Cohorte 1 »).';
+        if ($nom === '') $erreurs['cohorte'] = 'Donne un nom à la classe (par exemple : « Classe 1 »).';
         elseif ($debut === null) $erreurs['cohorte'] = 'Donne la date de départ.';
         elseif ($places < 1 || $places > 500) $erreurs['cohorte'] = 'Le nombre de places va de 1 à 500.';
         elseif (!lien_discord_valable($lien)) $erreurs['cohorte'] = 'Le lien du salon doit être un lien Discord.';
-        else { $cid = cohorte_creer($pid, $nom, $debut, $places, $lien); annoncer('cohorte-creee'); rediriger('/formateur/cohorte?id=' . $cid); }
+        else { $cid = cohorte_creer($pid, $nom, $debut, $places, $lien, champ_recu('formule', 10)); annoncer('cohorte-creee'); rediriger('/formateur/cohorte?id=' . $cid); }
     } elseif ($action === 'equipe' && $admin) {
         $c = compte_par_id((int) champ_recu('compte', 12));
         if ($c !== null && $c['role'] === 'formateur') { equipe_ajouter((int) $c['id'], $pid); annoncer('equipe-ajoute'); }
@@ -113,17 +113,17 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
 <?php endif; ?>
       </section>
       <section class="box" aria-labelledby="f-live">
-        <p class="eyebrow" id="f-live">Programmer un live</p>
-<?php if ($cohortes === []): ?>
-        <h2>Pas encore de cohorte</h2>
-        <p><?= $admin ? 'Crée une cohorte plus bas : les lives se programment pour une cohorte.' : "L'administrateur crée les cohortes : les lives se programment pour une cohorte." ?></p>
+        <p class="eyebrow" id="f-live">Programmer un appel</p>
+<?php if (array_filter($cohortes, static fn($c) => !formule_video($c)) === []): ?>
+        <h2>Pas encore de classe</h2>
+        <p><?= $admin ? 'Crée une classe plus bas : les appels Discord se programment pour une classe du mentorat.' : "L'administrateur crée les classes : les appels Discord se programment pour une classe du mentorat." ?></p>
 <?php else: ?>
 <?php if (isset($erreurs['live'])): ?><?= bloc_message('err', $erreurs['live']) ?><?php endif; ?>
         <form method="post" action="/formateur?p=<?= $pid ?>" class="form-live">
           <?= champ_jeton() ?>
           <input type="hidden" name="action" value="live"><input type="hidden" name="parcours" value="<?= $pid ?>">
-          <div class="field"><label for="lv-cohorte">Cohorte</label><select class="input" id="lv-cohorte" name="cohorte">
-<?php foreach ($cohortes as $c): ?>
+          <div class="field"><label for="lv-cohorte">Classe</label><select class="input" id="lv-cohorte" name="cohorte">
+<?php foreach (array_filter($cohortes, static fn($c) => !formule_video($c)) as $c): ?>
             <option value="<?= (int) $c['id'] ?>"><?= e($c['nom']) ?></option>
 <?php endforeach; ?>
           </select></div>
@@ -141,7 +141,7 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
             <div class="field"><label for="lv-duree">Durée (min)</label><input class="input" type="number" id="lv-duree" name="duree" min="15" max="300" step="15" value="60"></div>
           </div>
           <div class="field"><label for="lv-lien">Lien du salon Discord <span class="opt-note">(facultatif)</span></label><input class="input" type="url" id="lv-lien" name="lien" maxlength="300" placeholder="https://discord.gg/…"></div>
-          <button type="submit" class="btn btn-line">Programmer le live</button>
+          <button type="submit" class="btn btn-line">Programmer l'appel</button>
         </form>
 <?php endif; ?>
       </section>
@@ -149,24 +149,27 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
 
     <h2 class="titre-section" id="modules">Les modules</h2>
 <?php if ($mods === []): ?>
-    <p class="intro-app">Aucun module pour l'instant. Un module = une semaine de la formation : quelques leçons, un quiz, un live.</p>
+    <p class="intro-app">Aucun module pour l'instant. Un module, c'est quelques leçons et un quiz.</p>
 <?php else: ?>
+<?php foreach (par_blocs($mods) as $bloc): $mm = $bloc['modules']; ?>
+    <h3 class="bloc-titre"><span>Bloc <?= (int) $bloc['numero'] ?></span><?= e($bloc['nom']) ?></h3>
     <ol class="mods">
-<?php foreach ($mods as $i => $m):
+<?php foreach ($mm as $i => $m):
     $nv = $videos[(int) $m['id']] ?? 0;
 ?>
       <li class="mod">
         <span class="no"><?= sprintf('%02d', (int) $m['numero']) ?></span>
-        <div class="mid"><h2><a class="mod-lien" href="/formateur/module?id=<?= (int) $m['id'] ?>"><?= e($m['titre']) ?></a><?php if (!empty($m['essai'])): ?> <span class="tag">essai</span><?php endif; ?></h2>
+        <div class="mid"><h2><a class="mod-lien" href="/formateur/module?id=<?= (int) $m['id'] ?>"><?= e($m['titre']) ?></a><?php if (!empty($m['essai'])): ?> <span class="tag">démonstration</span><?php endif; ?></h2>
           <small><?= (int) $m['nb_lecons'] ?> leçon<?= $m['nb_lecons'] > 1 ? 's' : '' ?> · <?= $nv ?> vidéo<?= $nv > 1 ? 's' : '' ?> · <?= (int) $m['nb_questions'] === 0 ? 'pas de quiz' : 'quiz de ' . (int) $m['nb_questions'] . ' question' . ($m['nb_questions'] > 1 ? 's' : '') ?></small></div>
         <div class="end-side">
           <?= $i > 0 ? bouton_action('deplacer', '↑', ['parcours' => $pid, 'module' => $m['id'], 'sens' => -1], 'btn btn-line btn-sm btn-carre', 'Remonter le module ' . $m['numero']) : '' ?>
-          <?= $i < count($mods) - 1 ? bouton_action('deplacer', '↓', ['parcours' => $pid, 'module' => $m['id'], 'sens' => 1], 'btn btn-line btn-sm btn-carre', 'Descendre le module ' . $m['numero']) : '' ?>
+          <?= $i < count($mm) - 1 ? bouton_action('deplacer', '↓', ['parcours' => $pid, 'module' => $m['id'], 'sens' => 1], 'btn btn-line btn-sm btn-carre', 'Descendre le module ' . $m['numero']) : '' ?>
           <a class="btn btn-line btn-sm" href="/formateur/module?id=<?= (int) $m['id'] ?>">Ouvrir</a>
         </div>
       </li>
 <?php endforeach; ?>
     </ol>
+<?php endforeach; ?>
 <?php endif; ?>
     <section class="box mt-16 mw-980" aria-labelledby="f-mod">
       <h2 id="f-mod">Ajouter un module</h2>
@@ -178,21 +181,23 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
           <div class="field"><label for="md-titre">Titre</label><input class="input" id="md-titre" name="titre" maxlength="120" required placeholder="Par exemple : L'absorption"></div>
           <div class="field"><label for="md-resume">En une phrase <span class="opt-note">(facultatif)</span></label><input class="input" id="md-resume" name="resume" maxlength="400" placeholder="Ce que l'élève saura faire à la fin"></div>
         </div>
+        <?= choix_bloc('md-bloc') ?>
+
         <button type="submit" class="btn btn-line">Ajouter le module <?= count($mods) + 1 ?></button>
       </form>
     </section>
 
-    <h2 class="titre-section" id="cohortes">Les cohortes</h2>
+    <h2 class="titre-section" id="cohortes">Les classes</h2>
 <?php if ($cohortes === []): ?>
-    <p class="intro-app">Aucune cohorte. <?= $admin ? 'Crée la première ci-dessous.' : "L'administrateur crée les cohortes." ?></p>
+    <p class="intro-app">Aucune classe. <?= $admin ? 'Crée la première ci-dessous.' : "L'administrateur crée les classes." ?></p>
 <?php else: ?>
     <ol class="mods">
 <?php foreach ($cohortes as $c):
     $sem = semaine_cohorte($c, count($mods));
 ?>
       <li class="mod">
-        <div class="mid"><h2><a class="mod-lien" href="/formateur/cohorte?id=<?= (int) $c['id'] ?>"><?= e($c['nom']) ?></a><?php if (!empty($c['essai'])): ?> <span class="tag">essai</span><?php endif; ?></h2>
-          <small>Départ le <?= e(date_fr((int) $c['debut'])) ?> · <?= $sem === 0 ? 'pas commencée' : 'semaine ' . $sem . ' sur ' . max(1, count($mods)) ?> · <?= (int) $c['nb_eleves'] ?> élève<?= $c['nb_eleves'] > 1 ? 's' : '' ?> sur <?= (int) $c['places'] ?></small></div>
+        <div class="mid"><h2><a class="mod-lien" href="/formateur/cohorte?id=<?= (int) $c['id'] ?>"><?= e($c['nom']) ?></a><?php if (!empty($c['essai'])): ?> <span class="tag">démonstration</span><?php endif; ?></h2>
+          <small><?= formule_video($c) ? 'Vidéos, sans accompagnement · ouverte le ' . e(date_fr((int) $c['debut'])) : 'Mentorat · départ le ' . e(date_fr((int) $c['debut'])) . ' · ' . ($sem === 0 ? 'pas commencée' : 'semaine ' . $sem . ' sur ' . max(1, count($mods))) ?> · <?= (int) $c['nb_eleves'] ?> élève<?= $c['nb_eleves'] > 1 ? 's' : '' ?><?= formule_video($c) ? '' : ' sur ' . (int) $c['places'] ?></small></div>
         <div class="end-side"><a class="btn btn-line btn-sm" href="/formateur/cohorte?id=<?= (int) $c['id'] ?>">Suivre</a></div>
       </li>
 <?php endforeach; ?>
@@ -200,18 +205,20 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
 <?php endif; ?>
 <?php if ($admin): ?>
     <section class="box mt-16 mw-980" aria-labelledby="f-coh">
-      <h2 id="f-coh">Créer une cohorte</h2>
+      <h2 id="f-coh">Créer une classe</h2>
 <?php if (isset($erreurs['cohorte'])): ?><?= bloc_message('err', $erreurs['cohorte']) ?><?php endif; ?>
       <form method="post" action="/formateur?p=<?= $pid ?>">
         <?= champ_jeton() ?>
         <input type="hidden" name="action" value="cohorte"><input type="hidden" name="parcours" value="<?= $pid ?>">
         <div class="champs-3">
-          <div class="field"><label for="ch-nom">Nom</label><input class="input" id="ch-nom" name="nom" maxlength="80" required value="Cohorte <?= count(array_filter($cohortes, static fn($c) => empty($c['essai']))) + 1 ?>"></div>
+          <div class="field"><label for="ch-nom">Nom</label><input class="input" id="ch-nom" name="nom" maxlength="80" required value="Classe <?= count(array_filter($cohortes, static fn($c) => empty($c['essai']) && !formule_video($c))) + 1 ?>"></div>
           <div class="field"><label for="ch-jour">Départ (module 1)</label><input class="input" type="date" id="ch-jour" name="jour" required></div>
           <div class="field"><label for="ch-places">Places</label><input class="input" type="number" id="ch-places" name="places" min="1" max="500" value="50"></div>
         </div>
-        <div class="field"><label for="ch-discord">Lien du salon Discord de la cohorte <span class="opt-note">(facultatif)</span></label><input class="input" type="url" id="ch-discord" name="discord" maxlength="300" placeholder="https://discord.gg/…"></div>
-        <button type="submit" class="btn btn-line">Créer la cohorte</button>
+        <?= choix_formule('ch-formule') ?>
+
+        <div class="field"><label for="ch-discord">Lien du salon Discord de la classe <span class="opt-note">(facultatif)</span></label><input class="input" type="url" id="ch-discord" name="discord" maxlength="300" placeholder="https://discord.gg/…"></div>
+        <button type="submit" class="btn btn-line">Créer la classe</button>
       </form>
     </section>
 
@@ -222,7 +229,7 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
     $formateurs = array_values(array_filter(lignes("SELECT id, prenom FROM comptes WHERE role = 'formateur' ORDER BY prenom"), static fn($r) => !in_array((int) $r['id'], $ids, true)));
 ?>
     <section class="box mw-980" aria-label="L'équipe du parcours">
-      <p>Les formateurs de l'équipe déposent les leçons, programment les lives et suivent les élèves de ce parcours. Toi, administrateur, tu as accès à tout.</p>
+      <p>Les formateurs de l'équipe déposent les leçons, programment les appels et suivent les élèves de ce parcours. Toi, administrateur, tu as accès à tout.</p>
 <?php if ($equipe === []): ?>
       <p class="note-faint">Personne dans l'équipe pour l'instant.</p>
 <?php else: ?>
