@@ -79,7 +79,7 @@ $bougies = [
 ];
 $nb = static fn(int $n): string => number_format($n, 0, ',', "\u{202F}");
 $absorbes = $bougies[4]['n'][1][1] + $bougies[4]['n'][2][1];
-$certificats = count(glob(RACINE . '/assets/img/certificats/*.webp') ?: []);
+$certificats = count(glob(RACINE . '/assets/img/certificats/*.webp') ?: []);   // les payouts seulement ; les autres (challenge, vérification…) sont dans « autres »
 
 if (!headers_sent()) {
     entetes_securite();
@@ -103,7 +103,7 @@ if (!headers_sent()) {
 <meta property="og:title" content="<?= e($titre) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
 <meta property="og:url" content="<?= e(url_site('/')) ?>">
-<meta property="og:image" content="<?= e(url_site('/assets/img/partage.png')) ?>">
+<meta property="og:image" content="<?= e(url_site('/assets/img/partage.png?v=2')) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="<?= e(url_site('/')) ?>">
 <link rel="icon" href="/assets/img/logo-nw-64.png" type="image/png" sizes="64x64">
@@ -139,6 +139,7 @@ if (!headers_sent()) {
     <span class="etiquette">Version de test</span>
 <?php endif; ?>
     <nav class="haut-nav" aria-label="Sections de la page">
+      <a href="#payouts">Les payouts</a>
       <a href="#rythme">Le rythme</a>
       <a href="#parcours">Les vidéos</a>
       <a href="#mentorat">Le mentorat</a>
@@ -238,8 +239,37 @@ if (!headers_sent()) {
         <div><dt>2 parcours</dt><dd>l'order flow, l'ICT, ou les deux ensemble</dd></div>
         <div><dt>70&nbsp;%</dt><dd>au quiz d'un module pour ouvrir le suivant</dd></div>
         <div><dt>2 formules</dt><dd>les vidéos seules, ou le mentorat avec ta classe</dd></div>
-        <div><dt><?= $certificats ?> certificats</dt><dd>de payout de Nojah et Weizix, à vérifier un par un</dd></div>
+        <div><dt><?= $certificats ?> certificats</dt><dd>de payout de Nojah et Weizix, <a href="#payouts">à vérifier un par un</a></dd></div>
       </dl>
+    </div>
+  </section>
+
+  <section class="payouts" id="payouts" aria-labelledby="payouts-titre">
+    <div class="cadre">
+      <div class="payouts-in verre">
+        <div class="payouts-tete">
+          <h2 class="titre-2" id="payouts-titre">Leurs payouts, preuves à l'appui.</h2>
+          <p class="payouts-total"><b class="gain">44&nbsp;035&nbsp;$</b><span>reçus en 20&nbsp;payouts, d'août 2025 à décembre 2026</span></p>
+        </div>
+        <ul class="payouts-firmes">
+          <li><span>Lucid Trading</span><b>31&nbsp;491&nbsp;$</b><small>13 payouts</small></li>
+          <li><span>Topstep</span><b>6&nbsp;627&nbsp;$</b><small>5 payouts</small></li>
+          <li><span>FTMO</span><b>5&nbsp;917&nbsp;$</b><small>2 payouts, statut Bronze</small></li>
+        </ul>
+        <div class="maxx">
+          <div class="maxx-texte">
+            <p class="maxx-tag">Sur invitation seulement</p>
+            <h3>Choisis pour LucidMaxx.</h3>
+            <p>C'est un programme de Lucid Trading qu'on ne peut pas demander : la prop firm choisit elle-même ses traders, d'après leurs résultats.</p>
+          </div>
+          <figure class="maxx-preuve"><img src="<?= e(version_fichier('/assets/img/lucidmaxx.webp')) ?>" width="618" height="268" loading="lazy" decoding="async" alt="L'invitation de Lucid Trading, en anglais : « Your cooldown is over. You've earned LucidMaxx. »"><figcaption>L'invitation reçue de Lucid Trading</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="wall" id="wall" aria-hidden="true"></div>
+    <div class="cadre payouts-pied">
+      <p>Nojah et Weizix tradent ensemble, sur les mêmes comptes : les certificats sont au nom de Nojah ou de Noweiz. Ces résultats passés ne promettent aucun gain.</p>
+      <p><a href="<?= e((string) reglage('hub')) ?>#payouts-titre" target="_blank" rel="noopener">Voir chaque preuve en grand sur Noweiz HUB</a></p>
     </div>
   </section>
 
@@ -377,16 +407,6 @@ if (!headers_sent()) {
           </dl>
         </article>
       </div>
-    </div>
-    <div class="preuves">
-      <div class="cadre preuves-tete">
-        <div>
-          <h3>Leurs payouts, certificat par certificat</h3>
-          <p class="preuves-total"><span class="gain">38&nbsp;341&nbsp;$</span> depuis juin 2026. Nojah et Weizix tradent ensemble, sur les mêmes comptes : les certificats sont au nom de Nojah.</p>
-        </div>
-        <p><a href="<?= e((string) reglage('hub')) ?>" target="_blank" rel="noopener">Voir tous les certificats sur Noweiz HUB</a></p>
-      </div>
-      <div class="wall" id="wall" aria-hidden="true"></div>
     </div>
   </section>
 

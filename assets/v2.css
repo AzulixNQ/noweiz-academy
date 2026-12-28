@@ -327,16 +327,10 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
 .formateur dt { color: var(--gris-2); font-size: 14px; }
 .formateur dd { margin-top: 2px; font-size: 17px; }
 .gain { color: var(--citron); font-weight: 560; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.preuves { margin-top: clamp(40px, 6vw, 72px); }
-.preuves-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
-.preuves-tete h3 { font-size: 21px; font-weight: 520; letter-spacing: -.025em; }
-.preuves-tete a { color: var(--gris); font-size: 15px; }
-.preuves-tete a:hover { color: var(--encre); }
 .wall { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 .wall-row { display: flex; width: max-content; animation: glisse 130s linear infinite; }
 .wall-row:nth-child(even) { animation-direction: reverse; }
-.wall-row img { height: clamp(108px, 12vw, 164px); width: auto; margin-right: 14px; border: 1px solid var(--filet); border-radius: 12px; }
-.wall-row img.doux { filter: saturate(.72) brightness(.8); }
+.wall-row img { height: clamp(140px, 15vw, 214px); width: auto; margin-right: 14px; border: 1px solid var(--filet); border-radius: 12px; }
 @keyframes glisse { to { transform: translateX(-50%); } }
 
 /* ---------- les questions ---------- */
@@ -489,7 +483,6 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
   .compteur-case b { font-size: 30px; }
   .reseaux a { padding: 0 12px; }
 }
-.preuves-total { margin-top: 6px; max-width: 64ch; color: var(--gris); font-size: 15px; line-height: 1.5; }
 
 /* ---------- le partenaire Omegga (accueil, avant les questions) ---------- */
 .partenaire { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "tete tete" "texte ecran"; align-items: start; gap: clamp(28px, 4vw, 64px); padding: clamp(24px, 3vw, 48px); border-radius: 30px; overflow: hidden; }
@@ -676,4 +669,42 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
   .mento-plus svg { grid-row: 1 / span 2; margin: 0; }
   .temoins { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 16px; }
   .temoins-act { flex: 1 1 100%; } .temoins button { flex: 1 1 0; }
+}
+
+/* ---------- les payouts, mis en avant (demande de Nojah, 28/12) ---------- */
+.payouts { position: relative; padding-block: clamp(40px, 6vw, 84px) clamp(48px, 7vw, 104px); }
+.payouts-in { padding: clamp(24px, 3.4vw, 52px); border-radius: 30px; overflow: hidden; }
+.payouts-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 48px; }
+.payouts-tete .titre-2 { max-width: 13ch; }
+.payouts-total { display: grid; justify-items: end; text-align: right; }
+.payouts-total b { font-size: clamp(54px, 6.4vw, 104px); font-weight: 560; font-stretch: 108%; line-height: .95; letter-spacing: -.042em; }
+.payouts-total span { margin-top: 12px; color: var(--gris); font-size: 16px; }
+.payouts-firmes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(28px, 3.4vw, 48px); border-block: 1px solid var(--filet); }
+.payouts-firmes li { display: grid; gap: 2px; padding: 20px 24px; border-left: 1px solid var(--filet); }
+.payouts-firmes li:first-child { padding-left: 0; border-left: 0; }
+.payouts-firmes span { font-size: 16px; }
+.payouts-firmes b { font-size: clamp(24px, 1.6vw + 12px, 36px); font-weight: 520; line-height: 1.2; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.payouts-firmes small { color: var(--gris); font-size: 14.5px; }
+.maxx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(24px, 4vw, 64px); margin-top: clamp(28px, 3.4vw, 48px); }
+.maxx-tag { display: inline-block; padding: 6px 13px; border-radius: 999px; background: var(--citron); color: var(--noir); font-size: 14px; font-weight: 600; }
+.maxx h3 { margin-top: 16px; font-size: clamp(28px, 1.6vw + 16px, 42px); font-weight: 480; font-stretch: 111%; line-height: 1.08; letter-spacing: -.04em; }
+.maxx-texte > p:last-child { margin-top: 12px; max-width: 46ch; color: var(--gris); }
+.maxx-preuve { padding: 8px; border: 1px solid rgba(198, 244, 50, .42); border-radius: 22px; background: rgba(0, 0, 0, .35); box-shadow: 0 0 90px -36px rgba(198, 244, 50, .5); }
+.maxx-preuve img { display: block; width: 100%; height: auto; border-radius: 15px; }
+.maxx-preuve figcaption { margin: 9px 8px 3px; color: var(--gris); font-size: 14px; }
+.payouts .wall { margin-top: clamp(24px, 3vw, 40px); }
+.payouts-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; margin-top: 22px; color: var(--gris); font-size: 15px; }
+.payouts-pied p:first-child { max-width: 66ch; }
+.payouts-pied a, .faits dd a { text-underline-offset: 3px; }
+.payouts-pied a:hover, .faits dd a:hover { color: var(--encre); }
+@media (max-width: 860px) {
+  .payouts-tete, .maxx { grid-template-columns: minmax(0, 1fr); }
+  .payouts-total { justify-items: start; text-align: left; }
+}
+@media (max-width: 620px) {
+  .payouts-firmes { grid-template-columns: minmax(0, 1fr); }
+  .payouts-firmes li, .payouts-firmes li:first-child { grid-template-columns: 1fr auto; padding: 14px 0; border-left: 0; border-top: 1px solid var(--filet); }
+  .payouts-firmes li:first-child { border-top: 0; }
+  .payouts-firmes small { grid-column: 1 / -1; }
+  .payouts-firmes b { font-size: 24px; }
 }

@@ -1042,7 +1042,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(await apercu.evaluate(() => !/C6F432|198, 244, 50/i.test(getComputedStyle(document.querySelector('.parcours')).backgroundColor + getComputedStyle(document.body).backgroundColor)), 'aperçu : le vert n\'est jamais un fond de page');
     const anime = await fenetre({ reducedMotion: 'no-preference' });
     await anime.goto(URL + '/');
-    await anime.evaluate(() => document.getElementById('trade').scrollIntoView({ block: 'center' })); await pause(1500);
+    await anime.evaluate(() => document.getElementById('trade').scrollIntoView({ block: 'center' })); await pause(3200);
     const tr1 = await anime.evaluate(() => { const v = document.querySelector('#trade video'); return { lit: !v.paused, muet: v.muted, cmd: v.hasAttribute('controls') }; });
     verif(tr1.lit && tr1.muet && !tr1.cmd, 'trade en direct : la vidéo tourne toute seule à l\'écran, sans le son');
     await anime.click('[data-trade-son]'); await pause(300);

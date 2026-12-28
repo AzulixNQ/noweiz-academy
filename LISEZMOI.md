@@ -14,6 +14,7 @@ Le design est celui de la maquette validée (`assets/maquette.css` en est la cop
 - **Conditions de vente** (`/conditions-de-vente`) : projet, complété par `editeur` dans `app/config.php` (société, TVA, médiateur), à faire relire avant la première vente.
 - Le classement est retiré (`/classement` renvoie au tableau de bord). Le mot « cohorte » ne s'affiche plus nulle part : « classe » (les noms techniques, eux, n'ont pas changé).
 - Le site ouvre le 4 janvier 2027 à 0 h 05.
+- **Les payouts en avant** (demande de Nojah, 28/12 au soir) : la section `#payouts`, juste sous le haut de page : 44 035 $ en 20 payouts (13 Lucid Trading, 5 Topstep, 2 FTMO), l'invitation LucidMaxx (`assets/img/lucidmaxx.webp`) et le mur. Un payout de plus : ajouter son image dans `assets/img/certificats/` (hauteur 440, WebP), son nom dans `CERTS` (`assets/fermee.js`), et changer les totaux dans `app/pages/accueil.php`. `certificats/autres/` : challenge, vérification et total FTMO (dans le mur, pas dans le compte). Les QR codes restent visibles, à la demande de Nojah. Le premier payout (870 $, Topstep, 20/08/2025) n'a pas de certificat : sa preuve est l'historique Topstep, sur Noweiz HUB.
 
 ## Ce qui marche
 - **Créer un compte** : le tout premier compte est l'administrateur ; ensuite, un compte se crée seulement avec un lien d'invitation (valable 7 jours, une seule fois).
