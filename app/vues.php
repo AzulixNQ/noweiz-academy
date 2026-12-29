@@ -86,6 +86,14 @@ function texte_annonce(string $code, string $detail = ''): ?array
         'eleve-retire' => ['ok', 'Élève retiré de la classe.'],
         'equipe-ajoute' => ['ok', "Ajouté à l'équipe du parcours."],
         'equipe-retire' => ['ok', "Retiré de l'équipe du parcours."],
+        'videos-ouvertes' => ['ok', "Tes vidéos sont ouvertes. On t'en envoie la confirmation par e-mail."],
+        'accord-manque' => ['err', 'Coche la case pour ouvrir tes vidéos tout de suite.'],
+        'achat-complet' => ['ok', 'Tout est payé : tous tes modules sont ouverts.'],
+        'achat-ajoute' => ['ok', 'Ton achat est ajouté à ce compte.'],
+        'whop-branche' => ['ok', 'Codes enregistrés.'],
+        'achat-renvoye' => ['ok', "Nouveau lien envoyé. L'ancien ne marche plus."],
+        'achat-suspendu' => ['ok', 'Accès suspendu.'],
+        'achat-rouvert' => ['ok', 'Accès rouvert.'],
     ];
     if (!isset($liste[$code])) return null;
     [$genre, $msg] = $liste[$code];
@@ -184,6 +192,7 @@ function page_debut(string $titre, array $o = []): void
         if (in_array($compte['role'], ['admin', 'formateur'], true)) $menu['formateur'] = ['/formateur', 'Espace formateur'];
         $menu['compte'] = ['/compte', 'Mon compte'];
         if ($compte['role'] === 'admin') $menu['admin'] = ['/admin', 'Comptes et invitations'];
+        if ($compte['role'] === 'admin') $menu['paiement'] = ['/admin/paiement', 'Paiements'];
         if ($compte['role'] === 'admin') $menu['liste'] = ['/admin/liste-attente', "Liste d'attente"];
         if ($compte['role'] === 'admin') $menu['essai'] = ['/admin/essai', "Classe de démonstration"];
         if ($compte['role'] === 'admin') $menu['courriel'] = ['/admin/courriel', 'E-mails'];
@@ -213,7 +222,7 @@ function page_debut(string $titre, array $o = []): void
             ];
         }
         $point = $cohorte !== null && $cohorte['parcours_cle'] === 'ict' ? 'dot-ict' : 'dot-of';
-        $discord = $cohorte !== null && !empty($cohorte['discord']) ? (string) $cohorte['discord'] : (string) reglage('discord');
+        $discord = $cohorte !== null && !empty($cohorte['discord']) && !appels_fermes($cohorte) ? (string) $cohorte['discord'] : (string) reglage('discord');
         ?>
 <div class="app<?= $point === 'dot-ict' ? ' app-ict' : '' ?>">
   <nav class="side" aria-label="Ton espace">
@@ -234,7 +243,7 @@ function page_debut(string $titre, array $o = []): void
       <a href="<?= e($lien) ?>"<?= $cle === $courant ? ' aria-current="page"' : '' ?>><?= e($libelle) ?></a>
 <?php endforeach; ?>
     </div>
-    <a class="btn btn-line btn-sm" href="<?= e($discord) ?>" target="_blank" rel="noopener"><?= $cohorte !== null && !empty($cohorte['discord']) ? 'Salon Discord de la classe' : 'Rejoindre le Discord' ?></a>
+    <a class="btn btn-line btn-sm" href="<?= e($discord) ?>" target="_blank" rel="noopener"><?= $cohorte !== null && !empty($cohorte['discord']) && !appels_fermes($cohorte) ? 'Salon Discord de la classe' : 'Rejoindre le Discord' ?></a>
     <p class="side-foot">Connecté : <?= e($compte['email']) ?></p>
   </nav>
   <main class="main" id="contenu">

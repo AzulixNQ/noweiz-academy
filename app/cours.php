@@ -29,6 +29,21 @@ function formule_video(?array $cohorte): bool
     return $cohorte !== null && ($cohorte['formule'] ?? 'mentorat') === 'video';
 }
 
+/** Les vidéos s'ouvrent-elles sans calendrier ? Oui pour les vidéos seules, et pour un mentorat acheté (conditions de vente : « les
+    vidéos s'ouvrent tout de suite, le mentorat commence à la date de départ de ta classe »). */
+function videos_libres(?array $cohorte): bool
+{
+    return formule_video($cohorte) || !empty($cohorte['achat']);
+}
+
+/** Le jour où ces vidéos-là s'ouvrent : tout de suite, mais pas avant l'ouverture de la formation. */
+function videos_debut(array $cohorte): int
+{
+    if (formule_video($cohorte)) return (int) $cohorte['debut'];
+    $o = (string) reglage('ouverture');
+    return min((int) $cohorte['debut'], $o !== '' ? (int) strtotime($o) : 0);
+}
+
 /** Les modules (ou leur progression) rangés par bloc : [['numero' => 1, 'nom' => …, 'modules' => […]], …], sans les blocs vides. */
 function par_blocs(array $modules): array
 {
@@ -59,7 +74,7 @@ function cohorte_par_id(int $id): ?array
 
 /**
  * Les cohortes qu'un compte peut ouvrir : les siennes d'abord, puis (administrateur ou formateur) toutes les autres, en aperçu.
- * Chaque cohorte reçoit 'inscrit' (bool) et 'apercu' (bool).
+ * Chaque cohorte reçoit 'inscrit' (bool), 'apercu' (bool) et 'achat' (l'achat qui l'a ouverte, ou null).
  */
 function cohortes_visibles(array $compte): array
 {
@@ -67,9 +82,14 @@ function cohortes_visibles(array $compte): array
     $id = (int) $compte['id'];
     if (isset($cache[$id])) return $cache[$id];
     $base = 'SELECT c.*, p.cle AS parcours_cle, p.nom AS parcours_nom, p.formateur, p.ordre AS parcours_ordre FROM cohortes c JOIN parcours p ON p.id = c.parcours_id';
-    $miennes = lignes($base . ' JOIN inscriptions i ON i.cohorte_id = c.id WHERE i.compte_id = ? ORDER BY c.debut DESC, c.id DESC', [$id]);
+    $miennes = lignes(str_replace('SELECT c.*,', 'SELECT c.*, i.achat_id,', $base) . ' JOIN inscriptions i ON i.cohorte_id = c.id WHERE i.compte_id = ? ORDER BY c.debut DESC, c.id DESC', [$id]);
     $out = [];
-    foreach ($miennes as $c) $out[(int) $c['id']] = $c + ['inscrit' => true, 'apercu' => false];
+    foreach ($miennes as $c) {
+        // 'achat' : ce qui a été payé pour cette classe (null : accès donné par l'équipe). Remboursé ou suspendu : la classe disparaît.
+        $achat = $c['achat_id'] !== null ? achat_par_id((int) $c['achat_id']) : null;
+        if ($achat !== null && $achat['statut'] !== 'actif') continue;
+        $out[(int) $c['id']] = $c + ['inscrit' => true, 'apercu' => false, 'achat' => $achat];
+    }
     if (in_array($compte['role'], ['admin', 'formateur'], true)) {
         foreach (lignes($base . ' ORDER BY c.debut DESC, c.id DESC') as $c) {
             if (!isset($out[(int) $c['id']])) $out[(int) $c['id']] = $c + ['inscrit' => false, 'apercu' => true];
@@ -181,7 +201,7 @@ function meilleurs_quiz(int $compte_id, int $parcours_id): array
 /**
  * La progression d'un compte dans une cohorte, module par module. Chaque module reçoit :
  * ouvre_le, vues, quiz (meilleur essai ou null), valide, ouvert, etat ('valide', 'en_cours', 'verrouille'),
- * raison du verrou ('date' ou 'quiz'), position (1, 2…).
+ * raison du verrou ('date', 'quiz', ou celle de l'achat : 'accord', 'paiement'), position (1, 2…).
  */
 function progression(array $compte, array $cohorte): array
 {
@@ -192,14 +212,15 @@ function progression(array $compte, array $cohorte): array
     [$vues] = vues_compte((int) $compte['id'], (int) $cohorte['parcours_id']);
     $quiz = meilleurs_quiz((int) $compte['id'], (int) $cohorte['parcours_id']);
     $apercu = !empty($cohorte['apercu']);
-    $libre = formule_video($cohorte);          // vidéos seules : pas de date par module, seul le quiz ouvre la suite
+    $libre = videos_libres($cohorte);          // pas de date par module, seul le quiz ouvre la suite
+    $limite = $apercu ? null : achat_limite($cohorte['achat'] ?? null);      // ce que l'achat laisse ouvert (app/paiement.php)
     $maintenant = time();
     $seuil = quiz_seuil();
     $precedent = true;
     $out = [];
     foreach ($mods as $i => $m) {
         $mid = (int) $m['id'];
-        $ouvre_le = (int) $cohorte['debut'] + ($libre ? 0 : $i * SEMAINE);
+        $ouvre_le = $libre ? videos_debut($cohorte) : (int) $cohorte['debut'] + $i * SEMAINE;
         $nb_vues = min((int) $m['nb_lecons'], $vues[$mid] ?? 0);
         $q = $quiz[$mid] ?? null;
         $valide = (int) $m['nb_questions'] > 0 ? ($q !== null && $q['pct'] >= $seuil) : ((int) $m['nb_lecons'] > 0 && $nb_vues >= (int) $m['nb_lecons']);
@@ -209,6 +230,10 @@ function progression(array $compte, array $cohorte): array
         } else {
             $ouvert = $maintenant >= $ouvre_le && $precedent;
             $raison = $maintenant < $ouvre_le ? 'date' : (!$precedent ? 'quiz' : null);
+            if ($limite === 'accord' || ($limite === 'paiement' && $i > 0)) {
+                $ouvert = false;
+                $raison = $limite;
+            }
         }
         $out[] = $m + [
             'position' => $i + 1,
@@ -244,6 +269,8 @@ function nombre_valides(array $prog): int
 /** Le texte du verrou d'un module. */
 function texte_verrou(array $m, array $prog): string
 {
+    if ($m['raison'] === 'accord') return "S'ouvre quand tu ouvres tes vidéos, depuis ton tableau de bord";
+    if ($m['raison'] === 'paiement') return "S'ouvre avec ton 2e paiement";
     if ($m['raison'] === 'date') return "S'ouvre le " . date_fr((int) $m['ouvre_le']);
     $prec = $prog[$m['position'] - 2] ?? null;
     return $prec !== null ? "S'ouvre quand le quiz du module " . $prec['numero'] . ' est validé' : 'Verrouillé';
@@ -341,7 +368,7 @@ function acces_replay(array $compte, int $live_id): ?array
 {
     $live = ligne('SELECT * FROM lives WHERE id = ?', [$live_id]);
     if ($live === null || $live['replay'] === null) return null;
-    foreach (cohortes_visibles($compte) as $c) if ((int) $c['id'] === (int) $live['cohorte_id']) return ['live' => $live, 'cohorte' => $c];
+    foreach (cohortes_visibles($compte) as $c) if ((int) $c['id'] === (int) $live['cohorte_id'] && !appels_fermes($c)) return ['live' => $live, 'cohorte' => $c];
     return null;
 }
 

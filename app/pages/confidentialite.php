@@ -26,7 +26,13 @@ $test = (bool) reglage('test');
     <li><b>Tes connexions en cours</b>, pour te garder connecté <?= (int) reglage('session_jours') ?> jours sur un appareil.</li>
     <li><b>Les tentatives ratées</b> (connexion, inscriptions trop nombreuses), sous une forme qui ne permet pas de retrouver ton e-mail ni ton adresse IP, pendant un jour au plus : elles servent à bloquer les robots.</li>
   </ul>
-  <p>Le site t'écrit seulement pour ton compte : confirmer ton adresse, choisir un nouveau mot de passe, te prévenir d'un changement de mot de passe ou d'adresse. Tu peux voir et corriger tes informations, et <b>supprimer ton compte</b>, à tout moment depuis « Mon compte » : tout est effacé tout de suite.</p>
+  <p>Le site t'écrit seulement pour ton compte : confirmer ton adresse, choisir un nouveau mot de passe, te prévenir d'un changement de mot de passe ou d'adresse. Tu peux voir et corriger tes informations, et <b>supprimer ton compte</b>, à tout moment depuis « Mon compte » : tout est effacé tout de suite, sauf la trace de tes achats (ci-dessous).</p>
+
+  <h2>Tes achats</h2>
+  <ul>
+    <li><b>Ce que le site garde</b> : l'adresse e-mail donnée au paiement, ce que tu as acheté, les dates et les montants payés, et la date à laquelle tu as demandé l'ouverture de tes vidéos. C'est ce qui ouvre ton accès et prouve la vente : la loi demande de garder les pièces de comptabilité 10&nbsp;ans, même si tu supprimes ton compte.</li>
+    <li><b>Ce que le site ne voit jamais</b> : ton numéro de carte. Le paiement se fait chez Whop, qui a sa propre <a href="https://whop.com/privacy" target="_blank" rel="noopener">politique de confidentialité</a>.</li>
+  </ul>
 
   <h2 id="temoins">Les cookies</h2>
   <ul>

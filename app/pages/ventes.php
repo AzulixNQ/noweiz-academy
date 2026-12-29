@@ -39,15 +39,24 @@ $eur = static fn($n): string => str_replace(' ', '&nbsp;', number_format((float)
   <p>Le prix payé est celui affiché au moment de la commande, taxes comprises.<?= ($ed['tva'] ?? '') !== '' ? ' ' . e((string) $ed['tva']) . '.' : '' ?></p>
 
   <h2>Payer</h2>
-  <p>En une fois, ou en 2&nbsp;fois. Le paiement se fait sur la page d'un prestataire de paiement : le site ne voit jamais ton numéro de carte. Si une échéance n'est pas payée, l'accès est suspendu jusqu'à son règlement.</p>
+  <p>En une fois, ou en 2&nbsp;fois sans frais pour tout ce qui coûte plus de 500&nbsp;€. Le paiement se fait sur la page de Whop, notre prestataire de paiement : le site ne voit jamais ton numéro de carte.</p>
+  <p>En 2&nbsp;fois :</p>
+  <ul>
+    <li><b>Le premier paiement</b> ouvre le module&nbsp;1 de chaque parcours acheté, et les appels de ta classe si tu as pris le mentorat.</li>
+    <li><b>Le second</b> est prélevé 30&nbsp;jours après, du même montant. Il ouvre tous les autres modules. Tu peux le payer plus tôt depuis ton espace : tout s'ouvre, et le prélèvement prévu est annulé.</li>
+    <li><b>S'il est refusé</b>, on te prévient par e-mail. Le module&nbsp;1 reste ouvert, les autres attendent. Avec le mentorat, les appels et les replays se ferment <?= (int) reglage('refus_jours') ?>&nbsp;jours après le refus. Tout se rouvre dès que tu as payé. Aucun frais de retard.</li>
+  </ul>
+<?php if (reglage('prix_visibles')): $ech = static fn(string $k): string => '2&nbsp;×&nbsp;' . $eur(offre($k)['echeance'] ?? 0); ?>
+  <p>Les montants : <?= $ech('video-of') ?> pour l'order flow et <?= $ech('video-pack') ?> pour le pack en vidéo ; <?= $ech('mentorat-of') ?>, <?= $ech('mentorat-ict') ?> et <?= $ech('mentorat-pack') ?> pour le mentorat order flow, ICT et le pack.</p>
+<?php endif; ?>
 
   <h2>Recevoir l'accès</h2>
-  <p>Après le paiement, tu reçois un e-mail avec le lien pour créer ton compte. Les vidéos s'ouvrent tout de suite. Le mentorat commence à la date de départ de ta classe, indiquée avant l'achat.</p>
+  <p>Après le paiement, tu reçois un e-mail avec le lien pour créer ton compte. Dans ton espace, un bouton ouvre tes vidéos tout de suite. Le mentorat commence à la date de départ de ta classe, indiquée avant l'achat.</p>
 
   <h2>Changer d'avis</h2>
   <ul>
     <li>Tu as 14&nbsp;jours après l'achat pour changer d'avis, sans donner de raison. Écris-nous à <a href="mailto:<?= e($contact) ?>"><?= e($contact) ?></a> : tu es remboursé sous 14&nbsp;jours, par le même moyen de paiement.</li>
-    <li>Pour ouvrir les vidéos avant la fin de ces 14&nbsp;jours, tu nous le demandes expressément au moment de l'achat, et tu reconnais que ce droit s'arrête dès que l'accès aux vidéos est ouvert.</li>
+    <li>Pour ouvrir les vidéos avant la fin de ces 14&nbsp;jours, tu nous le demandes dans ton espace, avec le bouton « Ouvrir mes vidéos », et tu reconnais que ce droit s'arrête pour elles. On te le confirme par e-mail. Sans demande, elles s'ouvrent toutes seules au bout de 14&nbsp;jours.</li>
     <li>Pour le mentorat, si tu changes d'avis après le début des appels, tu paies seulement la part déjà faite.</li>
   </ul>
 

@@ -313,7 +313,7 @@ function inscrire_cohorte(int $compte_id, int $cohorte_id): void
 {
     foreach (cohortes_liees($cohorte_id) as $cid) {
         if (valeur('SELECT 1 FROM inscriptions WHERE compte_id = ? AND cohorte_id = ?', [$compte_id, $cid])) continue;
-        requete('INSERT INTO inscriptions (compte_id, cohorte_id, cree_le) VALUES (?, ?, ?)', [$compte_id, $cid, time()]);
+        requete('INSERT INTO inscriptions (compte_id, cohorte_id, cree_le, achat_id) VALUES (?, ?, ?, ?)', [$compte_id, $cid, time(), achat_pour_classe($compte_id, $cid)]);
     }
 }
 

@@ -91,4 +91,5 @@ require __DIR__ . '/liste.php';
 require __DIR__ . '/cours.php';
 require __DIR__ . '/formateur.php';
 require __DIR__ . '/fiches.php';
+require __DIR__ . '/paiement.php';
 require __DIR__ . '/vues.php';

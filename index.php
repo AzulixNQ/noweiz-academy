@@ -45,6 +45,11 @@ $pages = [
     '/formateur/cohorte' => 'formateur_cohorte',
     '/formateur/envoi' => 'formateur_envoi',
     '/sante' => 'sante',
+    '/whop' => 'whop',
+    '/acces' => 'acces',
+    '/solde' => 'solde',
+    '/merci' => 'merci',
+    '/admin/paiement' => 'admin_paiement',
     '/omegga' => 'omegga',
 ];
 
