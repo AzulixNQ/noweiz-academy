@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* Les paiements, pour l'administrateur : brancher Whop (deux codes à coller une fois) et suivre les achats. */
+/* Les paiements, pour l'administrateur : brancher Whop (le secret du webhook, et la clé d'API si on veut) et suivre les achats. */
 
 $moi = exiger_admin();
 $err = [];
@@ -48,7 +48,7 @@ if (methode() === 'POST') {
 }
 
 $codes = whop_codes();
-$pret = !empty($codes['secret']) && !empty($codes['cle']);
+$pret = !empty($codes['secret']);
 $dernier = ligne("SELECT genre, recu_le FROM messages_whop WHERE genre <> 'fait' ORDER BY recu_le DESC LIMIT 1");
 $attente = (int) valeur("SELECT COUNT(*) FROM messages_whop WHERE traite_le IS NULL AND genre <> 'fait'");
 $achats = lignes('SELECT a.*, c.prenom, c.email AS compte_email FROM achats a LEFT JOIN comptes c ON c.id = a.compte_id ORDER BY a.cree_le DESC, a.id DESC LIMIT 300');
@@ -74,7 +74,7 @@ page_debut('Paiements', ['zone' => 'app', 'courant' => 'paiement']);
         <h2><?= $pret ? 'Whop est branché' : 'Whop n\'est pas encore branché' ?></h2>
         <dl class="fiche">
           <div><dt>Secret du webhook</dt><dd><?= !empty($codes['secret']) ? 'Enregistré le ' . e(date_fr((int) $codes['secret_le'])) : 'À coller' ?></dd></div>
-          <div><dt>Clé d'API</dt><dd><?= !empty($codes['cle']) ? 'Enregistrée le ' . e(date_fr((int) $codes['cle_le'])) : 'À coller' ?></dd></div>
+          <div><dt>Clé d'API</dt><dd><?= !empty($codes['cle']) ? 'Enregistrée le ' . e(date_fr((int) $codes['cle_le'])) : 'Pas encore collée (facultative)' ?></dd></div>
           <div><dt>Dernier message de Whop</dt><dd><?= $dernier !== null ? e(date_fr((int) $dernier['recu_le'], true)) . ' (' . e((string) $dernier['genre']) . ')' : 'Aucun pour l\'instant' ?></dd></div>
         </dl>
 <?php $manque = vente_manque(); if ($manque !== []): ?>
@@ -98,15 +98,16 @@ page_debut('Paiements', ['zone' => 'app', 'courant' => 'paiement']);
           <li>Sur Whop, compte « Noweiz Academy », ouvre <a href="https://whop.com/dashboard/developer" target="_blank" rel="noopener">Développeur</a>, puis « Create webhook ».
             <div class="copie"><input class="input" id="adresse-whop" type="text" readonly value="<?= e(url_site('/whop')) ?>" aria-label="Adresse du webhook"><button type="button" class="btn btn-line" data-copier="adresse-whop" hidden>Copier</button></div>
             <small>Colle cette adresse, coche <?= e(implode(', ', $MESSAGES)) ?>, laisse la version la plus récente, puis copie le secret (il commence par « ws_ »).</small></li>
-          <li>Au même endroit, crée une clé d'API avec ces droits :
+          <li>Colle ce secret ici. Il suffit pour vendre : c'est lui qui ouvre l'accès des élèves quand ils ont payé.</li>
+          <li>Facultatif, maintenant ou plus tard : au même endroit, crée une clé d'API avec ces droits et colle-la ici. Elle ajoute le bouton « Payer le reste maintenant » pour les élèves qui paient en 2 fois.
             <small><?= e(implode(', ', $ACCES)) ?></small></li>
-          <li>Colle les deux codes ici. Ils sont gardés chiffrés et ne sont plus jamais affichés. Ne les envoie à personne, même pas sur Discord.</li>
+          <li>Les codes sont gardés chiffrés et ne sont plus jamais affichés. Ne les envoie à personne, même pas sur Discord.</li>
         </ol>
         <form method="post" action="/admin/paiement" novalidate autocomplete="off">
           <?= champ_jeton() ?><input type="hidden" name="action" value="brancher">
           <div class="two">
             <?= champ('secret', 'Secret du webhook', ['type' => 'password', 'erreur' => $err['secret'] ?? '', 'autocomplete' => 'new-password', 'max' => 260]) ?>
-            <?= champ('cle', 'Clé d\'API', ['type' => 'password', 'erreur' => $err['cle'] ?? '', 'autocomplete' => 'new-password', 'max' => 320]) ?>
+            <?= champ('cle', 'Clé d\'API (facultatif)', ['type' => 'password', 'erreur' => $err['cle'] ?? '', 'autocomplete' => 'new-password', 'max' => 320]) ?>
           </div>
           <button type="submit" class="btn <?= $pret ? 'btn-line' : 'btn-main' ?>">Enregistrer</button>
         </form>

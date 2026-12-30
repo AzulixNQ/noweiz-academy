@@ -43,7 +43,7 @@ $eur = static fn($n): string => str_replace(' ', '&nbsp;', number_format((float)
   <p>En 2&nbsp;fois :</p>
   <ul>
     <li><b>Le premier paiement</b> ouvre le module&nbsp;1 de chaque parcours acheté, et les appels de ta classe si tu as pris le mentorat.</li>
-    <li><b>Le second</b> est prélevé 30&nbsp;jours après, du même montant. Il ouvre tous les autres modules. Tu peux le payer plus tôt depuis ton espace : tout s'ouvre, et le prélèvement prévu est annulé.</li>
+    <li><b>Le second</b> est prélevé 30&nbsp;jours après, du même montant. Il ouvre tous les autres modules.<?= solde_possible() ? ' Tu peux le payer plus tôt depuis ton espace : tout s\'ouvre, et le prélèvement prévu est annulé.' : '' ?></li>
     <li><b>S'il est refusé</b>, on te prévient par e-mail. Le module&nbsp;1 reste ouvert, les autres attendent. Avec le mentorat, les appels et les replays se ferment <?= (int) reglage('refus_jours') ?>&nbsp;jours après le refus. Tout se rouvre dès que tu as payé. Aucun frais de retard.</li>
   </ul>
 <?php if (reglage('prix_visibles')): $ech = static fn(string $k): string => '2&nbsp;×&nbsp;' . $eur(offre($k)['echeance'] ?? 0); ?>

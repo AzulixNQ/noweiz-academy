@@ -310,7 +310,7 @@ if (!headers_sent()) {
     <div class="cadre">
       <div class="bloc-tete">
         <h2 class="titre-2" id="prix-titre"><span>Les vidéos,</span> <span>à ton rythme.</span></h2>
-        <p class="bloc-texte">Toute la formation, sans accompagnement : tu suis les vidéos seul, quand tu veux. Pas d'appel ni de réponse personnelle ici, c'est le rôle du <a href="#mentorat">mentorat</a>. Au-dessus de 500&nbsp;€, tu peux payer en 2&nbsp;fois, sans frais : le module&nbsp;1 s'ouvre au premier paiement, tous les autres au second, 30&nbsp;jours après ou dès que tu veux.</p>
+        <p class="bloc-texte">Toute la formation, sans accompagnement : tu suis les vidéos seul, quand tu veux. Pas d'appel ni de réponse personnelle ici, c'est le rôle du <a href="#mentorat">mentorat</a>. Au-dessus de 500&nbsp;€, tu peux payer en 2&nbsp;fois, sans frais : le module&nbsp;1 s'ouvre au premier paiement, tous les autres au second, 30&nbsp;jours après<?= solde_possible() ? ' ou dès que tu veux' : '' ?>.</p>
       </div>
       <div class="offres">
 <?php foreach ([
@@ -502,7 +502,7 @@ if (!headers_sent()) {
 <?php else: ?>
         <details><summary>Combien ça coûte ?</summary><p>Les prix seront annoncés d'abord aux inscrits de la liste d'attente, avant l'ouverture.</p></details>
 <?php endif; ?>
-        <details><summary>Je peux payer en plusieurs fois ?</summary><p>Oui, en 2&nbsp;fois et sans frais, pour tout ce qui coûte plus de 500&nbsp;€. Le premier paiement ouvre le module&nbsp;1 (et les appels, avec le mentorat). Le second part 30&nbsp;jours après et ouvre tout le reste. Tu ne veux pas attendre ? Tu le paies quand tu veux depuis ton espace.</p></details>
+        <details><summary>Je peux payer en plusieurs fois ?</summary><p>Oui, en 2&nbsp;fois et sans frais, pour tout ce qui coûte plus de 500&nbsp;€. Le premier paiement ouvre le module&nbsp;1 (et les appels, avec le mentorat). Le second part 30&nbsp;jours après et ouvre tout le reste.<?= solde_possible() ? ' Tu ne veux pas attendre ? Tu le paies quand tu veux depuis ton espace.' : '' ?></p></details>
         <details><summary>Je garde l'accès après la formation ?</summary><p>Oui, à vie : les vidéos et les quiz. Avec le mentorat, les replays des appels aussi.</p></details>
         <details><summary>Et les lives ?</summary><p>Ils se passent sur <a href="https://www.tiktok.com/@nojahonorderflow" target="_blank" rel="noopener">TikTok</a>, ouverts à tout le monde. Discord sert aux appels du mentorat.</p></details>
         <details><summary>Je rate un appel du mentorat ?</summary><p>Son replay est ajouté à ton espace.</p></details>

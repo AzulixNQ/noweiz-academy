@@ -7,7 +7,8 @@ declare(strict_types=1);
    Les règles, décidées par Louis le 29/12/2026 :
    - en une fois, ou en 2 fois à 30 jours d'écart au-dessus de 500 € ;
    - en 2 fois : le module 1 s'ouvre au premier paiement, tout le reste au second ;
-   - l'élève peut payer le reste quand il veut (/solde) : tout s'ouvre, et le prélèvement prévu est annulé chez Whop ;
+   - l'élève peut payer le reste quand il veut (/solde) : tout s'ouvre, et le prélèvement prévu est annulé chez Whop. Il faut la clé
+     d'API de Whop : tant qu'elle n'est pas collée, on vend quand même et ce choix n'est proposé nulle part (30/12/2026) ;
    - mentorat en 2 fois : il suit les appels en attendant ; second paiement refusé : appels et replays se ferment après 3 jours ;
    - les vidéos s'ouvrent quand l'élève le demande (il renonce alors à ses 14 jours pour elles), sinon au bout de 14 jours.
 
@@ -51,15 +52,27 @@ function vente_manque(): array
     $o = (string) reglage('ouverture');
     $m = [];
     if ($o === '' || time() < (int) strtotime($o)) $m[] = 'La date d\'ouverture : ' . ouverture_txt() . '.';
-    // Sans ces codes, un élève paierait sans que son accès s'ouvre.
+    // Sans ce code, un élève paierait sans que son accès s'ouvre. La clé d'API, elle, est facultative (30/12/2026) : voir solde_possible().
     $c = whop_codes();
     if (empty($c['secret'])) $m[] = 'Le secret du webhook, à coller plus bas.';
-    if (empty($c['cle'])) $m[] = 'La clé d\'API, à coller plus bas.';
     // La loi demande que l'acheteur sache à qui il achète (et les conditions de vente le promettent).
     foreach (['nom' => 'Le nom du vendeur', 'adresse' => 'L\'adresse du vendeur', 'immatriculation' => 'Le numéro SIREN du vendeur'] as $k => $quoi) {
         if (trim((string) reglage('editeur.' . $k, '')) === '') $m[] = $quoi . ', dans les mentions légales.';
     }
     return $m;
+}
+
+/** Payer le reste en avance depuis l'espace : il faut la clé d'API de Whop (préparer ce paiement, puis annuler le prélèvement prévu). */
+function solde_possible(): bool
+{
+    static $v = null;
+    return $v ?? ($v = !empty(whop_codes()['cle']));
+}
+
+/** Où régler un 2e paiement refusé : la page du site avec la clé, sinon les abonnements de l'élève chez Whop (changer de carte, réessayer). */
+function lien_regler(array $a): string
+{
+    return solde_possible() ? '/solde?a=' . (int) $a['id'] : 'https://whop.com/@me/settings/memberships';
 }
 
 function vente_ouverte(): bool
@@ -436,7 +449,7 @@ function noter_une_fois(string $cle): bool
 /* ---------- les deux codes de Whop ---------- */
 
 /* Collés par l'administrateur sur /admin/paiement, gardés chiffrés (même clé que le mot de passe de la boîte e-mail), jamais réaffichés :
-   « secret » vérifie les messages de Whop ; « cle » sert à préparer le paiement du reste et à annuler le prélèvement prévu. */
+   « secret » vérifie les messages de Whop (obligatoire pour vendre) ; « cle », facultative, sert à préparer le paiement du reste et à annuler le prélèvement prévu. */
 
 function whop_codes(): array
 {
@@ -521,12 +534,15 @@ function achat_encadre(?array $a): string
             . '<h2 id="ach-refus">Il n\'est pas passé</h2>'
             . '<p class="box-text">Ta banque a refusé les ' . e($reste) . ' qui restent. Le module 1 reste ouvert, la suite attend ce paiement.'
             . ($mentorat ? ' ' . (time() < $fin ? 'Les appels et les replays restent ouverts jusqu\'au ' . e(date_fr($fin, true)) . '.' : 'Les appels et les replays sont fermés jusqu\'au règlement.') : '') . '</p>'
-            . '<div class="row-act"><a class="btn btn-main m-0" href="/solde?a=' . (int) $a['id'] . '">Payer ' . e($reste) . '</a><small>Tout se rouvre dans la minute.</small></div></section>';
+            . (solde_possible()
+                ? '<div class="row-act"><a class="btn btn-main m-0" href="' . e(lien_regler($a)) . '">Payer ' . e($reste) . '</a><small>Tout se rouvre dans la minute.</small></div>'
+                : '<p class="box-text">Sur Whop, choisis ta formation, change ta carte avec « Update payment method », puis relance le paiement. Whop réessaie aussi tout seul dans les jours qui viennent.</p>'
+                    . '<div class="row-act"><a class="btn btn-main m-0" href="' . e(lien_regler($a)) . '" target="_blank" rel="noopener">Changer ma carte sur Whop</a><small>Tout se rouvre dès que c\'est payé.</small></div>') . '</section>';
     } else {
         $h .= '<section class="box box-wide achat-box" aria-labelledby="ach-reste"><p class="eyebrow">Ton paiement en 2 fois</p>'
             . '<h2 id="ach-reste">Il te reste ' . e($reste) . '</h2>'
             . '<p class="box-text">' . ($a['prochain_le'] !== null ? 'Prélèvement prévu le ' . e(date_fr((int) $a['prochain_le'])) . '. ' : '') . 'D\'ici là, tu as le module 1' . ($mentorat ? ' et les appels de ta classe' : '') . '. Tous les autres modules s\'ouvrent dès que c\'est payé.</p>'
-            . '<div class="row-act"><a class="btn btn-main m-0" href="/solde?a=' . (int) $a['id'] . '">Payer le reste maintenant</a><small>Le prélèvement prévu est alors annulé.</small></div></section>';
+            . (solde_possible() ? '<div class="row-act"><a class="btn btn-main m-0" href="/solde?a=' . (int) $a['id'] . '">Payer le reste maintenant</a><small>Le prélèvement prévu est alors annulé.</small></div>' : '') . '</section>';
     }
     return $h;
 }

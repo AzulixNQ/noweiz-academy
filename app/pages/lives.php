@@ -5,7 +5,7 @@ $compte = exiger_connexion();
 $cohorte = cohorte_active($compte);
 if ($cohorte === null || formule_video($cohorte)) rediriger('/espace');     // les appels sont ceux du mentorat
 if (appels_fermes($cohorte)) {                                                // 2e paiement refusé depuis plus de 3 jours
-    page_message('Appels en pause', 'Les appels et les replays sont en pause.', 'Ton 2e paiement n\'est pas passé. Dès qu\'il est réglé, tout se rouvre.', '/solde?a=' . (int) $cohorte['achat']['id'], 'Payer le reste');
+    page_message('Appels en pause', 'Les appels et les replays sont en pause.', 'Ton 2e paiement n\'est pas passé. Dès qu\'il est réglé, tout se rouvre.', lien_regler($cohorte['achat']), solde_possible() ? 'Payer le reste' : 'Changer ma carte sur Whop');
     exit;
 }
 $lives = lives_cohorte((int) $cohorte['id']);

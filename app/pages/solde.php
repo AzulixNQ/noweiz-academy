@@ -9,6 +9,8 @@ $id = (string) ($_GET['a'] ?? '');
 $a = ctype_digit($id) ? achat_par_id((int) $id) : null;
 if ($a === null || (int) $a['compte_id'] !== (int) $compte['id'] || $a['statut'] !== 'actif' || $a['facon'] !== 'deux') rediriger('/espace');
 
+if (!solde_possible() && !achat_complet($a)) rediriger('/espace');      // sans la clé d'API de Whop, le reste part au prélèvement prévu
+
 $lien = '';
 $bientot = false;
 if (!achat_complet($a)) {
