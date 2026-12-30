@@ -265,7 +265,7 @@ if (!headers_sent()) {
       <div class="payouts-in verre">
         <div class="payouts-tete">
           <h2 class="titre-2" id="payouts-titre">Leurs payouts, preuves à l'appui.</h2>
-          <p class="payouts-total"><b class="gain">44&nbsp;035&nbsp;$</b><span>reçus en 20&nbsp;payouts, d'août 2025 à décembre 2026</span></p>
+          <p class="payouts-total"><b class="gain">44&nbsp;035&nbsp;$</b><span>reçus en 20&nbsp;payouts, chez 3&nbsp;prop firms</span></p>
         </div>
         <ul class="payouts-firmes">
           <li><span>Lucid Trading</span><b>31&nbsp;491&nbsp;$</b><small>13 payouts</small></li>
