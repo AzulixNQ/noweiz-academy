@@ -4,6 +4,10 @@ declare(strict_types=1);
 $compte = exiger_connexion();
 $cohorte = cohorte_active($compte);
 if ($cohorte === null || formule_video($cohorte)) rediriger('/espace');     // les appels sont ceux du mentorat
+if (appels_fermes($cohorte)) {                                                // 2e paiement refusé depuis plus de 3 jours
+    page_message('Appels en pause', 'Les appels et les replays sont en pause.', 'Ton 2e paiement n\'est pas passé. Dès qu\'il est réglé, tout se rouvre.', '/solde?a=' . (int) $cohorte['achat']['id'], 'Payer le reste');
+    exit;
+}
 $lives = lives_cohorte((int) $cohorte['id']);
 $maintenant = time();
 $a_venir = array_values(array_filter($lives, static fn($l) => (int) $l['debut'] + (int) $l['duree'] * 60 > $maintenant));

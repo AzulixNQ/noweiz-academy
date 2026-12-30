@@ -117,13 +117,18 @@ function creer_compte(string $prenom, string $email, string $mdp, string $discor
         foreach (array_filter(array_map('intval', explode(',', (string) ($invitation['acces'] ?? '')))) as $cid) {
             if (valeur('SELECT 1 FROM cohortes WHERE id = ?', [$cid])) inscrire_cohorte($id, $cid);
         }
+        // 29/12 : l'invitation d'un achat ouvre ce qui a été payé
+        $achat = !empty($invitation['achat_id']) ? achat_par_id((int) $invitation['achat_id']) : null;
+        $sans = $achat !== null && $achat['statut'] === 'actif' && $achat['compte_id'] === null ? achat_rattacher($achat, $id) : [];
         bloc_fin();
     } catch (Throwable $e) {
         bloc_annuler();
         if ($e instanceof PDOException && compte_par_email($email) !== null) return [null, 'Un compte existe déjà avec cette adresse. Connecte-toi, ou demande un nouveau mot de passe.'];
         throw $e;
     }
-    return [compte_par_id($id), ''];
+    $compte = compte_par_id($id);
+    if ($sans !== []) prevenir_sans_classe($sans, $compte, $achat);
+    return [$compte, ''];
 }
 
 function changer_mot_de_passe(array $compte, string $mdp, ?int $garder_session = null): void
@@ -149,6 +154,7 @@ function supprimer_compte(int $id): void
     requete('DELETE FROM vues WHERE compte_id = ?', [$id]);
     requete('DELETE FROM quiz WHERE compte_id = ?', [$id]);
     requete('DELETE FROM equipe WHERE compte_id = ?', [$id]);
+    requete('UPDATE achats SET compte_id = NULL WHERE compte_id = ?', [$id]);      // l'achat reste : c'est une pièce de la vente
     requete('DELETE FROM comptes WHERE id = ?', [$id]);
 }
 

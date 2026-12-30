@@ -52,17 +52,25 @@ $fin = $ouverture !== '' ? strtotime($ouverture) : false;
 $annee = reglage('compteur') === 'annee';
 $prix = (bool) reglage('prix_visibles');
 $titre = $nom . " : l'order flow avec Nojah, l'ICT avec Weizix";
-$desc = "L'order flow et l'ICT en vidéo, module par module, seul ou avec un mentorat. Ouverture " . ouverture_txt() . ". Inscris-toi sur la liste d'attente.";
+$desc = "L'order flow et l'ICT en vidéo, module par module, seul ou avec un mentorat. " . (vente_ouverte() ? 'La formation est ouverte.' : 'Ouverture ' . ouverture_txt() . ". Inscris-toi sur la liste d'attente.");
 /* 28/12/2026 (liste de Nojah et Weizix) : deux formules. Les vidéos seules, sans accompagnement ; le mentorat, avec.
    Les prix sont dans app/config.php. « lancement » : le prix de l'ouverture, affiché avec celui qui le remplacera ensuite. */
 $tarifs = (array) reglage('tarifs');
 $euros = static fn($n): string => str_replace(' ', '&nbsp;', number_format((float) $n, 2, ',', ' ')) . '&nbsp;€';
-$ouvert = $fin === false ? false : time() >= $fin;
-$acheter = static function (string $formule, string $p) use ($ouvert): string {
-    $lien = (string) (((array) reglage('paiement'))[$formule . '-' . $p] ?? '');
+$ouvert = vente_ouverte();      // la date est passée, Whop est branché et le vendeur est connu (app/paiement.php)
+$acheter = static function (string $formule, string $p) use ($ouvert, $euros): string {
+    $cle = $formule . '-' . $p;
     $classe = $formule === 'mentorat' || $p === 'pack' ? 'bouton-vert' : 'bouton-verre';
-    if ($ouvert && str_starts_with($lien, 'https://')) return '<a class="bouton ' . $classe . '" href="' . e($lien) . '" rel="noopener">' . ($formule === 'mentorat' ? 'Prendre le mentorat' : 'Prendre les vidéos') . '</a>';
-    return '<a class="bouton ' . $classe . '" href="#liste" data-parcours="wl-p-' . $p . '">Être prévenu à l\'ouverture</a>';
+    $lien = lien_paiement($cle, 'une');
+    if (!$ouvert || $lien === '') return '<a class="bouton ' . $classe . '" href="#liste" data-parcours="wl-p-' . $p . '">Être prévenu à l\'ouverture</a>';
+    $deux = lien_paiement($cle, 'deux');
+    return '<a class="bouton ' . $classe . '" href="' . e($lien) . '" rel="noopener">' . ($formule === 'mentorat' ? 'Prendre le mentorat' : 'Prendre les vidéos') . '</a>'
+        . ($deux !== '' ? '<a class="offre-2x" href="' . e($deux) . '" rel="noopener">ou payer 2&nbsp;×&nbsp;' . $euros(offre($cle)['echeance'] ?? 0) . '</a>' : '<span class="offre-2x offre-2x-vide" aria-hidden="true">&nbsp;</span>');
+};
+/** Avant l'ouverture, sous le prix : « ou 2 × 374,99 € » (au-dessus de 500 €). Après, c'est le lien sous le bouton. */
+$en_deux = static function (string $cle) use ($euros, $ouvert): string {
+    $o = offre($cle);
+    return $ouvert || empty($o['echeance']) ? '' : '<span class="offre-deux">ou 2&nbsp;×&nbsp;' . $euros($o['echeance']) . '</span>';
 };
 $aria = static fn(string $c): string => isset($err[$c]) ? ' aria-invalid="true" aria-describedby="wl-' . $c . '-err"' : '';
 
@@ -149,6 +157,8 @@ if (!headers_sent()) {
     <a class="bouton bouton-verre bouton-petit haut-discord" href="<?= e((string) reglage('discord')) ?>" target="_blank" rel="noopener"><svg class="reseau-ico" aria-hidden="true"><use href="#i-discord"/></svg>Discord</a>
 <?php if ($compte !== null): ?>
     <a class="bouton bouton-verre bouton-petit" href="/espace">Mon espace</a>
+<?php elseif ($ouvert): ?>
+    <a class="bouton bouton-vert bouton-petit" href="/connexion">Se connecter</a>
 <?php else: ?>
     <a class="bouton bouton-vert bouton-petit" href="#liste">Liste d'attente</a>
 <?php endif; ?>
@@ -164,12 +174,13 @@ if (!headers_sent()) {
       <div class="hero-grille">
         <div class="hero-texte">
           <div class="hero-pastilles">
-            <p class="etat"><i class="pouls" aria-hidden="true"></i>La liste d'attente est ouverte</p>
+            <p class="etat"><i class="pouls" aria-hidden="true"></i><?= $ouvert ? 'La formation est ouverte' : 'La liste d\'attente est ouverte' ?></p>
             <a class="etat etat-discord" href="<?= e((string) reglage('discord')) ?>" target="_blank" rel="noopener"><svg class="reseau-ico" aria-hidden="true"><use href="#i-discord"/></svg>Rejoindre le Discord</a>
           </div>
           <h1 class="titre"><span>L'order flow</span> <span>avec Nojah,</span> <span class="deux">l'ICT</span> <span class="deux">avec Weizix.</span></h1>
           <p class="chapo">Des vidéos pas à pas, un quiz pour valider chaque module, et tu avances à ton rythme. Envie d'être suivi&nbsp;? Avec le mentorat, tu rejoins une classe, tu fais des appels avec ton formateur et il répond à tes questions.</p>
-<?php if ($fin === false): ?>
+<?php if ($ouvert): ?>
+<?php elseif ($fin === false): ?>
           <p class="sous-actions" id="ouverture">Ouverture en 2027. La date exacte sera annoncée d'abord aux inscrits de la liste d'attente.</p>
 <?php else: ?>
           <div class="compteur" id="compteur" role="timer" aria-label="Temps restant avant l'ouverture" data-fin="<?= (int) $fin ?>">
@@ -183,7 +194,12 @@ if (!headers_sent()) {
           </div>
 <?php endif; ?>
           <div class="actions">
+<?php if ($ouvert): ?>
+            <a class="bouton bouton-vert" href="#parcours">Voir les vidéos</a>
+            <a class="bouton bouton-verre" href="#mentorat">Voir le mentorat</a>
+<?php else: ?>
             <a class="bouton bouton-vert" href="#liste">M'inscrire sur la liste d'attente</a>
+<?php endif; ?>
           </div>
 <?php $reseaux = (array) reglage('reseaux'); if ($reseaux): ?>
           <ul class="reseaux" aria-label="Nos réseaux">
@@ -249,7 +265,7 @@ if (!headers_sent()) {
       <div class="payouts-in verre">
         <div class="payouts-tete">
           <h2 class="titre-2" id="payouts-titre">Leurs payouts, preuves à l'appui.</h2>
-          <p class="payouts-total"><b class="gain">44&nbsp;035&nbsp;$</b><span>reçus en 20&nbsp;payouts, d'août 2025 à décembre 2026</span></p>
+          <p class="payouts-total"><b class="gain">44&nbsp;035&nbsp;$</b><span>reçus en 20&nbsp;payouts, chez 3&nbsp;prop firms</span></p>
         </div>
         <ul class="payouts-firmes">
           <li><span>Lucid Trading</span><b>31&nbsp;491&nbsp;$</b><small>13 payouts</small></li>
@@ -294,7 +310,7 @@ if (!headers_sent()) {
     <div class="cadre">
       <div class="bloc-tete">
         <h2 class="titre-2" id="prix-titre"><span>Les vidéos,</span> <span>à ton rythme.</span></h2>
-        <p class="bloc-texte">Toute la formation, sans accompagnement : tu suis les vidéos seul, quand tu veux. Pas d'appel ni de réponse personnelle ici, c'est le rôle du <a href="#mentorat">mentorat</a>. Tu peux payer en 2&nbsp;fois.</p>
+        <p class="bloc-texte">Toute la formation, sans accompagnement : tu suis les vidéos seul, quand tu veux. Pas d'appel ni de réponse personnelle ici, c'est le rôle du <a href="#mentorat">mentorat</a>. Au-dessus de 500&nbsp;€, tu peux payer en 2&nbsp;fois, sans frais : le module&nbsp;1 s'ouvre au premier paiement, tous les autres au second, 30&nbsp;jours après ou dès que tu veux.</p>
       </div>
       <div class="offres">
 <?php foreach ([
@@ -317,7 +333,7 @@ if (!headers_sent()) {
 <?php if ($prix): $t = (array) ($tarifs['video'][$p] ?? []); ?>
           <p class="offre-prix"><b><?= $euros($t['prix'] ?? 0) ?></b><?php
             if (!empty($t['ensuite'])): ?><span class="offre-lancement"><em>Prix de lancement</em>, puis <?= $euros($t['ensuite']) ?></span><?php endif;
-            if ($p === 'pack'): $e = $tarifs['video']['of']['prix'] + $tarifs['video']['ict']['prix'] - $t['prix']; ?><span class="offre-lancement"><em><?= $euros($e) ?> de moins</em> que séparément</span><?php endif; ?></p>
+            if ($p === 'pack'): $e = $tarifs['video']['of']['prix'] + $tarifs['video']['ict']['prix'] - $t['prix']; ?><span class="offre-lancement"><em><?= $euros($e) ?> de moins</em> que séparément</span><?php endif; ?><?= $en_deux('video-' . $p) ?></p>
 <?php else: ?>
           <p class="offre-prix offre-prix-bientot"><b>Prix annoncé bientôt</b><span>d'abord aux inscrits de la liste d'attente</span></p>
 <?php endif; ?>
@@ -352,7 +368,7 @@ if (!headers_sent()) {
             <p class="offre-qui"><?= e($qui) ?></p>
             <h3><?= e($nomo) ?></h3>
 <?php if ($prix): $t = (array) ($tarifs['mentorat'][$p] ?? []); ?>
-            <p class="offre-prix"><b><?= $euros($t['prix'] ?? 0) ?></b><span class="offre-lancement"><?php if ($p === 'pack'): $e = $tarifs['mentorat']['of']['prix'] + $tarifs['mentorat']['ict']['prix'] - $t['prix']; ?><em><?= $euros($e) ?> de moins</em> que séparément<?php else: ?>vidéos et accompagnement compris<?php endif; ?></span></p>
+            <p class="offre-prix"><b><?= $euros($t['prix'] ?? 0) ?></b><span class="offre-lancement"><?php if ($p === 'pack'): $e = $tarifs['mentorat']['of']['prix'] + $tarifs['mentorat']['ict']['prix'] - $t['prix']; ?><em><?= $euros($e) ?> de moins</em> que séparément<?php else: ?>vidéos et accompagnement compris<?php endif; ?></span><?= $en_deux('mentorat-' . $p) ?></p>
 <?php else: ?>
             <p class="offre-prix offre-prix-bientot"><b>Prix annoncé bientôt</b></p>
 <?php endif; ?>
@@ -361,7 +377,7 @@ if (!headers_sent()) {
           </article>
 <?php endforeach; ?>
         </div>
-        <p class="mento-note">Paiement en 2&nbsp;fois possible. Le mentorat t'aide à appliquer la méthode : il ne donne pas de signaux et ne promet aucun gain.</p>
+        <p class="mento-note">En 2&nbsp;fois, sans frais : le module&nbsp;1 et les appels de ta classe dès le premier paiement, tous les autres modules au second. Le mentorat t'aide à appliquer la méthode : il ne donne pas de signaux et ne promet aucun gain.</p>
       </div>
     </div>
   </section>
@@ -475,24 +491,31 @@ if (!headers_sent()) {
         <h2 class="titre-2" id="questions-titre"><span>Questions</span> <span>fréquentes.</span></h2>
       </div>
       <div class="faq">
+<?php if ($ouvert): ?>
+        <details open><summary>Comment je commence ?</summary><p>Tu prends ta formation, tu paies sur la page de Whop, et tu reçois un e-mail avec le lien pour créer ton compte. Tes vidéos sont dedans.</p></details>
+<?php else: ?>
         <details open><summary>Quand ouvre la formation ?</summary><p><?= $annee || $fin === false ? "En 2027. La date exacte sera annoncée d'abord aux inscrits de la liste d'attente." : e(ucfirst(ouverture_txt())) . (date('H:i', $fin) !== '00:00' ? ', heure de Paris' : '') . ". Les inscrits de la liste d'attente sont prévenus en premier." ?></p></details>
+<?php endif; ?>
         <details><summary>Les vidéos ou le mentorat : quelle différence ?</summary><p>Avec les vidéos, tu suis toute la formation seul, à ton rythme, sans accompagnement. Avec le mentorat, tu as les mêmes vidéos, et en plus ta classe, des appels sur Discord avec ton formateur, des réponses à tes questions et un appel seul avec lui à la fin.</p></details>
 <?php if ($prix): ?>
         <details><summary>Combien ça coûte ?</summary><p>Les vidéos : <?= $euros($tarifs['video']['of']['prix']) ?> l'order flow, <?= $euros($tarifs['video']['ict']['prix']) ?> l'ICT, <?= $euros($tarifs['video']['pack']['prix']) ?> les deux. Le mentorat, vidéos comprises : <?= $euros($tarifs['mentorat']['of']['prix']) ?> l'order flow, <?= $euros($tarifs['mentorat']['ict']['prix']) ?> l'ICT, <?= $euros($tarifs['mentorat']['pack']['prix']) ?> les deux.</p></details>
 <?php else: ?>
         <details><summary>Combien ça coûte ?</summary><p>Les prix seront annoncés d'abord aux inscrits de la liste d'attente, avant l'ouverture.</p></details>
 <?php endif; ?>
-        <details><summary>Je peux payer en plusieurs fois ?</summary><p>Oui, en 2&nbsp;fois. L'accès reste ouvert tant que les échéances sont payées.</p></details>
+        <details><summary>Je peux payer en plusieurs fois ?</summary><p>Oui, en 2&nbsp;fois et sans frais, pour tout ce qui coûte plus de 500&nbsp;€. Le premier paiement ouvre le module&nbsp;1 (et les appels, avec le mentorat). Le second part 30&nbsp;jours après et ouvre tout le reste. Tu ne veux pas attendre ? Tu le paies quand tu veux depuis ton espace.</p></details>
         <details><summary>Je garde l'accès après la formation ?</summary><p>Oui, à vie : les vidéos et les quiz. Avec le mentorat, les replays des appels aussi.</p></details>
         <details><summary>Et les lives ?</summary><p>Ils se passent sur <a href="https://www.tiktok.com/@nojahonorderflow" target="_blank" rel="noopener">TikTok</a>, ouverts à tout le monde. Discord sert aux appels du mentorat.</p></details>
         <details><summary>Je rate un appel du mentorat ?</summary><p>Son replay est ajouté à ton espace.</p></details>
+<?php if (!$ouvert): ?>
         <details><summary>À quoi sert la liste d'attente ?</summary><p>Tu laisses ton e-mail et on te prévient à l'ouverture, avant tout le monde.</p></details>
+<?php endif; ?>
         <details><summary>Comment vous joindre ?</summary><p>Par e-mail à <a href="mailto:<?= e((string) reglage('contact')) ?>"><?= e((string) reglage('contact')) ?></a>, ou sur le <a href="<?= e((string) reglage('discord')) ?>" target="_blank" rel="noopener">Discord</a>.</p></details>
         <details><summary>Que faites-vous de mon e-mail ?</summary><p>On s'en sert seulement pour t'écrire au sujet de l'ouverture. Tu peux te désinscrire quand tu veux, avec le lien en bas de chaque e-mail. Le détail est sur la page <a href="/confidentialite#liste-attente">Confidentialité</a>.</p></details>
       </div>
     </div>
   </section>
 
+<?php if (!$ouvert): ?>
   <section class="bloc bloc-fin" aria-labelledby="liste-titre">
     <div class="cadre">
       <div class="inscription verre" id="liste"<?= !empty($err) || $alerte !== '' ? ' data-erreur' : '' ?>>
@@ -558,6 +581,7 @@ if (!headers_sent()) {
       </div>
     </div>
   </section>
+<?php endif; ?>
 </main>
 
 <footer class="pied">

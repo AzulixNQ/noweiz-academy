@@ -20,9 +20,28 @@ return [
         'video' => ['of' => ['prix' => 749.99, 'ensuite' => 833.35], 'ict' => ['prix' => 349.99, 'ensuite' => 388.88], 'pack' => ['prix' => 949.99]],
         'mentorat' => ['of' => ['prix' => 1149.99], 'ict' => ['prix' => 549.99], 'pack' => ['prix' => 1499.99]],
     ],
-    // Les pages de paiement, une par offre (https://…). Vide : le bouton mène à la liste d'attente. Elles ne servent qu'à partir de la
-    // date d'ouverture. À remplir quand Nojah et Weizix ont leur société et leur compte de paiement.
-    'paiement' => ['video-of' => '', 'video-ict' => '', 'video-pack' => '', 'mentorat-of' => '', 'mentorat-ict' => '', 'mentorat-pack' => ''],
+    // Les paiements (29/12/2026) : tout passe par le Whop de Nojah, « Noweiz Academy ». Pour chaque offre :
+    //   « une »  : le prix en une fois [plan, lien de paiement] ;
+    //   « deux » : le prix en 2 fois, à 30 jours d'écart (seulement au-dessus de 500 €) ; « echeance » : le montant de chaque paiement ;
+    //   « solde » : le plan qui sert à payer le reste en avance, ouvert depuis l'espace de l'élève (/solde).
+    // Les boutons de l'accueil ne mènent au paiement qu'à partir de la date d'ouverture. Vider « une » le renvoie à la liste d'attente.
+    // Les deux codes de Whop (le secret du webhook et la clé d'API) ne sont pas ici : l'administrateur les colle sur /admin/paiement.
+    'paiement' => [
+        'video-of' => ['nom' => 'Les vidéos order flow', 'une' => ['plan_5WMEJ7prNJlvJ', 'ch_i1GnXtcdJa6N9Z4'], 'deux' => ['plan_TL9IgaufzTF85', 'ch_RS4XBov8wKyVWjN'], 'solde' => 'plan_8c2294va9jJAL', 'echeance' => 374.99],
+        'video-ict' => ['nom' => 'Les vidéos ICT', 'une' => ['plan_dT7BgDxJIM62I', 'ch_UoX240xoanb9muJ']],
+        'video-pack' => ['nom' => 'Les vidéos, le pack', 'une' => ['plan_Va4o5r3Lq6I27', 'ch_4955mC9ebhFpKTI'], 'deux' => ['plan_tBIZ7RsazAOTM', 'ch_GYRwrDUrRdvIkvk'], 'solde' => 'plan_nk6VIGfhOy3LL', 'echeance' => 474.99],
+        'mentorat-of' => ['nom' => 'Le mentorat order flow', 'une' => ['plan_PFhWKgGYxCI6V', 'ch_vIql3Xpw7Bi9YRC'], 'deux' => ['plan_PM8tUqX6jtuaL', 'ch_eNJhAfV3oC4AhGN'], 'solde' => 'plan_cgFKzjcxpCs3g', 'echeance' => 574.99],
+        'mentorat-ict' => ['nom' => 'Le mentorat ICT', 'une' => ['plan_SMwgTfWaRu7xk', 'ch_6fe8tYLQfURbGfS'], 'deux' => ['plan_58FNFmJTqWPz8', 'ch_OZl4tOm8cPUtJAD'], 'solde' => 'plan_4wrBolFkIk24u', 'echeance' => 274.99],
+        'mentorat-pack' => ['nom' => 'Le mentorat, le pack', 'une' => ['plan_e0u1Y4JEBur6q', 'ch_TNgiyEyJCGjOapY'], 'deux' => ['plan_rFAtuZliGvyhR', 'ch_PITtohzAKTn5PQg'], 'solde' => 'plan_VaMEnGv4MD1Ki', 'echeance' => 749.99],
+    ],
+    'whop' => [
+        'compte' => 'biz_viMeJ2qeGYAdmH',
+        'api' => getenv('NA_WHOP_API') ?: 'https://api.whop.com/api/v1',
+        'version' => '2026-12-23',          // la version de l'API et du webhook avec laquelle le code a été écrit
+    ],
+    'refus_jours' => 3,                     // 2e paiement refusé : les appels et les replays du mentorat se ferment après ce délai
+    'retractation_jours' => 14,             // le délai pour changer d'avis : les vidéos s'ouvrent après, ou tout de suite si l'élève le demande
+    'invitation_achat_jours' => 180,        // durée du lien « crée ton compte » envoyé après un achat
     // L'éditeur du site (mentions légales) et le responsable des données (confidentialité). À remplir avant l'ouverture.
     'editeur' => [
         'nom' => '',                 // la société (ou le nom de la personne)

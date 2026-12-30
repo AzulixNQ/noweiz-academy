@@ -19,6 +19,8 @@
       $('#t-s').textContent = deux(r % 60);
     };
     tic(); setInterval(tic, 1000);
+    var attente = fin - Date.now();             // page ouverte au moment de l'ouverture : on la recharge, avec un peu de hasard pour ne pas tous arriver ensemble
+    if (attente > 0 && attente < 864e5) setTimeout(function () { location.reload(); }, attente + 2000 + Math.random() * 8000);
   }
 
   /* ---------- la liste d'attente : vérifier avant d'envoyer ---------- */

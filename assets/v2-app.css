@@ -55,3 +55,12 @@ html[data-rubans] .lights { display: none; }
   .foyer-page { left: 34%; top: 108px; }
   .foyer-carte { left: 34%; top: -6px; }
 }
+
+/* Les achats (29/12/2026) : ouvrir ses vidéos, payer le reste */
+.achat-box { margin: 24px 0 22px; }
+.achat-accord { display: flex; gap: 12px; align-items: flex-start; max-width: 62ch; margin: 4px 0 18px; font-size: 15.5px; line-height: 1.5; cursor: pointer; }
+.achat-accord input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--c); }
+.achat-refus { --c: #ff8d7a; }
+.etapes-whop { display: grid; gap: 16px; margin: 0 0 22px; padding-left: 22px; list-style: decimal; }
+.etapes-whop small { display: block; margin-top: 6px; color: var(--faint); font-size: 14px; line-height: 1.55; }
+.etapes-whop .copie { margin-top: 10px; }

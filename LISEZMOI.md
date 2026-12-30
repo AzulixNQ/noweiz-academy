@@ -16,6 +16,18 @@ Le design est celui de la maquette validée (`assets/maquette.css` en est la cop
 - Le site ouvre le 4 janvier 2027 à 0 h 05.
 - **Les payouts en avant** (demande de Nojah, 28/12 au soir) : la section `#payouts`, juste sous le haut de page : 44 035 $ en 20 payouts (13 Lucid Trading, 5 Topstep, 2 FTMO), l'invitation LucidMaxx (`assets/img/lucidmaxx.webp`) et le mur. Un payout de plus : ajouter son image dans `assets/img/certificats/` (hauteur 440, WebP), son nom dans `CERTS` (`assets/fermee.js`), et changer les totaux dans `app/pages/accueil.php`. `certificats/autres/` : challenge, vérification et total FTMO (dans le mur, pas dans le compte). Les QR codes restent visibles, à la demande de Nojah. Le premier payout (870 $, Topstep, 20/08/2025) n'a pas de certificat : sa preuve est l'historique Topstep, sur Noweiz HUB.
 
+## Les paiements (29/12/2026)
+
+- La vente se fait sur le Whop de Nojah (« Noweiz Academy », `biz_viMeJ2qeGYAdmH`) ; les offres, les plans et les liens sont dans `app/config.php` (`paiement`). Tout le code est dans `app/paiement.php`.
+- **En 2 fois**, à 30 jours d'écart, au-dessus de 500 € : le module 1 au premier paiement (plus les appels avec le mentorat), tout le reste au second. Moins de 50 jours, sans frais, accordé par le vendeur lui-même : ce n'est pas un crédit à la consommation. Ne pas allonger le délai ni passer à 3 fois sans revoir cette règle.
+- **Payer le reste** (`/solde`) : un lien de paiement est préparé pour cet achat ; une fois payé, tout s'ouvre et le site annule l'abonnement chez Whop. Pas de bouton dans les 24 heures avant le prélèvement.
+- **Refus** : e-mail à l'élève ; mentorat : appels et replays fermés après 3 jours (`refus_jours`). Le salon Discord se retire à la main, l'équipe reçoit un e-mail.
+- **14 jours** : les vidéos s'ouvrent quand l'élève le demande dans son espace (`/acces`, date gardée, confirmation par e-mail), sinon au bout de 14 jours.
+- **Whop prévient le site** sur `/whop` (signature vérifiée, message traité une seule fois, « 500 » pour qu'il renvoie). Les deux codes (secret du webhook, clé d'API) se collent sur `/admin/paiement`, chiffrés, jamais réaffichés.
+- **Garde-fou** : les boutons de paiement n'apparaissent que si la date est passée, Whop branché et le vendeur connu (`editeur`). `/admin/paiement` dit ce qui manque.
+- Un mentorat acheté ouvre ses vidéos sans calendrier (conditions de vente) ; ses appels suivent la classe. Une invitation donnée par l'équipe garde l'ancien rythme (un module par semaine).
+- Essais : `node outils/essais_paiement.js` (faux Whop, rien ne sort de la machine).
+
 ## Ce qui marche
 - **Créer un compte** : le tout premier compte est l'administrateur ; ensuite, un compte se crée seulement avec un lien d'invitation (valable 7 jours, une seule fois).
 - **Se connecter, se déconnecter**, rester connecté 30 jours sur un appareil.

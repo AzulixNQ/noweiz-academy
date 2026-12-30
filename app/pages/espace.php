@@ -17,6 +17,9 @@ if ($cohorte !== null) {
     $live = prochain_live((int) $cohorte['id']);
     $apercu = !empty($cohorte['apercu']);
     $libre = formule_video($cohorte);       // les vidéos seules : pas de départ commun, pas d'appels
+    $achat = $cohorte['achat'] ?? null;     // ce qui a été payé (app/paiement.php)
+    $ferme = appels_fermes($cohorte);       // 2e paiement refusé depuis trop longtemps : plus d'appels
+    $avant = $sem === 0 && !($achat !== null && !$libre && time() >= videos_debut($cohorte));     // rien n'est encore ouvert
 }
 ?>
 <?php if ($cohorte === null): ?>
@@ -26,8 +29,8 @@ if ($cohorte !== null) {
     <p class="crumb"><?= e($cohorte['nom']) ?> · <?= e($cohorte['parcours_nom']) ?> avec <?= e($cohorte['formateur']) ?><?= $libre ? '' : ' · départ le ' . e(date_fr((int) $cohorte['debut'])) ?></p>
     <h1 class="h1-app"><?php
         if ($nb === 0) echo 'Bonjour ' . e($compte['prenom']);
-        elseif ($sem === 0) echo ($libre ? 'La formation ouvre le ' : 'La classe démarre le ') . e(date_fr((int) $cohorte['debut']));
-        elseif ($actuel !== null && $libre) echo e($actuel['titre']);
+        elseif ($avant) echo ($libre ? 'La formation ouvre le ' : 'La classe démarre le ') . e(date_fr((int) $cohorte['debut']));
+        elseif ($actuel !== null && ($libre || $achat !== null)) echo e($actuel['titre']);
         elseif ($actuel !== null) echo 'Semaine ' . $sem . ' : ' . e($actuel['titre']);
         else echo 'Bonjour ' . e($compte['prenom']);
     ?></h1>
@@ -79,15 +82,17 @@ if ($cohorte !== null) {
       </section>
     </div>
 <?php else: ?>
+    <?= $apercu ? '' : achat_encadre($achat) ?>
+
     <div class="grid grid-foyer">
       <i class="foyer-carte" data-foyer aria-hidden="true"></i>
       <section class="box box-wide" aria-labelledby="e-mod">
-<?php if ($sem === 0 && !$apercu): ?>
+<?php if ($avant && !$apercu): ?>
         <p class="eyebrow" id="e-mod">Avant le départ</p>
         <h2>Le module 1 s'ouvre le <?= e(date_fr((int) $cohorte['debut'])) ?></h2>
         <p><?= $libre ? 'Tu avanceras à ton rythme : chaque quiz validé ouvre le module suivant.' : 'Rejoins le salon Discord de ta classe en attendant : c\'est là que se passent les appels.' ?></p>
 <?php elseif ($actuel !== null): ?>
-        <p class="eyebrow" id="e-mod"><?= $actuel['valide'] ? 'Dernier module ouvert' : ($libre ? 'Ton module en cours' : 'Ton module de la semaine') ?></p>
+        <p class="eyebrow" id="e-mod"><?= $actuel['valide'] ? 'Dernier module ouvert' : ($libre || $achat !== null ? 'Ton module en cours' : 'Ton module de la semaine') ?></p>
         <h2>Module <?= (int) $actuel['numero'] ?> · <?= e($actuel['titre']) ?></h2>
 <?php if (!empty($actuel['resume'])): ?>
         <p class="mw-52ch"><?= e($actuel['resume']) ?></p>
@@ -103,7 +108,11 @@ if ($cohorte !== null) {
         elseif ((int) $actuel['nb_questions'] > 0 && !$actuel['valide']) { $bouton = 'Faire le quiz'; $lien = '/quiz?m=' . (int) $actuel['id']; }
         else { $bouton = 'Revoir le module'; $lien = '/module?id=' . (int) $actuel['id']; }
 ?>
-        <div class="row-act"><a class="btn btn-main m-0" href="<?= e($lien) ?>"><?= e($bouton) ?></a><?php if ($suite !== null && !$apercu): ?><small><?= $actuel['valide'] ? e(texte_verrou($suite, $prog)) : 'Le quiz validé ouvre le module ' . (int) $suite['numero'] . ($suite['ouvre_le'] > time() ? ' le ' . e(date_fr((int) $suite['ouvre_le'])) : '') ?></small><?php endif; ?></div>
+        <div class="row-act"><a class="btn btn-main m-0" href="<?= e($lien) ?>"><?= e($bouton) ?></a><?php if ($suite !== null && !$suite['ouvert'] && !$apercu): ?><small><?= $actuel['valide'] || $suite['raison'] === 'paiement' ? e('Module ' . (int) $suite['numero'] . ' : ' . lcfirst(texte_verrou($suite, $prog))) : 'Le quiz validé ouvre le module ' . (int) $suite['numero'] . ($suite['ouvre_le'] > time() ? ' le ' . e(date_fr((int) $suite['ouvre_le'])) : '') ?></small><?php endif; ?></div>
+<?php else: ?>
+        <p class="eyebrow" id="e-mod">Ta formation</p>
+        <h2>Tes modules t'attendent</h2>
+        <p class="mw-52ch">Ils s'ouvrent dès que tu ouvres tes vidéos, juste au-dessus.</p>
 <?php endif; ?>
       </section>
 <?php if ($libre): ?>
@@ -116,7 +125,10 @@ if ($cohorte !== null) {
 <?php else: ?>
       <section class="box" aria-labelledby="e-live">
         <p class="eyebrow" id="e-live">Prochain appel</p>
-<?php if ($live !== null): ?>
+<?php if ($ferme): ?>
+        <h2>Appels en pause</h2>
+        <p>Ils se rouvrent, avec les replays, dès que ton 2e paiement est passé.</p>
+<?php elseif ($live !== null): ?>
         <h2><?= e(date_fr((int) $live['debut'], true)) ?></h2>
         <p><?= e($live['titre']) ?>, sur Discord avec <?= e($cohorte['formateur']) ?>.</p>
         <a class="btn btn-line" href="<?= e((string) ($live['lien'] ?: ($cohorte['discord'] ?: reglage('discord')))) ?>" target="_blank" rel="noopener">Ouvrir le salon</a>

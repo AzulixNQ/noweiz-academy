@@ -205,3 +205,76 @@ function masquer_email(string $email): string
     [$avant, $apres] = array_pad(explode('@', $email, 2), 2, '');
     return mb_substr($avant, 0, 2) . '…@' . $apres;
 }
+
+/* ---------- les achats (29/12/2026) ---------- */
+
+/** Pour l'équipe : un e-mail à l'adresse contact, quand quelqu'un doit faire quelque chose. */
+function courriel_equipe(string $titre, array $paragraphes, ?string $bouton = null, ?string $lien = null): bool
+{
+    [$t, $h] = gabarit_courriel($titre, $paragraphes, $bouton, $lien, 'Envoyé par le site à l\'équipe.');
+    return envoyer_courriel((string) reglage('contact'), $titre, $t, $h);
+}
+
+/** Ce qui est ouvert, et la suite des paiements, en une ou deux phrases. */
+function achat_resume(array $a): array
+{
+    $o = offre((string) $a['offre']);
+    $p = ['Tu as pris : ' . ($o['nom'] ?? '') . ', ' . ($a['facon'] === 'deux' ? 'en 2 fois.' : 'en une fois.')];
+    if (!achat_complet($a)) {
+        $p[] = 'Avec ce premier paiement, tu as le module 1' . (($o['formule'] ?? '') === 'mentorat' ? ' et les appels de ta classe' : '') . '. Les ' . euros(achat_reste($a)) . ' qui restent sont prélevés'
+            . ($a['prochain_le'] !== null ? ' le ' . date_fr((int) $a['prochain_le']) : ' 30 jours après l\'achat') . ', et tout le reste s\'ouvre à ce moment-là. Tu peux aussi les payer quand tu veux depuis ton espace, pour tout ouvrir tout de suite.';
+    }
+    return $p;
+}
+
+function courriel_achat_invitation(array $a, string $lien): bool
+{
+    [$t, $h] = gabarit_courriel(
+        'Merci ! Crée ton compte',
+        array_merge(['Ton paiement est bien arrivé.'], achat_resume($a), ['Il reste une étape : créer ton compte, avec l\'adresse que tu veux.']),
+        'Créer mon compte',
+        $lien,
+        'Ce lien est personnel : il marche une seule fois, pendant ' . duree_lisible((int) reglage('invitation_achat_jours') * 1440) . '. Tu as déjà un compte ? Connecte-toi d\'abord, puis ouvre ce lien.'
+    );
+    return envoyer_courriel((string) $a['email'], 'Ton accès à ' . reglage('nom'), $t, $h);
+}
+
+function courriel_achat_ouvert(array $compte, array $a): bool
+{
+    [$t, $h] = gabarit_courriel('Ton accès est ouvert', array_merge(['Merci ' . $compte['prenom'] . ', ton paiement est bien arrivé.'], achat_resume($a)), 'Aller à mon espace', url_site('/espace'));
+    return envoyer_courriel((string) $compte['email'], 'Ton accès est ouvert', $t, $h);
+}
+
+function courriel_achat_complet(string $email, string $prenom, array $a): bool
+{
+    $p = [($prenom !== '' ? 'Merci ' . $prenom . ', t' : 'T') . 'on 2e paiement est bien arrivé : tous tes modules sont ouverts, à vie.'];
+    if ($a['solde_le'] !== null) $p[] = 'Le prélèvement prévu est annulé, tu ne paieras rien de plus. Whop t\'envoie aussi un e-mail d\'annulation : il parle de ce prélèvement, pas de ta formation.';
+    [$t, $h] = gabarit_courriel('Tout est payé, tout est ouvert', $p, 'Continuer ma formation', url_site('/espace'));
+    return envoyer_courriel($email, 'Tout est ouvert', $t, $h);
+}
+
+function courriel_achat_refuse(string $email, string $prenom, array $a): bool
+{
+    $mentorat = (offre((string) $a['offre'])['formule'] ?? '') === 'mentorat';
+    [$t, $h] = gabarit_courriel(
+        'Ton 2e paiement n\'est pas passé',
+        [($prenom !== '' ? $prenom . ', t' : 'T') . 'a banque a refusé les ' . euros(achat_reste($a)) . ' qui restent. Ça arrive : une carte expirée, un plafond atteint.',
+         'Tu gardes le module 1. La suite s\'ouvre dès que le paiement passe : tu peux le refaire avec une autre carte depuis ton espace.' . ($mentorat ? ' Les appels et les replays restent ouverts jusqu\'au ' . date_fr((int) achat_fin_appels($a), true) . ', le temps de régler ça.' : '')],
+        'Payer le reste',
+        url_site($a['compte_id'] !== null ? '/solde?a=' . (int) $a['id'] : '/espace'),
+        'Whop réessaie aussi tout seul dans les jours qui viennent. Un souci pour payer ? Réponds à cet e-mail, on trouvera une solution.'
+    );
+    return envoyer_courriel($email, 'Ton 2e paiement n\'est pas passé', $t, $h);
+}
+
+/** La confirmation écrite de la demande d'ouverture immédiate (code de la consommation, article L221-28, 13°). */
+function courriel_achat_accord(array $compte, array $a): bool
+{
+    [$t, $h] = gabarit_courriel(
+        'Tes vidéos sont ouvertes',
+        ['Bonjour ' . $compte['prenom'] . ',', 'Le ' . date_fr((int) $a['accord_le'], true) . ', tu as demandé l\'ouverture de tes vidéos tout de suite (' . (offre((string) $a['offre'])['nom'] ?? '') . '), et tu as reconnu que tu ne pourrais plus te rétracter pour elles.', 'Garde cet e-mail : c\'est la confirmation de ta demande.'],
+        'Commencer',
+        url_site('/espace')
+    );
+    return envoyer_courriel((string) $compte['email'], 'Confirmation : tes vidéos sont ouvertes', $t, $h);
+}

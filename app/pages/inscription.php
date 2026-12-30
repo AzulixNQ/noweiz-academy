@@ -1,11 +1,48 @@
 <?php
 declare(strict_types=1);
 
-if (compte_courant() !== null) rediriger('/espace');
-
-$premier = nombre_comptes() === 0;
 $jeton_invitation = is_string($_GET['invitation'] ?? null) ? $_GET['invitation'] : '';
 $invitation = $jeton_invitation !== '' ? lien_valable('invitation', $jeton_invitation) : null;
+$achat = !empty($invitation['achat_id']) ? achat_par_id((int) $invitation['achat_id']) : null;      // 29/12 : le lien reçu après un achat
+
+$moi = compte_courant();
+if ($moi !== null) {
+    // Déjà connecté : un lien d'achat s'ajoute à ce compte (il a payé avec une autre adresse que celle de son compte).
+    if ($achat === null || $achat['compte_id'] !== null || $achat['statut'] !== 'actif') rediriger('/espace');
+    if (methode() === 'POST') {
+        verifier_formulaire();
+        bloc_debut();
+        try {
+            $sans = achat_rattacher($achat, (int) $moi['id']);
+            consommer_lien((int) $invitation['id'], (int) $moi['id']);
+            bloc_fin();
+        } catch (Throwable $e) {
+            bloc_annuler();
+            throw $e;
+        }
+        prevenir_sans_classe($sans, $moi, $achat);
+        annoncer('achat-ajoute');
+        rediriger('/espace');
+    }
+    page_debut('Ajouter ton achat', ['zone' => 'app', 'courant' => 'espace']);
+    ?>
+    <h1 class="h1-app">Ajouter ton achat</h1>
+    <div class="formes">
+      <section class="box" aria-labelledby="aj-t">
+        <h2 id="aj-t"><?= e((string) (offre((string) $achat['offre'])['nom'] ?? '')) ?></h2>
+        <p>Tu es connecté avec <?= e((string) $moi['email']) ?>. On ajoute cet achat à ce compte ?</p>
+        <form method="post" action="/inscription?invitation=<?= e(rawurlencode($jeton_invitation)) ?>">
+          <?= champ_jeton() ?>
+          <button type="submit" class="btn btn-main">Ajouter à mon compte</button>
+        </form>
+      </section>
+    </div>
+<?php
+    page_fin(['zone' => 'app']);
+    exit;
+}
+
+$premier = nombre_comptes() === 0;
 
 if (!$premier && $invitation === null) {
     if ($jeton_invitation !== '') {
@@ -16,7 +53,7 @@ if (!$premier && $invitation === null) {
     exit;
 }
 
-$v = ['prenom' => '', 'email' => '', 'discord' => ''];
+$v = ['prenom' => '', 'email' => (string) ($achat['email'] ?? ''), 'discord' => ''];
 $err = [];
 $erreur = '';
 
@@ -62,6 +99,8 @@ page_debut('Créer ton compte');
     <h1 id="titre">Créer ton compte</h1>
 <?php if ($premier): ?>
     <p class="auth-text">C'est le premier compte du site : il aura les droits d'administrateur.</p>
+<?php elseif ($achat !== null): ?>
+    <p class="auth-text">Merci pour ton achat : <?= e((string) (offre((string) $achat['offre'])['nom'] ?? '')) ?>. Crée ton compte, ta formation est dedans.</p>
 <?php else: ?>
     <p class="auth-text">Tu es invité comme <?= e(mb_strtolower(ROLES[$invitation['role']] ?? 'Élève')) ?>. Ce lien marche jusqu'au <?= e(date_fr((int) $invitation['expire_le'])) ?>, une seule fois.</p>
 <?php endif; ?>

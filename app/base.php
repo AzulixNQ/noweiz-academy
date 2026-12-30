@@ -295,6 +295,46 @@ function migrations(string $pilote): array
                 cree_le $date NOT NULL" . $dans('certificats_compte', 'compte_id') . "
             )$fin",
         ], $apart('certificats_compte', 'certificats', 'compte_id')),
+        // 6 (29/12/2026) : les paiements par Whop. Un achat, ses paiements, les messages reçus de Whop ; une inscription et une
+        //    invitation peuvent pointer vers l'achat qui les a ouvertes (app/paiement.php)
+        array_merge([
+            "CREATE TABLE IF NOT EXISTS achats (
+                id $id,
+                offre $court NOT NULL,
+                facon $court NOT NULL,
+                adhesion $court NULL UNIQUE,
+                email $court NOT NULL,
+                compte_id $ref NULL,
+                requis $ref NOT NULL,
+                payes $ref NOT NULL DEFAULT 0,
+                statut $court NOT NULL DEFAULT 'actif',
+                cree_le $date NOT NULL,
+                accord_le $date NULL,
+                prochain_le $date NULL,
+                refuse_le $date NULL,
+                solde_le $date NULL,
+                solde_lien $court NULL,
+                solde_lien_le $date NULL,
+                a_annuler $ref NOT NULL DEFAULT 0,
+                annule_le $date NULL" . $dans('achats_compte', 'compte_id') . $dans('achats_email', 'email') . "
+            )$fin",
+            "CREATE TABLE IF NOT EXISTS paiements (
+                id $court NOT NULL PRIMARY KEY,
+                achat_id $ref NOT NULL,
+                genre $court NOT NULL,
+                montant $court NOT NULL,
+                paye_le $date NOT NULL,
+                rembourse_le $date NULL" . $dans('paiements_achat', 'achat_id') . "
+            )$fin",
+            "CREATE TABLE IF NOT EXISTS messages_whop (
+                id $court NOT NULL PRIMARY KEY,
+                genre $court NOT NULL,
+                recu_le $date NOT NULL,
+                traite_le $date NULL
+            )$fin",
+            "ALTER TABLE inscriptions ADD COLUMN achat_id $ref NULL",
+            "ALTER TABLE liens ADD COLUMN achat_id $ref NULL",
+        ], $apart('achats_compte', 'achats', 'compte_id'), $apart('achats_email', 'achats', 'email'), $apart('paiements_achat', 'paiements', 'achat_id')),
     ];
 }
 

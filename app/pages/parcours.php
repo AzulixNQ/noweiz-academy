@@ -6,7 +6,7 @@ $cohorte = cohorte_active($compte);
 if ($cohorte === null) rediriger('/espace');
 $prog = progression($compte, $cohorte);
 $apercu = !empty($cohorte['apercu']);
-$libre = formule_video($cohorte);
+$libre = videos_libres($cohorte);        // un mentorat acheté n'a pas de calendrier non plus : seuls les appels suivent la classe
 // L'autre parcours, quand l'élève ne l'a pas : montré fermé, avec son cadenas. Ses modules ne s'ouvrent pas (acces_module).
 $fermes = [];
 $ouverts = array_map(static fn($c) => (int) $c['parcours_id'], cohortes_visibles($compte));
@@ -15,13 +15,13 @@ $cadenas = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" f
 
 page_debut('Mon parcours', ['zone' => 'app', 'courant' => 'parcours']);
 ?>
-    <p class="crumb"><?= e($cohorte['nom']) ?><?= $libre ? '' : ' · départ le ' . e(date_fr((int) $cohorte['debut'])) ?></p>
+    <p class="crumb"><?= e($cohorte['nom']) ?><?= formule_video($cohorte) ? '' : ' · départ le ' . e(date_fr((int) $cohorte['debut'])) ?></p>
     <h1 class="h1-app">Mon parcours : <?= e(mb_strtoupper($cohorte['parcours_nom']) === $cohorte['parcours_nom'] ? $cohorte['parcours_nom'] : mb_strtolower($cohorte['parcours_nom'])) ?></h1>
     <?= annonce_html() ?>
     <p class="intro-app"><?= $apercu
         ? 'Aperçu : tous les modules sont ouverts pour toi.'
         : ($libre
-            ? 'Tu avances à ton rythme : le quiz d\'un module (' . quiz_seuil() . ' % de bonnes réponses) ouvre le suivant.'
+            ? (achat_limite($cohorte['achat'] ?? null) === 'paiement' ? 'Le module 1 est ouvert ; les autres s\'ouvrent avec ton 2e paiement. ' : '') . 'Tu avances à ton rythme : le quiz d\'un module (' . quiz_seuil() . ' % de bonnes réponses) ouvre le suivant.'
             : 'Un module s\'ouvre chaque semaine pour ta classe, une fois le quiz du module précédent validé (' . quiz_seuil() . ' % de bonnes réponses).') ?></p>
 <?php if ($prog === []): ?>
     <p class="msg msg-info mt-28" role="status">Les modules de ce parcours ne sont pas encore en ligne.</p>

@@ -1,0 +1,237 @@
+/* Les essais des paiements : un faux Whop, une base vide, de vrais parcours d'élèves dans un navigateur.
+     node outils/essais_paiement.js [captures]        (captures dans NA_CAPTURES) */
+const { chromium } = require('playwright');
+const { spawn, execFileSync } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
+const W = require('./faux_whop.js');
+const PORT = 8767, PW = 8768, URL = 'http://127.0.0.1:' + PORT, racine = path.resolve(__dirname, '..');
+const D = fs.mkdtempSync(path.join(os.tmpdir(), 'na-paie-'));
+const captures = process.argv[2] === 'captures' ? (process.env.NA_CAPTURES || path.join(D, 'captures')) : null;
+let ok = 0; const rates = [];
+const verif = (c, q) => { if (c) ok++; else { rates.push(q); console.log('  RATÉ : ' + q); } };
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const mdp = () => 'essai ' + crypto.randomBytes(9).toString('base64url');
+const courriels = a => { const d = path.join(D, 'courriels'); return fs.existsSync(d) ? fs.readdirSync(d).sort().map(f => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'))).filter(c => !a || c.a === a) : []; };
+const dernier = (a, re) => courriels(a).filter(c => re.test(c.sujet)).pop();
+const lienDe = c => (c.texte.match(/https?:\/\/127\S+/) || [])[0];
+const env = Object.assign({}, process.env, { NA_URL: URL, NA_COURRIER: 'fichier', NA_DONNEES: D, NA_WHOP_API: 'http://127.0.0.1:' + PW });
+const sql = q => execFileSync('php', ['-r', "$p=new PDO('sqlite:'.getenv('NA_DONNEES').'/academy.sqlite');$p->setAttribute(3,2);$p->exec('PRAGMA busy_timeout=3000');$r=$p->query($argv[1]);echo json_encode($r->columnCount()?$r->fetchAll(2):$r->rowCount());", q], { env }).toString();
+const base = q => JSON.parse(sql(q));
+// le paiement tel que Whop l'envoie (les champs lus par le site)
+const paie = (plan, mem, email, montant, plus = {}) => Object.assign({ id: 'pay_' + crypto.randomBytes(6).toString('hex'), status: 'paid', variant_id: plan, membership_id: mem, customer_email: email, total: { amount: montant.toFixed(2), currency: 'eur' }, paid_at: new Date().toISOString(), metadata: {} }, plus);
+const adh = (id, plan, statut, jours, payes = 1) => (W.etat.adhesions[id] = { id, status: statut, variant_id: plan, current_period_end: new Date(Date.now() + jours * 864e5).toISOString(), split_pay_current_payments: payes, split_pay_required_payments: 2 });
+
+const CFG_OK = "<?php return ['ouverture' => '2026-12-01T00:05:00+01:00', 'editeur' => ['nom' => 'Vendeur Essai', 'forme' => 'entrepreneur individuel', 'adresse' => '1 rue de l\\'Essai, 67000 Strasbourg', 'immatriculation' => 'SIREN 000 000 000']];";
+(async () => {
+  const cfg = JSON.parse(execFileSync('php', ['-r', "echo json_encode((require 'app/config.php')['paiement']);"], { cwd: racine, env }).toString());
+  await W.api(PW);
+  // l'ouverture est déjà passée pour ces essais
+  fs.writeFileSync(path.join(D, 'config.local.php'), CFG_OK);
+  const serveur = spawn('php', ['-S', '127.0.0.1:' + PORT, 'outils/serveur.php'], { cwd: racine, env, stdio: 'ignore' });
+  for (let i = 0; i < 50; i++) { try { if ((await fetch(URL + '/sante')).ok) break; } catch (e) {} await pause(100); }
+  const nav = await chromium.launch(); const erreurs = [];
+  const fenetre = async o => { const c = await nav.newContext(Object.assign({ viewport: { width: 1280, height: 900 }, locale: 'fr-FR', reducedMotion: 'reduce' }, o || {})); const p = await c.newPage(); p.on('pageerror', e => erreurs.push(e.message)); return p; };
+  const texte = p => p.evaluate(() => document.body.innerText.replace(/[\u00a0\u202f]/g, ' '));
+  const photo = async (p, nom, sel) => { if (!captures) return; fs.mkdirSync(captures, { recursive: true }); const f = path.join(captures, nom + '.png'); if (sel) await p.locator(sel).first().screenshot({ path: f }); else await p.screenshot({ path: f, fullPage: true }); };
+  const envoyer = (p, s) => Promise.all([p.waitForNavigation(), p.click(s)]);
+  const inscrire = async (p, prenom, email, m) => { await p.fill('#c-prenom', prenom); await p.fill('#c-email', email); await p.fill('#c-mdp', m); await envoyer(p, 'button[type=submit].btn-main'); };
+  const modules = async p => { await p.goto(URL + '/parcours'); return p.locator('.mod').evaluateAll(l => l.map(m => !m.classList.contains('lock'))); };
+
+  try {
+    console.log('A. Brancher Whop');
+    const admin = await fenetre();
+    await admin.goto(URL + '/inscription'); await inscrire(admin, 'Alice', 'alice@exemple.fr', mdp());
+    // des modules à ouvrir : 4 en order flow, 3 en ICT (sans quiz : un module est validé quand ses leçons sont vues)
+    for (const [p, n] of [['of', 4], ['ict', 3]]) for (let i = 1; i <= n; i++) {
+      sql(`INSERT INTO modules (parcours_id, numero, titre, cree_le, bloc) SELECT id, ${i}, 'Module ${p} ${i}', 1, 1 FROM parcours WHERE cle='${p}'`);
+      sql(`INSERT INTO lecons (module_id, numero, titre, cree_le) SELECT m.id, 1, 'Leçon', 1 FROM modules m WHERE m.titre='Module ${p} ${i}'`);
+    }
+    let r = await W.envoyer(URL, 'payment.succeeded', paie(cfg['video-of'].une[0], 'mem_x', 'x@exemple.fr', 749.99));
+    verif(r.code === 503, 'sans secret branché, le site ne prend aucun message');
+    await admin.goto(URL + '/admin/paiement');
+    verif((await texte(admin)).includes("n'est pas encore branché") && (await texte(admin)).includes('secret du webhook, à coller'), 'la page dit que Whop n\'est pas branché, et ce qui manque');
+    const vis = await fenetre(); await vis.goto(URL + '/');
+    verif(await vis.locator('a[href*="whop.com/checkout/ch_"]').count() === 0 && (await texte(vis)).includes("Être prévenu à l'ouverture"), 'date passée mais Whop pas branché : personne ne peut payer');
+    await photo(admin, 'admin-avant');
+    await admin.fill('#c-secret', 'pas bon'); await admin.fill('#c-cle', 'x'.repeat(40)); await envoyer(admin, 'form:has(input[value=brancher]) button[type=submit]');
+    let t = await texte(admin);
+    verif(t.includes('commence par « ws_ »') && t.includes('Whop refuse cette clé'), 'un mauvais secret et une mauvaise clé sont refusés');
+    verif(!(await admin.content()).includes('x'.repeat(40)), 'la clé refusée n\'est pas réaffichée');
+    await admin.fill('#c-secret', W.SECRET); await admin.fill('#c-cle', W.CLE); await envoyer(admin, 'form:has(input[value=brancher]) button[type=submit]');
+    verif((await texte(admin)).includes('Whop est branché'), 'les deux codes sont enregistrés');
+    verif((await texte(admin)).includes('Tout est prêt') && (await texte(admin)).includes('médiateur'), 'tout est prêt, et il rappelle le médiateur');
+    const brut = sql("SELECT valeur FROM reglages WHERE cle='whop'");
+    verif(!brut.includes(W.SECRET) && !brut.includes(W.CLE) && !(await admin.content()).includes(W.SECRET), 'les codes sont chiffrés dans la base et jamais affichés');
+
+    console.log('B. La signature');
+    const p0 = paie(cfg['video-of'].une[0], 'mem_faux', 'pirate@exemple.fr', 749.99);
+    verif((await W.envoyer(URL, 'payment.succeeded', p0, { secret: 'ws_autre' + 'z'.repeat(40) })).code === 401, 'mauvaise signature refusée');
+    verif((await W.envoyer(URL, 'payment.succeeded', p0, { heure: Math.floor(Date.now() / 1000) - 900 })).code === 401, 'message trop vieux refusé');
+    verif((await W.envoyer(URL, 'payment.succeeded', p0, { compte: 'biz_autre' })).code === 200 && base('SELECT COUNT(*) n FROM achats')[0].n == 0, 'un autre compte Whop ne crée rien');
+    verif((await W.envoyer(URL, 'payment.succeeded', paie('plan_inconnu', 'mem_y', 'y@exemple.fr', 10))).code === 200 && base('SELECT COUNT(*) n FROM achats')[0].n == 0, 'un autre produit ne crée rien');
+    verif((await fetch(URL + '/whop')).status === 405, 'ouvrir l\'adresse dans un navigateur ne fait rien');
+    // l'exemple donné par la documentation de Whop
+    const doc = '{"id":"msg_bQPHmO2eBnHYtWWuxAN9K3Xd","type":"payment.succeeded","api_version":"v1"}';
+    verif(W.signer(doc, 'msg_bQPHmO2eBnHYtWWuxAN9K3Xd', '1786381404') === 'v1,046B11XXOpx7zrQSTM+XYW8FwYZ+NqHCuvMDAF5Wr/A=', 'la signature est celle de l\'exemple de Whop');
+
+    console.log('C. En une fois, sans compte');
+    const achatLea = paie(cfg['video-of'].une[0], 'mem_lea', 'Lea@exemple.fr', 749.99);
+    const m1 = await W.envoyer(URL, 'payment.succeeded', achatLea);
+    verif(m1.code === 200, 'paiement reçu');
+    await W.envoyer(URL, 'payment.succeeded', achatLea, { id: m1.id }); await W.envoyer(URL, 'payment.succeeded', achatLea);
+    verif(base('SELECT COUNT(*) n FROM achats')[0].n == 1 && courriels('lea@exemple.fr').length === 1, 'le même paiement reçu trois fois : un seul achat, un seul e-mail');
+    const lea = await fenetre(); await lea.goto(lienDe(dernier('lea@exemple.fr', /Ton accès/)));
+    t = await texte(lea);
+    verif(t.includes('Merci pour ton achat : Les vidéos order flow') && await lea.inputValue('#c-email') === 'lea@exemple.fr', 'le lien reconnaît l\'achat et remplit l\'adresse');
+    await photo(lea, 'inscription-achat');
+    await inscrire(lea, 'Léa', 'lea@exemple.fr', mdp());
+    t = await texte(lea);
+    verif(t.includes('Ouvrir tes vidéos') && t.includes('14 jours') && !t.includes('Il te reste'), 'elle doit demander l\'ouverture de ses vidéos');
+    await photo(lea, 'espace-accord');
+    verif((await modules(lea)).every(x => !x), 'avant sa demande, tout est fermé');
+    await lea.goto(URL + '/espace'); await lea.evaluate(() => document.querySelector('.achat-accord input').removeAttribute('required')); await envoyer(lea, 'form[action="/acces"] button');
+    verif((await texte(lea)).includes('Coche la case'), 'sans la case, rien ne s\'ouvre');
+    await lea.check('.achat-accord input'); await envoyer(lea, 'form[action="/acces"] button');
+    verif((await texte(lea)).includes('Tes vidéos sont ouvertes') && !!dernier('lea@exemple.fr', /Confirmation : tes vidéos/), 'vidéos ouvertes, confirmation envoyée par e-mail');
+    verif(JSON.stringify(await modules(lea)) === JSON.stringify([true, false, false, false]), 'le module 1 est ouvert, la suite attend le quiz comme pour tout le monde');
+    verif((await texte(lea)).includes('module précédent') || (await texte(lea)).includes('quiz du module 1'), 'le verrou parle du module 1, pas du paiement');
+    const idM = base("SELECT id FROM modules WHERE titre='Module of 1'")[0].id;
+    await lea.goto(URL + '/module?id=' + idM); await envoyer(lea, '.lecon-act form button');
+    verif(JSON.stringify(await modules(lea)) === JSON.stringify([true, true, false, false]), 'module 1 fini : le module 2 s\'ouvre');
+
+    console.log('D. En 2 fois');
+    const P2 = cfg['video-pack'].deux[0]; adh('mem_tom', P2, 'active', 30);
+    await W.envoyer(URL, 'payment.succeeded', paie(P2, 'mem_tom', 'tom@exemple.fr', 474.99));
+    const mail = dernier('tom@exemple.fr', /Ton accès/).texte;
+    verif(mail.includes('474,99') && mail.includes('module 1') && mail.includes('prélevés le'), 'l\'e-mail dit ce qui est ouvert et quand part la suite');
+    const tom = await fenetre(); await tom.goto(lienDe(dernier('tom@exemple.fr', /Ton accès/))); await inscrire(tom, 'Tom', 'tom@exemple.fr', mdp());
+    await tom.check('.achat-accord input'); await envoyer(tom, 'form[action="/acces"] button');
+    t = await texte(tom);
+    verif(t.includes('Il te reste 474,99') && t.includes('Payer le reste maintenant'), 'son espace dit ce qui reste');
+    await photo(tom, 'espace-reste');
+    await tom.goto(URL + '/module?id=' + idM); await envoyer(tom, '.lecon-act form button');
+    verif(JSON.stringify(await modules(tom)) === JSON.stringify([true, false, false, false]) && (await texte(tom)).includes("S'ouvre avec ton 2e paiement"), 'module 1 fini, le module 2 attend le paiement');
+    await photo(tom, 'parcours-2fois');
+    const idM2 = base("SELECT id FROM modules WHERE titre='Module of 2'")[0].id, idI1 = base("SELECT id FROM modules WHERE titre='Module ict 1'")[0].id;
+    verif((await tom.goto(URL + '/module?id=' + idM2)).status() === 404, 'le module 2 ne s\'ouvre pas non plus par son adresse');
+    verif((await tom.goto(URL + '/module?id=' + idI1)).status() === 200, 'pack : le module 1 de l\'ICT est ouvert aussi');
+    await W.envoyer(URL, 'payment.succeeded', paie(P2, 'mem_tom', 'tom@exemple.fr', 474.99, { billing_reason: 'subscription_cycle' }));
+    verif(JSON.stringify(await modules(tom)) === JSON.stringify([true, true, false, false]) && !!dernier('tom@exemple.fr', /Tout est ouvert/), '2e paiement : la suite s\'ouvre toute seule, il est prévenu');
+    await tom.goto(URL + '/espace'); verif(!(await texte(tom)).includes('Il te reste'), 'plus rien à payer');
+    verif(W.etat.annulations.length === 0, 'aucune annulation envoyée à Whop');
+
+    console.log('E. Payer le reste en avance');
+    const PV = cfg['video-of'].deux[0]; adh('mem_zoe', PV, 'active', 30);
+    await W.envoyer(URL, 'payment.succeeded', paie(PV, 'mem_zoe', 'zoe@exemple.fr', 374.99));
+    const zoe = await fenetre(); await zoe.goto(lienDe(dernier('zoe@exemple.fr', /Ton accès/))); await inscrire(zoe, 'Zoé', 'zoe.perso@exemple.fr', mdp());
+    await zoe.check('.achat-accord input'); await envoyer(zoe, 'form[action="/acces"] button');
+    await zoe.goto(URL + '/module?id=' + idM); await envoyer(zoe, '.lecon-act form button'); await zoe.goto(URL + '/espace');
+    await envoyer(zoe, 'a[href^="/solde"]');
+    t = await texte(zoe);
+    const href = await zoe.getAttribute('a.btn-main[href*="whop.com"]', 'href');
+    verif(t.includes('Payer 374,99') && href === 'https://whop.com/checkout/ch_essai1/', 'la page prépare le paiement du reste');
+    await photo(zoe, 'solde');
+    const c = W.etat.liens[0]; const idA = base("SELECT id FROM achats WHERE adhesion='mem_zoe'")[0].id;
+    verif(c.variant_id === cfg['video-of'].solde && c.metadata.achat === String(idA) && c.redirect_url === URL + '/merci?reste=1', 'le lien porte le bon prix et le numéro de l\'achat');
+    await zoe.goto(URL + '/solde?a=' + idA); verif(W.etat.liens.length === 1, 'le lien est gardé, pas recréé à chaque visite');
+    const tomS = await tom.goto(URL + '/solde?a=' + idA); verif(tom.url() === URL + '/espace', 'un autre élève ne peut pas ouvrir cette page');
+    // Whop en panne au moment d'annuler : le site répond 500, Whop renvoie son message, rien n'est fait deux fois
+    const solde = paie(cfg['video-of'].solde, 'mem_zoe_solde', 'zoe@exemple.fr', 374.99, { metadata: c.metadata });
+    W.etat.panne = true; const e1 = await W.envoyer(URL, 'payment.succeeded', solde);
+    verif(e1.code === 500 && JSON.stringify(await modules(zoe)) === JSON.stringify([true, true, false, false]), 'Whop en panne : l\'accès s\'ouvre quand même, et le site demande à Whop de renvoyer');
+    await admin.goto(URL + '/admin/paiement'); verif((await texte(admin)).includes('prélèvement à annuler'), 'l\'administrateur voit que l\'annulation est en attente');
+    W.etat.panne = false; const e2 = await W.envoyer(URL, 'payment.succeeded', solde, { id: e1.id });
+    verif(e2.code === 200 && W.etat.annulations.join() === 'mem_zoe', 'au renvoi, le prélèvement prévu est annulé, une seule fois');
+    verif(courriels('zoe.perso@exemple.fr').filter(x => /Tout est ouvert/.test(x.sujet)).length === 1 && dernier('zoe.perso@exemple.fr', /Tout est ouvert/).texte.includes('ne paieras rien de plus'), 'un seul e-mail, à l\'adresse de son compte');
+    await W.envoyer(URL, 'membership.updated', adh('mem_zoe', PV, 'canceled', 30));
+    verif(JSON.stringify(await modules(zoe)) === JSON.stringify([true, true, false, false]), 'l\'annulation de l\'abonnement ne referme rien');
+    await W.envoyer(URL, 'payment.succeeded', paie(PV, 'mem_zoe', 'zoe@exemple.fr', 374.99));
+    verif(!!dernier('contact@noweiz.com', /À rembourser/), 'si Whop encaisse quand même en double, l\'équipe est prévenue');
+
+    console.log('F. Paiement refusé, avec le mentorat');
+    const pOF = base("SELECT id FROM parcours WHERE cle='of'")[0].id, dans10 = Math.floor(Date.now() / 1000) + 10 * 86400;
+    sql(`INSERT INTO cohortes (parcours_id, nom, debut, places, essai, cree_le, formule, discord) VALUES (${pOF}, 'Classe 1', ${dans10}, 20, 0, 1, 'mentorat', 'https://discord.gg/essaiclasse')`);
+    const idC = base("SELECT id FROM cohortes WHERE nom='Classe 1'")[0].id;
+    sql(`INSERT INTO lives (cohorte_id, debut, duree, titre, cree_le) VALUES (${idC}, ${dans10 + 3600}, 60, 'Premier appel', 1)`);
+    const PM = cfg['mentorat-of'].deux[0]; adh('mem_max', PM, 'active', 30);
+    await W.envoyer(URL, 'payment.succeeded', paie(PM, 'mem_max', 'max@exemple.fr', 574.99));
+    const max = await fenetre(); await max.goto(lienDe(dernier('max@exemple.fr', /Ton accès/))); await inscrire(max, 'Max', 'max@exemple.fr', mdp());
+    await max.check('.achat-accord input'); await envoyer(max, 'form[action="/acces"] button');
+    t = await texte(max);
+    verif(t.includes('Classe 1') && t.includes('Premier appel') && t.includes('et les appels de ta classe'), 'il est dans la prochaine classe, il voit ses appels');
+    verif(JSON.stringify(await modules(max)) === JSON.stringify([true, false, false, false]), 'le module 1 est ouvert avant le départ de la classe');
+    await max.goto(URL + '/lives'); verif((await texte(max)).includes('Premier appel'), 'la page des appels est ouverte');
+    await W.envoyer(URL, 'payment.failed', paie(PM, 'mem_max', 'max@exemple.fr', 574.99, { status: 'open' }));
+    adh('mem_max', PM, 'past_due', -1); await W.envoyer(URL, 'membership.updated', W.etat.adhesions.mem_max);
+    verif(courriels('max@exemple.fr').filter(x => /pas passé/.test(x.sujet)).length === 1 && !!dernier('contact@noweiz.com', /2e paiement refusé/), 'refus : un seul e-mail pour lui, un pour l\'équipe');
+    await max.goto(URL + '/espace'); t = await texte(max);
+    verif(t.includes("Il n'est pas passé") && t.includes('restent ouverts jusqu'), 'il voit le refus et sa date limite');
+    await photo(max, 'espace-refus');
+    await max.goto(URL + '/lives'); verif((await texte(max)).includes('Premier appel'), 'pendant 3 jours, il garde ses appels');
+    sql(`UPDATE achats SET refuse_le = refuse_le - ${3 * 86400 + 60} WHERE adhesion='mem_max'`);
+    await max.goto(URL + '/lives'); verif((await texte(max)).includes('en pause'), 'après 3 jours, appels et replays se ferment');
+    await max.goto(URL + '/espace'); verif(!(await max.content()).includes('essaiclasse') && (await texte(max)).includes('Appels en pause'), 'le lien du salon de la classe disparaît');
+    verif(JSON.stringify(await modules(max)) === JSON.stringify([true, false, false, false]), 'le module 1 reste ouvert');
+    await max.goto(URL + '/solde?a=' + base("SELECT id FROM achats WHERE adhesion='mem_max'")[0].id);
+    verif((await texte(max)).includes('Payer 574,99'), 'il peut payer avec une autre carte');
+    await W.envoyer(URL, 'payment.succeeded', paie(cfg['mentorat-of'].solde, 'mem_max_s', 'max@exemple.fr', 574.99, { metadata: W.etat.liens[1].metadata }));
+    await max.goto(URL + '/lives'); verif((await texte(max)).includes('Premier appel') && W.etat.annulations.includes('mem_max'), 'payé : les appels se rouvrent, les essais sur l\'ancienne carte s\'arrêtent');
+
+    console.log('G. Les autres cas');
+    adh('mem_bob', PV, 'active', 0.5);
+    await W.envoyer(URL, 'payment.succeeded', paie(PV, 'mem_bob', 'lea@exemple.fr', 374.99));
+    verif(!!dernier('lea@exemple.fr', /Ton accès est ouvert/), 'l\'acheteuse a déjà un compte : pas d\'invitation, l\'achat s\'y ajoute');
+    verif(JSON.stringify(await modules(lea)) === JSON.stringify([true, true, false, false]), 'son accès complet n\'est pas réduit par un achat en 2 fois');
+    await lea.goto(URL + '/solde?a=' + base("SELECT id FROM achats WHERE adhesion='mem_bob'")[0].id);
+    verif((await texte(lea)).includes('moins de 24 heures') && await lea.locator('a[href*="whop.com"]').count() === 0, 'prélèvement tout proche : pas de bouton, donc pas de double paiement');
+    await W.envoyer(URL, 'payment.succeeded', paie(cfg['video-ict'].une[0], 'mem_ict', 'autre@exemple.fr', 349.99));
+    await lea.goto(lienDe(dernier('autre@exemple.fr', /Ton accès/)));
+    verif((await texte(lea)).includes('On ajoute cet achat à ce compte'), 'payé avec une autre adresse : le lien propose de l\'ajouter au compte ouvert');
+    await envoyer(lea, 'form[action^="/inscription"] button'); await lea.goto(URL + '/espace');
+    verif(base("SELECT COUNT(*) n FROM inscriptions i JOIN comptes c ON c.id=i.compte_id WHERE c.email='lea@exemple.fr'")[0].n == 2, 'l\'ICT est dans son compte');
+    const pLea = base(`SELECT id FROM paiements WHERE achat_id=(SELECT id FROM achats WHERE adhesion='mem_ict')`)[0].id;
+    await W.envoyer(URL, 'refund.created', { id: 'rfnd_1', status: 'succeeded', amount: 100, payment: { id: pLea } });
+    verif(base("SELECT statut FROM achats WHERE adhesion='mem_ict'")[0].statut === 'actif' && !!dernier('contact@noweiz.com', /partiel/), 'remboursement partiel : rien ne change, l\'équipe est prévenue');
+    await W.envoyer(URL, 'refund.updated', { id: 'rfnd_2', status: 'succeeded', amount: 349.99, payment: { id: pLea } });
+    await lea.goto(URL + '/espace'); verif(base("SELECT statut FROM achats WHERE adhesion='mem_ict'")[0].statut === 'rembourse' && (await lea.goto(URL + '/module?id=' + idI1)).status() === 404, 'remboursé : l\'ICT se ferme');
+    verif(JSON.stringify(await modules(lea)) === JSON.stringify([true, true, false, false]), 'le reste de son compte ne bouge pas');
+    await W.envoyer(URL, 'payment.succeeded', paie(cfg['mentorat-ict'].une[0], 'mem_ines', 'ines@exemple.fr', 549.99));
+    const ines = await fenetre(); await ines.goto(lienDe(dernier('ines@exemple.fr', /Ton accès/))); await inscrire(ines, 'Inès', 'ines@exemple.fr', mdp());
+    verif(!!dernier('contact@noweiz.com', /à mettre dans une classe/), 'mentorat sans classe prévue : les vidéos s\'ouvrent, l\'équipe est prévenue');
+    sql(`UPDATE achats SET cree_le = cree_le - ${15 * 86400} WHERE adhesion='mem_ines'`);
+    verif((await modules(ines))[0] === true, 'sans demande de sa part, les vidéos s\'ouvrent au bout de 14 jours');
+    await W.envoyer(URL, 'dispute.created', { id: 'dspt_1', payment: { id: base("SELECT id FROM paiements WHERE achat_id=(SELECT id FROM achats WHERE adhesion='mem_ines')")[0].id } });
+    verif(!!dernier('contact@noweiz.com', /contesté/), 'paiement contesté : l\'équipe est prévenue');
+    await admin.goto(URL + '/admin/paiement'); await photo(admin, 'admin-paiements');
+    await envoyer(admin, 'tr:has-text("ines@exemple.fr") button'); verif((await texte(admin)).includes('Accès suspendu'), 'l\'administrateur peut suspendre un accès');
+    await ines.goto(URL + '/espace'); verif((await texte(ines)).includes('Aucune formation'), 'accès suspendu : plus de formation');
+    await envoyer(admin, 'tr:has-text("ines@exemple.fr") button'); verif((await modules(ines))[0] === true, 'et le rouvrir');
+    await W.envoyer(URL, 'payment.succeeded', paie(cfg['video-of'].une[0], 'mem_noe', 'noe@exemple.fr', 749.99));
+    const vieux = lienDe(dernier('noe@exemple.fr', /Ton accès/)); await admin.goto(URL + '/admin/paiement'); await envoyer(admin, 'tr:has-text("noe@exemple.fr") button');
+    const v = await fenetre(); await v.goto(vieux); verif((await texte(v)).includes("n'est plus valable"), 'lien renvoyé : l\'ancien ne marche plus');
+    await v.goto(lienDe(dernier('noe@exemple.fr', /Ton accès/))); verif((await texte(v)).includes('Merci pour ton achat'), 'le nouveau marche');
+    await v.goto(URL + '/merci'); verif((await texte(v)).includes('Regarde tes e-mails'), 'la page de retour dit quoi faire');
+    verif((await ines.goto(URL + '/admin/paiement')).status() === 403, 'un élève ne voit pas les paiements');
+
+    console.log('H. L\'accueil');
+    await v.goto(URL + '/'); t = await texte(v);
+    verif(t.includes('La formation est ouverte') && !/liste d'attente|ouvre dans/i.test(t) && await v.locator('#liste, #compteur').count() === 0, 'ouvert : plus de compte à rebours ni de liste d\'attente');
+    const l1 = await v.locator('a[href^="https://whop.com/checkout/ch_"]').evaluateAll(l => l.map(a => a.href));
+    verif(l1.length === 11 && new Set(l1).size === 11, 'les 11 liens de paiement sont là : 6 en une fois, 5 en 2 fois');
+    verif((t.match(/ou payer 2 × /g) || []).length === 5 && t.includes('374,99'), 'le prix en 2 fois est écrit sur les 5 offres au-dessus de 500 €');
+    await v.setViewportSize({ width: 1440, height: 900 }); await v.locator('[data-temoins-non], .temoins button').first().click().catch(() => {}); await v.screenshot({ path: path.join(captures || D, 'accueil-haut.png') }); await photo(v, 'accueil-offres', '.offres'); await photo(v, 'accueil-mentorat', '.mento');
+    const tel = await fenetre({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true }); await tel.goto(URL + '/'); await photo(tel, 'tel-offres', '.offres');
+    verif(await tel.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'rien ne dépasse sur téléphone');
+    await v.goto(URL + '/conditions-de-vente'); t = await texte(v); verif(t.includes('2 × 574,99') && t.includes('30 jours après') && t.includes('Aucun frais de retard'), 'les conditions de vente disent la règle');
+    fs.writeFileSync(path.join(D, 'config.local.php'), CFG_OK.replace("2026-12-01", "2027-01-04")); await pause(2500);
+    await v.goto(URL + '/'); verif(await v.locator('a[href*="whop.com/checkout/ch_"]').count() === 0, 'avant l\'ouverture, aucun lien de paiement sur la page');
+    verif(((await texte(v)).match(/ou 2 × /g) || []).length === 5, 'avant l\'ouverture, le prix en 2 fois est déjà écrit'); await photo(v, 'accueil-avant', '.offres');
+    verif(erreurs.length === 0, 'aucune erreur de script : ' + erreurs.join(' | '));
+    const j = path.join(D, 'erreurs.log'); const log = fs.existsSync(j) ? fs.readFileSync(j, 'utf8') : '';
+    verif(!log.includes(W.CLE) && !log.includes(W.SECRET), 'aucun code dans le journal');
+    if (log) console.log('journal :\n' + log.split('\n').slice(0, 8).join('\n'));
+  } catch (e) { rates.push('arrêt : ' + e.message.split('\n')[0]); console.log(e); }
+  await nav.close(); serveur.kill();
+  console.log(ok + ' vérifications réussies, ' + rates.length + ' ratées'); rates.forEach(x => console.log(' - ' + x));
+  process.exit(rates.length ? 1 : 0);
+})();
