@@ -310,7 +310,7 @@ if (!headers_sent()) {
     <div class="cadre">
       <div class="bloc-tete">
         <h2 class="titre-2" id="prix-titre"><span>Les vidéos,</span> <span>à ton rythme.</span></h2>
-        <p class="bloc-texte">Toute la formation, sans accompagnement : tu suis les vidéos seul, quand tu veux. Pas d'appel ni de réponse personnelle ici, c'est le rôle du <a href="#mentorat">mentorat</a>. Au-dessus de 500&nbsp;€, tu peux payer en 2&nbsp;fois, sans frais : la première moitié des modules s'ouvre au premier paiement, la suite au second, 30&nbsp;jours après<?= solde_possible() ? ' ou dès que tu veux' : '' ?>.</p>
+        <p class="bloc-texte">Toute la formation, sans accompagnement : tu suis les vidéos seul, quand tu veux. Pas d'appel ni de réponse personnelle ici, c'est le rôle du <a href="#mentorat">mentorat</a>. Au-dessus de 500&nbsp;€, tu peux payer en 2&nbsp;fois, sans frais.</p>
       </div>
       <div class="offres">
 <?php foreach ([
@@ -341,6 +341,15 @@ if (!headers_sent()) {
 
         </article>
 <?php endforeach; ?>
+      </div>
+<?php /* 31/12/2026 (Weizix) : un encadré rouge pour les vidéos payées en 2 fois. Pas pour le mentorat : ses modules s'ouvrent au rythme de la classe. */
+      $of = modules_en_deux('of'); $ict = modules_en_deux('ict'); ?>
+      <div class="alerte-2x" role="note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 19.6a1 1 0 0 0 .9 1.5h17a1 1 0 0 0 .9-1.5L12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.6v5M12 17.8v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <div>
+          <p class="alerte-2x-titre">Vidéos payées en 2&nbsp;fois : tout ne s'ouvre pas d'un coup</p>
+          <p>Le premier paiement ouvre seulement la première moitié des modules<?= $of[1] > 1 ? ' : ' . $of[0] . '&nbsp;sur&nbsp;' . $of[1] . ' en order flow' . ($ict[1] > 1 ? ', plus ' . $ict[0] . '&nbsp;sur&nbsp;' . $ict[1] . ' en ICT avec le pack' : '') : '' ?>. La suite s'ouvre au second paiement, 30&nbsp;jours après<?= solde_possible() ? ' ou dès que tu veux' : '' ?>. Payé en une fois, tu as tous les modules.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -377,7 +386,7 @@ if (!headers_sent()) {
           </article>
 <?php endforeach; ?>
         </div>
-        <p class="mento-note">En 2&nbsp;fois, sans frais : la première moitié des modules et les appels de ta classe dès le premier paiement, la suite au second. Le mentorat t'aide à appliquer la méthode : il ne donne pas de signaux et ne promet aucun gain.</p>
+        <p class="mento-note">En 2&nbsp;fois, sans frais : le second paiement est prélevé 30&nbsp;jours après le premier. Le mentorat t'aide à appliquer la méthode : il ne donne pas de signaux et ne promet aucun gain.</p>
       </div>
     </div>
   </section>

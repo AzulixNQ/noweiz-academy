@@ -259,6 +259,9 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
 .offre-2x:hover { color: var(--encre); }
 .offre-2x-vide { text-decoration: none; }
 @media (max-width: 900px) { .offre-2x-vide { display: none; } }
+.alerte-2x { display: flex; gap: 16px; align-items: flex-start; margin-top: 16px; padding: clamp(18px, 2vw, 26px); border: 1px solid rgba(255, 92, 92, .55); border-radius: 22px; background: rgba(110, 14, 18, .42); color: #FFE3E1; font-size: 16px; line-height: 1.5; }
+.alerte-2x svg { flex: none; width: 28px; height: 28px; margin-top: 1px; color: #FF6B6B; }
+.alerte-2x-titre { margin-bottom: 4px; color: #FF8F8A; font-size: 18px; font-weight: 600; }
 .offre-prix-bientot b { font-size: clamp(22px, .8vw + 14px, 28px); letter-spacing: -.025em; }
 .offre .bouton { margin-top: 22px; }
 

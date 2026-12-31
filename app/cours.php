@@ -250,6 +250,13 @@ function progression(array $compte, array $cohorte): array
     return $cache[$cle] = $out;
 }
 
+/** Un parcours payé en 2 fois : [modules ouverts au premier paiement, modules en tout]. */
+function modules_en_deux(string $parcours): array
+{
+    $n = (int) valeur('SELECT COUNT(*) FROM modules m JOIN parcours p ON p.id = m.parcours_id WHERE p.cle = ?', [$parcours]);
+    return [$n > 0 ? premiere_part($n) : 0, $n];
+}
+
 /** En 2 fois : combien de modules s'ouvrent au premier paiement. La première moitié, arrondie au-dessus (réglage premiere_part). */
 function premiere_part(int $nb): int
 {

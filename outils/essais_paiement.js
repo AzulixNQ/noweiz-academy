@@ -142,6 +142,10 @@ const CFG_OK = "<?php return ['ouverture' => '2026-12-01T00:05:00+01:00', 'edite
     await tom.goto(URL + '/module?id=' + idM); await envoyer(tom, '.lecon-act form button');
     verif(JSON.stringify(await modules(tom)) === JSON.stringify([true, true, false, false]) && (await texte(tom)).includes("S'ouvre avec ton 2e paiement"), '2 modules sur 4 : la première moitié, la suite attend le paiement');
     await photo(tom, 'parcours-2fois');
+    // 31/12 : un module fermé ne s'ouvre pas non plus par son adresse
+    { const f = base("SELECT m.id FROM modules m JOIN parcours p ON p.id = m.parcours_id WHERE p.cle='of' ORDER BY m.numero").map(x => x.id);
+      const etats = []; for (const id of f) { const rep = await tom.goto(URL + '/module?id=' + id); etats.push([rep.status(), await tom.locator('video').count()]); }
+      verif(etats[2][1] === 0 && etats[3][1] === 0 && etats[2][0] !== 200, 'un module fermé par le paiement ne s\'ouvre pas en tapant son adresse : ' + JSON.stringify(etats)); }
     sql("INSERT OR IGNORE INTO vues (compte_id, lecon_id, vue_le) SELECT c.id, l.id, 1 FROM comptes c, lecons l JOIN modules m ON m.id=l.module_id WHERE c.email='tom@exemple.fr' AND m.titre='Module of 2'"); const idM2 = base("SELECT id FROM modules WHERE titre='Module of 3'")[0].id, idI1 = base("SELECT id FROM modules WHERE titre='Module ict 1'")[0].id;
     verif((await tom.goto(URL + '/module?id=' + idM2)).status() === 404, 'le module 3 ne s\'ouvre pas non plus par son adresse');
     verif((await tom.goto(URL + '/module?id=' + idI1)).status() === 200, 'pack : le module 1 de l\'ICT est ouvert aussi');
@@ -250,7 +254,8 @@ const CFG_OK = "<?php return ['ouverture' => '2026-12-01T00:05:00+01:00', 'edite
     verif(l1.length === 11 && new Set(l1).size === 11, 'les 11 liens de paiement sont là : 6 en une fois, 5 en 2 fois');
     verif((t.match(/ou payer 2 × /g) || []).length === 5 && t.includes('374,99'), 'le prix en 2 fois est écrit sur les 5 offres au-dessus de 500 €');
     await v.setViewportSize({ width: 1440, height: 900 }); await v.locator('[data-temoins-non], .temoins button').first().click().catch(() => {}); await v.screenshot({ path: path.join(captures || D, 'accueil-haut.png') }); await photo(v, 'accueil-offres', '.offres'); await photo(v, 'accueil-mentorat', '.mento');
-    const tel = await fenetre({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true }); await tel.goto(URL + '/'); await photo(tel, 'tel-offres', '.offres');
+    const tel = await fenetre({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true }); await tel.goto(URL + '/'); await photo(tel, 'tel-offres', '.offres'); await photo(tel, 'tel-alerte', '.alerte-2x');
+    verif(await v.locator('.alerte-2x').count() === 1 && (await v.locator('.alerte-2x').innerText()).replace(/\u00a0/g, ' ').includes('2 sur 4 en order flow, plus 2 sur 3 en ICT avec le pack') && await v.locator('#mentorat .alerte-2x').count() === 0, 'l\'encadré rouge est sous les vidéos, avec le bon nombre de modules, pas dans le mentorat'); await photo(v, 'alerte-2x', '#parcours');
     verif(await tel.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'rien ne dépasse sur téléphone');
     await v.goto(URL + '/conditions-de-vente'); t = await texte(v); verif(t.includes('2 × 574,99') && t.includes('30 jours après') && t.includes('sans frais de retard'), 'les conditions de vente disent la règle');
     fs.writeFileSync(path.join(D, 'config.local.php'), CFG_OK.replace("2026-12-01", "2027-01-04")); await pause(2500);
