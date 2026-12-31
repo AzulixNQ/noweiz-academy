@@ -46,7 +46,7 @@ return [
     // Les appels seul avec un formateur (Nojah, 31/12/2026). Une ligne par durée : ajouter « 2h » ici suffit pour la proposer.
     // « plan » : le prix chez Whop [plan, lien de paiement]. Vide : l'appel est montré, sans bouton pour réserver.
     'appels' => [
-        '1h' => ['nom' => 'Un appel d\'une heure', 'minutes' => 60, 'prix' => 49.99, 'plan' => ['', '']],
+        '1h' => ['nom' => 'Un appel d\'une heure', 'minutes' => 60, 'prix' => 49.99, 'plan' => ['plan_TAx8FFHRQ5GFK', 'ch_fA8OnKXRcj7jORl']],
     ],
     'appel_delai_heures' => 24,             // on réserve au plus tard la veille
     'appel_horizon_jours' => 30,            // et au plus loin un mois à l'avance

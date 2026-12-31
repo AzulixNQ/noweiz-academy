@@ -32,7 +32,7 @@ Le design est celui de la maquette validée (`assets/maquette.css` en est la cop
 ## Les paiements (29/12/2026)
 
 - La vente se fait sur le Whop de Nojah (« Noweiz Academy », `biz_viMeJ2qeGYAdmH`) ; les offres, les plans et les liens sont dans `app/config.php` (`paiement`). Tout le code est dans `app/paiement.php`.
-- **En 2 fois**, à 30 jours d'écart, au-dessus de 500 € : le module 1 au premier paiement (plus les appels avec le mentorat), tout le reste au second. Moins de 50 jours, sans frais, accordé par le vendeur lui-même : ce n'est pas un crédit à la consommation. Ne pas allonger le délai ni passer à 3 fois sans revoir cette règle.
+- **En 2 fois**, à 30 jours d'écart, au-dessus de 500 € : la première moitié des modules au premier paiement (plus les appels avec le mentorat), tout le reste au second (31/12/2026 ; avant : le module 1 seulement). Moins de 50 jours, sans frais, accordé par le vendeur lui-même : ce n'est pas un crédit à la consommation. Ne pas allonger le délai ni passer à 3 fois sans revoir cette règle.
 - **Payer le reste** (`/solde`) : un lien de paiement est préparé pour cet achat ; une fois payé, tout s'ouvre et le site annule l'abonnement chez Whop. Pas de bouton dans les 24 heures avant le prélèvement.
 - **Refus** : e-mail à l'élève ; mentorat : appels et replays fermés après 3 jours (`refus_jours`). Le salon Discord se retire à la main, l'équipe reçoit un e-mail.
 - **14 jours** : les vidéos s'ouvrent quand l'élève le demande dans son espace (`/acces`, date gardée, confirmation par e-mail), sinon au bout de 14 jours.
