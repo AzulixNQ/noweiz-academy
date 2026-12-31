@@ -221,7 +221,7 @@ function achat_resume(array $a): array
     $o = offre((string) $a['offre']);
     $p = ['Tu as pris : ' . ($o['nom'] ?? '') . ', ' . ($a['facon'] === 'deux' ? 'en 2 fois.' : 'en une fois.')];
     if (!achat_complet($a)) {
-        $p[] = 'Avec ce premier paiement, tu as le module 1' . (($o['formule'] ?? '') === 'mentorat' ? ' et les appels de ta classe' : '') . '. Les ' . euros(achat_reste($a)) . ' qui restent sont prélevés'
+        $p[] = 'Avec ce premier paiement, tu as la première moitié des modules' . (($o['formule'] ?? '') === 'mentorat' ? ' et les appels de ta classe' : '') . '. Les ' . euros(achat_reste($a)) . ' qui restent sont prélevés'
             . ($a['prochain_le'] !== null ? ' le ' . date_fr((int) $a['prochain_le']) : ' 30 jours après l\'achat') . ', et tout le reste s\'ouvre à ce moment-là.' . (solde_possible() ? ' Tu peux aussi les payer quand tu veux depuis ton espace, pour tout ouvrir tout de suite.' : '');
     }
     return $p;
@@ -259,7 +259,7 @@ function courriel_achat_refuse(string $email, string $prenom, array $a): bool
     [$t, $h] = gabarit_courriel(
         'Ton 2e paiement n\'est pas passé',
         [($prenom !== '' ? $prenom . ', t' : 'T') . 'a banque a refusé les ' . euros(achat_reste($a)) . ' qui restent. Ça arrive : une carte expirée, un plafond atteint.',
-         'Tu gardes le module 1. La suite s\'ouvre dès que le paiement passe : ' . (solde_possible() ? 'tu peux le refaire avec une autre carte depuis ton espace.' : 'sur Whop, choisis ta formation, change ta carte avec « Update payment method », puis relance le paiement.') . ($mentorat ? ' Les appels et les replays restent ouverts jusqu\'au ' . date_fr((int) achat_fin_appels($a), true) . ', le temps de régler ça.' : '')],
+         'Tu gardes la première moitié des modules. La suite s\'ouvre dès que le paiement passe : ' . (solde_possible() ? 'tu peux le refaire avec une autre carte depuis ton espace.' : 'sur Whop, choisis ta formation, change ta carte avec « Update payment method », puis relance le paiement.') . ($mentorat ? ' Les appels et les replays restent ouverts jusqu\'au ' . date_fr((int) achat_fin_appels($a), true) . ', le temps de régler ça.' : '')],
         solde_possible() ? 'Payer le reste' : 'Changer ma carte sur Whop',
         !solde_possible() ? lien_regler($a) : url_site($a['compte_id'] !== null ? '/solde?a=' . (int) $a['id'] : '/espace'),
         'Whop réessaie aussi tout seul dans les jours qui viennent. Un souci pour payer ? Réponds à cet e-mail, on trouvera une solution.'
@@ -277,4 +277,14 @@ function courriel_achat_accord(array $compte, array $a): bool
         url_site('/espace')
     );
     return envoyer_courriel((string) $compte['email'], 'Confirmation : tes vidéos sont ouvertes', $t, $h);
+}
+
+/** L'accusé d'une rétractation : ce qu'elle dit, la date et l'heure (article L221-21). Et un message à l'équipe, qui rembourse. */
+function courriel_retractation(array $v, int $quand, ?array $compte): bool
+{
+    $lignes = 'Nom : ' . $v['nom'] . "\nE-mail : " . $v['email'] . "\nAchat : " . $v['achat'] . "\nReçue le : " . date_fr($quand, true) . ' (heure de Paris)';
+    courriel_equipe('Une rétractation à traiter', [$lignes, $compte !== null ? 'Envoyée depuis son compte (' . $compte['email'] . ').' : 'Envoyée sans être connecté : vérifie que l\'adresse est bien celle de l\'achat.',
+        'À vérifier dans « Paiements » : moins de 14 jours, et vidéos pas ouvertes à sa demande. Si oui, rembourse sur Whop sous 14 jours ; l\'accès se ferme tout seul.'], 'Voir les paiements', url_site('/admin/paiement'));
+    [$t, $h] = gabarit_courriel('Ta demande de rétractation est enregistrée', [$lignes, 'Garde cet e-mail : c\'est la preuve de ta demande. Si ton droit court encore, tu es remboursé sous 14 jours, par le même moyen de paiement.']);
+    return envoyer_courriel(normaliser_email($v['email']), 'Accusé de réception de ta rétractation', $t, $h);
 }

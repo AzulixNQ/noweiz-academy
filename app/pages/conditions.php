@@ -2,14 +2,15 @@
 declare(strict_types=1);
 
 /* Les conditions d'utilisation : surtout le compte personnel (une seule connexion à la fois) et l'interdiction
-   d'enregistrer ou de partager les cours. Demandé par Louis le 6/12/2026. À faire relire quand la société de Johan existe. */
+   d'enregistrer ou de partager les cours. Demandé par Louis le 6/12/2026 ; articles de loi ajoutés le 31/12 (liste de Weizix).
+   Changer le fond : changer aussi « conditions_version » dans app/config.php, pour que les élèves les acceptent de nouveau. */
 
 page_debut("Conditions d'utilisation");
 $nom = (string) reglage('nom');
 ?>
 <main class="wrap page texte" id="contenu">
   <h1 class="h1">Conditions d'utilisation</h1>
-  <p class="intro">Les règles pour suivre la formation <?= e($nom) ?>. En créant ton compte, tu les acceptes.</p>
+  <p class="intro">Les règles pour suivre la formation <?= e($nom) ?>. Tu les acceptes en cochant la case, avant ton premier module.</p>
 
   <h2>Ton compte est personnel</h2>
   <ul>
@@ -23,13 +24,20 @@ $nom = (string) reglage('nom');
     <li>Les vidéos, les replays des appels, les quiz, les textes et les supports sont réservés aux élèves inscrits, pour leur usage personnel.</li>
     <li>Ton prénom et ton e-mail s'affichent sur chaque vidéo : une copie qui circule montre d'où elle vient.</li>
     <li><b>Il est interdit de les enregistrer</b> (enregistrement ou capture d'écran, téléchargement, photo ou film de l'écran), <b>de les copier, de les partager, de les diffuser ou de les revendre</b>, en tout ou en partie, où que ce soit : réseaux sociaux, Discord, Telegram, sites de partage, groupes privés.</li>
-    <li>Ces contenus sont protégés par le droit d'auteur : ils appartiennent à <?= e($nom) ?> et à leurs auteurs.</li>
+    <li>Ces contenus appartiennent à <?= e($nom) ?> et à leurs auteurs.</li>
+  </ul>
+
+  <h2>Ce que dit la loi</h2>
+  <ul>
+    <li><b>Copier ou diffuser un cours sans accord est illicite</b>, en entier comme en partie (article L122-4 du Code de la propriété intellectuelle).</li>
+    <li><b>C'est une contrefaçon</b> (article L335-3), punie de 3&nbsp;ans d'emprisonnement et de 300&nbsp;000&nbsp;€ d'amende (article L335-2).</li>
+    <li><b>Entrer dans le site ou dans un compte sans y avoir droit</b> est puni de 3&nbsp;ans d'emprisonnement et de 100&nbsp;000&nbsp;€ d'amende, et de 5&nbsp;ans et 150&nbsp;000&nbsp;€ si des données sont modifiées ou effacées (article 323-1 du Code pénal).</li>
   </ul>
 
   <h2>Si ces règles ne sont pas respectées</h2>
   <ul>
     <li><?= e($nom) ?> peut fermer le compte concerné tout de suite, <b>sans remboursement</b>, et le retirer de la classe et du Discord.</li>
-    <li>La diffusion des cours sans accord peut faire l'objet de poursuites.</li>
+    <li>Il peut aussi porter plainte et demander réparation.</li>
   </ul>
 
   <h2>Le trading</h2>

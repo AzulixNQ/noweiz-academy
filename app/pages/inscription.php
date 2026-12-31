@@ -53,7 +53,7 @@ if (!$premier && $invitation === null) {
     exit;
 }
 
-$v = ['prenom' => '', 'email' => (string) ($achat['email'] ?? ''), 'discord' => ''];
+$v = ['prenom' => '', 'email' => (string) ($achat['email'] ?? ''), 'discord' => '', 'conditions' => false, 'immediat' => false];
 $err = [];
 $erreur = '';
 
@@ -63,6 +63,8 @@ if (methode() === 'POST') {
     $v['email'] = champ_recu('email', 190);
     $v['discord'] = ltrim(champ_recu('discord', 60), '@');
     $mdp = is_string($_POST['mdp'] ?? null) ? substr($_POST['mdp'], 0, 200) : '';
+    $v['conditions'] = champ_recu('conditions', 1) === '1';
+    $v['immediat'] = champ_recu('immediat', 1) === '1';
 
     $cle_ip = cle_limite('inscription-ip', adresse_visiteur());
     if (champ_recu('site') !== '') {
@@ -74,6 +76,7 @@ if (methode() === 'POST') {
                   'mdp' => verifier_mot_de_passe($mdp, $v['email'], $v['prenom'])] as $champ => $message) {
             if ($message !== '') $err[$champ] = $message;
         }
+        if ($achat !== null && !$v['conditions']) $err['conditions'] = 'Coche cette case pour créer ton compte.';
         if (!$err) {
             noter_essai($cle_ip);
             [$compte, $message] = creer_compte($v['prenom'], $v['email'], $mdp, $v['discord'], $invitation);
@@ -83,7 +86,14 @@ if (methode() === 'POST') {
                 $parti = envoyer_confirmation($compte, true);
                 ouvrir_session((int) $compte['id']);
                 annoncer($parti ? 'compte-cree' : 'compte-cree-sans-mail');
-                rediriger('/espace');
+                if ($achat !== null) {
+                    conditions_accepter((int) $compte['id']);
+                    // « j'ouvre mes vidéos tout de suite » : on garde la date, et on lui en envoie la confirmation (article L221-28, 13°)
+                    if ($v['immediat'] && requete('UPDATE achats SET accord_le = ? WHERE id = ? AND compte_id = ? AND accord_le IS NULL', [time(), $achat['id'], $compte['id']])->rowCount() === 1) {
+                        courriel_achat_accord($compte, achat_par_id((int) $achat['id']));
+                    }
+                }
+                rediriger(discord_pret() && discord_roles_voulus((int) $compte['id']) !== [] ? '/discord?etape=1' : '/espace');
             }
         }
     }
@@ -115,9 +125,18 @@ page_debut('Créer ton compte');
       <?= champ('discord', 'Ton pseudo Discord', ['valeur' => $v['discord'], 'erreur' => $err['discord'] ?? '', 'autocomplete' => 'off', 'placeholder' => 'pseudo', 'max' => 40, 'facultatif' => true, 'brut' => true,
           'aide' => 'Il servira à t\'ouvrir le salon privé de ta classe.']) ?>
       <div class="piege" aria-hidden="true"><label for="c-site">Ne remplis pas ce champ</label><input id="c-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+<?php if ($achat !== null): ?>
+      <div class="cases">
+        <label class="achat-accord"><input type="checkbox" name="conditions" value="1" required<?= $v['conditions'] ? ' checked' : '' ?><?= isset($err['conditions']) ? ' aria-invalid="true" aria-describedby="cd-err"' : '' ?>> <span>J'ai lu et j'accepte les <a href="/conditions-de-vente" target="_blank" rel="noopener">conditions de vente</a> et les <a href="/conditions" target="_blank" rel="noopener">conditions d'utilisation</a>.</span></label>
+<?php if (isset($err['conditions'])): ?>        <p class="err" id="cd-err"><?= e($err['conditions']) ?></p>
+<?php endif; ?>
+        <label class="achat-accord"><input type="checkbox" name="immediat" value="1"<?= $v['immediat'] ? ' checked' : '' ?>> <span>Je veux mes vidéos tout de suite. Je demande leur ouverture immédiate<?= (offre((string) $achat['offre'])['formule'] ?? '') === 'mentorat' ? ', et le début des appels à la date de ma classe. Je reconnais que je perds mon droit de rétractation de 14&nbsp;jours pour les vidéos, et que les appels déjà faits restent dus' : ', et je reconnais que je perds mon droit de rétractation de 14&nbsp;jours pour elles' ?>.</span></label>
+        <p class="hint">Sans cette deuxième case, elles s'ouvrent le <?= e(date_fr(achat_fin_delai($achat))) ?>, ou avant si tu le demandes dans ton espace.</p>
+      </div>
+<?php endif; ?>
       <button type="submit" class="btn btn-main btn-full">Créer mon compte</button>
     </form>
-    <p class="auth-note">En créant ton compte, tu acceptes les <a href="/conditions">conditions d'utilisation</a> : ton compte est personnel (une seule connexion à la fois) et les vidéos ne s'enregistrent pas, ne se partagent pas.</p>
+    <p class="auth-note"><?= $achat !== null ? 'Rappel' : 'En créant ton compte, tu acceptes les <a href="/conditions">conditions d\'utilisation</a>' ?> : ton compte est personnel (une seule connexion à la fois) et les vidéos ne s'enregistrent pas, ne se partagent pas.</p>
     <p class="auth-note">On garde ton prénom, ton e-mail et ton pseudo Discord pour faire marcher ton compte, rien d'autre. Tu peux le supprimer quand tu veux depuis « Mon compte ». <a href="/confidentialite">En savoir plus</a></p>
   </section>
   <p class="auth-under">Déjà un compte ? <a href="/connexion">Se connecter</a></p>

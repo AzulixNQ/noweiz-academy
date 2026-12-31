@@ -39,15 +39,32 @@ return [
         'api' => getenv('NA_WHOP_API') ?: 'https://api.whop.com/api/v1',
         'version' => '2026-12-23',          // la version de l'API et du webhook avec laquelle le code a été écrit
     ],
+    'premiere_part' => 0.5,                 // en 2 fois : la part des modules ouverte au premier paiement (Weizix, 30/12/2026 ; avant : le module 1)
+    'places_classe' => 20,                  // une classe du mentorat : 20 personnes au plus (Weizix, 30/12/2026)
+    // La version des conditions (utilisation et vente). La changer redemande à chaque élève de les accepter avant son prochain module.
+    'conditions_version' => '2026-12-31',
+    // Les appels seul avec un formateur (Nojah, 31/12/2026). Une ligne par durée : ajouter « 2h » ici suffit pour la proposer.
+    // « plan » : le prix chez Whop [plan, lien de paiement]. Vide : l'appel est montré, sans bouton pour réserver.
+    'appels' => [
+        '1h' => ['nom' => 'Un appel d\'une heure', 'minutes' => 60, 'prix' => 49.99, 'plan' => ['', '']],
+    ],
+    'appel_delai_heures' => 24,             // on réserve au plus tard la veille
+    'appel_horizon_jours' => 30,            // et au plus loin un mois à l'avance
+    'appel_garde_minutes' => 30,            // le temps de payer : le créneau est gardé pendant ce temps
     'refus_jours' => 3,                     // 2e paiement refusé : les appels et les replays du mentorat se ferment après ce délai
     'retractation_jours' => 14,             // le délai pour changer d'avis : les vidéos s'ouvrent après, ou tout de suite si l'élève le demande
     'invitation_achat_jours' => 180,        // durée du lien « crée ton compte » envoyé après un achat
-    // L'éditeur du site (mentions légales) et le responsable des données (confidentialité). À remplir avant l'ouverture.
+    // L'éditeur du site (mentions légales) et le responsable des données (confidentialité).
+    // Weizix, 30/12/2026 : le prénom et la ville, rien d'autre. La loi en demande plus pour vendre (nom complet, adresse postale,
+    // SIREN, téléphone : article 1-1 de la loi du 21 juin 2004, articles L111-1 et L221-5 du Code de la consommation). Tant que
+    // « complet » est à false, le site ne vend pas (app/paiement.php, vente_manque).
     'editeur' => [
-        'nom' => '',                 // la société (ou le nom de la personne)
-        'forme' => '',               // ex. SAS au capital de 1 000 €
-        'adresse' => '',
-        'immatriculation' => '',     // ex. RCS Paris 123 456 789
+        'complet' => false,
+        'nom' => 'Johan',            // la société (ou le nom de la personne)
+        'forme' => '',               // ex. entrepreneur individuel (EI)
+        'adresse' => 'Bordeaux',
+        'immatriculation' => '',     // ex. SIREN 123 456 789
+        'telephone' => '',
         'directeur' => '',           // le directeur de la publication
         'tva' => '',                 // le numéro de TVA, ou « TVA non applicable, art. 293 B du CGI »
         'mediateur' => '',           // le médiateur de la consommation : nom, adresse, site (obligatoire pour vendre à des particuliers)
@@ -105,7 +122,7 @@ return [
         // l'hébergement arrivent de nouveau depuis le 25/11 à 21:51. Remettre à true quand un essai par la boîte arrive.
         'par_boite' => getenv('NA_PAR_BOITE') !== false ? getenv('NA_PAR_BOITE') === '1' : false,
     ],
-    'contact' => 'contact@noweiz.com',   // l'adresse donnée sur le site et dans les e-mails
+    'contact' => 'nojweiahzix@gmail.com',   // l'adresse donnée sur le site et dans les e-mails (Weizix, 30/12/2026 ; avant : contact@noweiz.com)
 
     'session_jours' => 30,          // durée d'une connexion
     'invitation_jours' => 7,        // durée d'un lien d'invitation

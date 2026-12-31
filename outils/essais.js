@@ -782,6 +782,8 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     verif(t.includes('Le footprint') === false || t.includes('Les ordres au marché'), 'Dan voit le parcours créé par le formateur');
     await eleve.goto(URL + '/parcours');
     await envoyer(eleve, 'a.btn-main[href^="/module?id="]');
+    verif((await texte(eleve)).includes('Les règles de la formation'), 'Dan accepte les conditions avant sa première leçon');
+    await eleve.check('input[name=conditions]'); await envoyer(eleve, '.conditions-box button');
     verif(await eleve.locator('video.player-vrai').count() === 0 && (await texte(eleve)).includes('Le carnet et le prix'), 'Dan commence par la 1re leçon (sans vidéo)');
     await envoyer(eleve, '.lecon-act button[type=submit]');
     verif(await eleve.locator('video.player-vrai').count() === 1, 'la 2e leçon a la vidéo envoyée par le formateur');
@@ -829,13 +831,13 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     await inscrire(fay, 'Fay', 'fay@exemple.fr', mdp());
     await fay.goto(URL + '/espace');
     t = await texte(fay);
-    verif(t.includes('Le mentorat') && !/Semaine \d/.test(t) && !(await fay.locator('.side-nav').innerText()).includes('Appels'), 'vidéos seules : pas de semaine, pas d\'appels, le mentorat proposé');
+    verif(t.includes('Le mentorat') && !/Semaine \d/.test(t) && !(await fay.locator('.side-nav').innerText()).includes('replays'), 'vidéos seules : pas de semaine, pas de replays, le mentorat proposé');
     await photo(fay, 'pc-espace-video');
     await fay.goto(URL + '/parcours');
     t = await texte(fay);
     verif(t.includes('Bloc 1') && t.includes('à ton rythme') && await fay.locator('.parcours-ferme').count() === 1 && (await fay.locator('.parcours-ferme').innerText()).includes('ICT'), 'parcours par blocs, ICT fermé avec un cadenas');
     await photo(fay, 'pc-parcours-video');
-    verif(new window_URL((await fay.goto(URL + '/lives')).url()).pathname === '/espace', 'vidéos seules : la page des appels renvoie au tableau de bord');
+    await fay.goto(URL + '/lives'); verif((await texte(fay)).includes('Un appel seul avec ton formateur') && !(await texte(fay)).includes('Les appels de ta classe'), 'vidéos seules : il peut réserver un appel, sans les appels de classe');
     const ictMod = base('SELECT id FROM modules WHERE parcours_id = ' + ictP);
     if (ictMod.length) verif((await fay.goto(URL + '/module?id=' + ictMod[0].id)).status() === 404, 'un module ICT reste fermé pour elle');
 

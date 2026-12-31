@@ -15,6 +15,7 @@ if ($a === null || $questions === []) {
     exit;
 }
 ['cohorte' => $cohorte, 'module' => $module, 'prog' => $prog] = $a;
+if (!conditions_a_jour($compte)) rediriger('/module?id=' . (int) $module['id']);      // les conditions s'acceptent sur la page du module
 $apercu = !empty($cohorte['apercu']);
 $seuil = quiz_seuil();
 $lettres = ['A', 'B', 'C', 'D', 'E', 'F'];

@@ -94,6 +94,26 @@ function texte_annonce(string $code, string $detail = ''): ?array
         'achat-renvoye' => ['ok', "Nouveau lien envoyé. L'ancien ne marche plus."],
         'achat-suspendu' => ['ok', 'Accès suspendu.'],
         'achat-rouvert' => ['ok', 'Accès rouvert.'],
+        'conditions-acceptees' => ['ok', 'C\'est noté : bonne formation.'],
+        'conditions-manque' => ['err', 'Coche la case pour ouvrir le module.'],
+        'discord-relie' => ['ok', 'Ton Discord est connecté : ton rôle est en place.'],
+        'discord-refuse' => ['info', "Ton Discord n'est pas connecté. Tu peux le faire quand tu veux depuis ton espace."],
+        'discord-echec' => ['err', "Discord n'a pas répondu comme prévu. Réessaie dans un instant."],
+        'discord-pris' => ['err', 'Ce compte Discord est déjà relié à un autre élève.'],
+        'discord-sans-role' => ['info', "Ton Discord est connecté, mais le rôle n'est pas encore en place. L'équipe est prévenue."],
+        'discord-branche' => ['ok', 'Réglages Discord enregistrés.'],
+        'fichier-ajoute' => ['ok', 'Fichier en ligne : les élèves le voient dans « Mon parcours ».'],
+        'fichier-efface' => ['ok', 'Fichier effacé.'],
+        'dispo-ajoutee' => ['ok', 'Disponibilité ajoutée : ces créneaux sont dans le calendrier.'],
+        'dispo-effacee' => ['ok', 'Disponibilité retirée. Les appels déjà réservés ne bougent pas.'],
+        'jour-ferme' => ['ok', 'Jour fermé.'],
+        'jour-rouvert' => ['ok', 'Jour rouvert.'],
+        'rdv-accord' => ['err', 'Coche la case pour réserver.'],
+        'creneau-pris' => ['err', "Ce créneau vient d'être pris. Choisis-en un autre."],
+        'rdv-place' => ['ok', "C'est noté. On t'envoie la confirmation par e-mail."],
+        'rdv-rendu' => ['ok', 'Créneau rendu.'],
+        'rdv-a-placer' => ['ok', "L'élève est prévenu : il choisit un autre horaire, sans repayer."],
+        'retractation-recue' => ['ok', "Ta demande est enregistrée. On t'en envoie la confirmation par e-mail."],
     ];
     if (!isset($liste[$code])) return null;
     [$genre, $msg] = $liste[$code];
@@ -186,13 +206,14 @@ function page_debut(string $titre, array $o = []): void
         $menu = ['espace' => ['/espace', 'Tableau de bord']];
         if ($cohorte !== null) {
             $menu['parcours'] = ['/parcours', 'Mon parcours'];
-            if (!formule_video($cohorte)) $menu['lives'] = ['/lives', 'Appels et replays'];
+            $menu['lives'] = ['/lives', formule_video($cohorte) ? 'Appels' : 'Appels et replays'];      // 31/12 : tout le monde peut réserver un appel
             $menu['certificat'] = ['/certificat', 'Certificats'];
         }
         if (in_array($compte['role'], ['admin', 'formateur'], true)) $menu['formateur'] = ['/formateur', 'Espace formateur'];
         $menu['compte'] = ['/compte', 'Mon compte'];
         if ($compte['role'] === 'admin') $menu['admin'] = ['/admin', 'Comptes et invitations'];
         if ($compte['role'] === 'admin') $menu['paiement'] = ['/admin/paiement', 'Paiements'];
+        if ($compte['role'] === 'admin') $menu['discord'] = ['/admin/discord', 'Discord'];
         if ($compte['role'] === 'admin') $menu['liste'] = ['/admin/liste-attente', "Liste d'attente"];
         if ($compte['role'] === 'admin') $menu['essai'] = ['/admin/essai', "Classe de démonstration"];
         if ($compte['role'] === 'admin') $menu['courriel'] = ['/admin/courriel', 'E-mails'];
@@ -298,7 +319,7 @@ function page_fin(array $o = []): void
 <footer class="foot">
   <div class="wrap foot-in">
     <p>© <?= date('Y') ?> <?= e((string) reglage('nom')) ?>.<?= reglage('test') ? ' Version de test : rien ici n\'est encore ouvert au public.' : '' ?></p>
-    <p class="foot-links"><a href="/">Le site</a><a href="mailto:<?= e((string) reglage('contact')) ?>">Nous écrire</a><a href="/conditions-de-vente">Conditions de vente</a><a href="/conditions">Conditions d'utilisation</a><a href="/confidentialite">Confidentialité</a><a href="/confidentialite#temoins" data-temoins>Gérer les cookies</a><a href="/mentions-legales">Mentions légales</a></p>
+    <p class="foot-links"><a href="/">Le site</a><a href="mailto:<?= e((string) reglage('contact')) ?>">Nous écrire</a><a href="/conditions-de-vente">Conditions de vente</a><a href="/retractation">Renoncer à un achat ici</a><a href="/conditions">Conditions d'utilisation</a><a href="/confidentialite">Confidentialité</a><a href="/confidentialite#temoins" data-temoins>Gérer les cookies</a><a href="/mentions-legales">Mentions légales</a></p>
   </div>
 </footer>
 <?= bandeau_temoins() ?>

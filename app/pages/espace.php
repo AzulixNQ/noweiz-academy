@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 $compte = exiger_connexion();
+if ($compte['discord_id'] !== null || $compte['role'] === 'admin') discord_rattraper(2);      // un délai dépassé, un achat changé : le rôle suit
 $admin = $compte['role'] === 'admin';
 $cohorte = cohorte_active($compte);
 $toutes = cohortes_visibles($compte);
@@ -83,13 +84,14 @@ if ($cohorte !== null) {
     </div>
 <?php else: ?>
     <?= $apercu ? '' : achat_encadre($achat) ?>
+    <?= discord_encadre($compte) ?>
 
     <div class="grid grid-foyer">
       <i class="foyer-carte" data-foyer aria-hidden="true"></i>
       <section class="box box-wide" aria-labelledby="e-mod">
 <?php if ($avant && !$apercu): ?>
         <p class="eyebrow" id="e-mod">Avant le départ</p>
-        <h2>Le module 1 s'ouvre le <?= e(date_fr((int) $cohorte['debut'])) ?></h2>
+        <h2>Le premier module s'ouvre le <?= e(date_fr((int) $cohorte['debut'])) ?></h2>
         <p><?= $libre ? 'Tu avanceras à ton rythme : chaque quiz validé ouvre le module suivant.' : 'Rejoins le salon Discord de ta classe en attendant : c\'est là que se passent les appels.' ?></p>
 <?php elseif ($actuel !== null): ?>
         <p class="eyebrow" id="e-mod"><?= $actuel['valide'] ? 'Dernier module ouvert' : ($libre || $achat !== null ? 'Ton module en cours' : 'Ton module de la semaine') ?></p>

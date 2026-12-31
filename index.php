@@ -50,6 +50,13 @@ $pages = [
     '/solde' => 'solde',
     '/merci' => 'merci',
     '/admin/paiement' => 'admin_paiement',
+    '/admin/discord' => 'admin_discord',
+    '/discord' => 'discord',
+    '/fichier' => 'fichier',
+    '/appel' => 'appel',
+    '/appel/agenda' => 'appel_agenda',
+    '/formateur/appels' => 'formateur_appels',
+    '/retractation' => 'retractation',
     '/omegga' => 'omegga',
 ];
 

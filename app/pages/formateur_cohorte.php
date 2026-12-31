@@ -84,7 +84,7 @@ page_debut($cohorte['nom'], ['zone' => 'app', 'courant' => 'formateur']);
 <?php else: ?>
         <div class="table-box">
           <table class="table-s">
-            <thead><tr><th scope="col">Élève</th><th scope="col">Modules validés</th><th scope="col">Leçons vues</th><th scope="col">Dernier quiz</th><th scope="col">Dernière visite</th><th scope="col">État</th></tr></thead>
+            <thead><tr><th scope="col">Élève</th><th scope="col">Modules validés</th><th scope="col">Leçons vues</th><th scope="col">Dernier quiz</th><th scope="col">Dernière visite</th><th scope="col">Conditions</th><th scope="col">État</th></tr></thead>
             <tbody>
 <?php foreach ($suivi as $s): $d = $s['dernier_quiz']; ?>
               <tr>
@@ -93,6 +93,7 @@ page_debut($cohorte['nom'], ['zone' => 'app', 'courant' => 'formateur']);
                 <td><?= (int) $s['vues'] ?></td>
                 <td><?= $d !== null ? 'Module ' . (int) $d['numero'] . ' · ' . (int) $d['note'] . '/' . (int) $d['total'] : '—' ?></td>
                 <td><?= $s['compte']['vu_le'] ? e(date_fr((int) $s['compte']['vu_le'])) : '—' ?></td>
+                <td><?= e(conditions_texte($s['compte'])) ?></td>
                 <td><span class="etat etat-<?= e($s['etat']) ?>"><?= e(etat_eleve($s['etat'])) ?></span></td>
               </tr>
 <?php endforeach; ?>

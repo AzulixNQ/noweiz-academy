@@ -54,6 +54,13 @@ if (methode() === 'POST') {
         elseif ($places < 1 || $places > 500) $erreurs['cohorte'] = 'Le nombre de places va de 1 à 500.';
         elseif (!lien_discord_valable($lien)) $erreurs['cohorte'] = 'Le lien du salon doit être un lien Discord.';
         else { $cid = cohorte_creer($pid, $nom, $debut, $places, $lien, champ_recu('formule', 10)); annoncer('cohorte-creee'); rediriger('/formateur/cohorte?id=' . $cid); }
+    } elseif ($action === 'fichier') {
+        $m = ressource_ajouter($pid, texte_recu('titre', 120), texte_recu('note', 160));
+        if ($m !== '') $erreurs['fichier'] = $m; else { annoncer('fichier-ajoute'); rediriger($retour . '#fichiers'); }
+    } elseif ($action === 'fichier-effacer') {
+        $r = ressource_par_id((int) champ_recu('fichier', 12));
+        if ($r !== null && (int) $r['parcours_id'] === $pid) { ressource_effacer($r); annoncer('fichier-efface'); }
+        rediriger($retour . '#fichiers');
     } elseif ($action === 'equipe' && $admin) {
         $c = compte_par_id((int) champ_recu('compte', 12));
         if ($c !== null && $c['role'] === 'formateur') { equipe_ajouter((int) $c['id'], $pid); annoncer('equipe-ajoute'); }
@@ -187,6 +194,36 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
       </form>
     </section>
 
+    <h2 class="titre-section" id="fichiers">Les fichiers à télécharger</h2>
+    <p class="intro-app">Ils s'affichent en haut à droite de « Mon parcours », dès que l'élève a ses vidéos.</p>
+    <section class="box mt-16 mw-980" aria-label="Les fichiers à télécharger">
+<?php $fichiers = ressources_parcours($pid); if ($fichiers !== []): ?>
+      <ul class="list liste-gestion">
+<?php foreach ($fichiers as $f): ?>
+        <li><span class="grow"><a href="/fichier?id=<?= (int) $f['id'] ?>" download><?= e((string) $f['titre']) ?></a><small class="sous"><?= e((string) $f['nom']) ?>, <?= e(taille_lisible((int) $f['taille'])) ?></small></span><?= bouton_action('fichier-effacer', 'Effacer', ['parcours' => $pid, 'fichier' => $f['id']], 'btn btn-line btn-xs', 'Effacer ' . $f['titre']) ?></li>
+<?php endforeach; ?>
+      </ul>
+<?php endif; ?>
+<?php if (isset($erreurs['fichier'])): ?><?= bloc_message('err', $erreurs['fichier']) ?><?php endif; ?>
+      <form method="post" action="/formateur?p=<?= $pid ?>" enctype="multipart/form-data">
+        <?= champ_jeton() ?>
+        <input type="hidden" name="action" value="fichier"><input type="hidden" name="parcours" value="<?= $pid ?>">
+        <div class="champs-2">
+          <div class="field"><label for="fi-titre">Titre</label><input class="input" id="fi-titre" name="titre" maxlength="120" placeholder="Template MotiveWave"></div>
+          <div class="field"><label for="fi-note">En quelques mots <span class="opt-note">(facultatif)</span></label><input class="input" id="fi-note" name="note" maxlength="160" placeholder="VWAP, volume profile, DOM"></div>
+        </div>
+        <div class="field"><label for="fi-f">Fichier (.zip, .pdf, image, 20 Mo au plus)</label><input class="input input-fichier" type="file" id="fi-f" name="fichier" required accept=".zip,.pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.xlsx"></div>
+        <button type="submit" class="btn btn-line">Ajouter ce fichier</button>
+      </form>
+    </section>
+
+    <h2 class="titre-section" id="appels">Les appels payants</h2>
+    <section class="box mt-16 mw-980" aria-label="Les appels payants">
+<?php $na = (int) valeur("SELECT COUNT(*) FROM rendezvous WHERE parcours_id = ? AND (statut = 'a_placer' OR (statut = 'paye' AND debut > CAST(? AS INTEGER)))", [$pid, time()]); ?>
+      <p><?= dispos_parcours($pid) === [] ? 'Donne tes horaires : les élèves réservent un appel seul avec ' . e((string) $parcours['formateur']) . ' dans un calendrier, puis paient.' : ($na === 0 ? 'Aucun appel réservé pour l\'instant.' : $na . ' appel' . ($na > 1 ? 's' : '') . ' à venir.') ?></p>
+      <div class="row-act"><a class="btn btn-line m-0" href="/formateur/appels?p=<?= $pid ?>">Mes horaires et mes appels</a></div>
+    </section>
+
     <h2 class="titre-section" id="cohortes">Les classes</h2>
 <?php if ($cohortes === []): ?>
     <p class="intro-app">Aucune classe. <?= $admin ? 'Crée la première ci-dessous.' : "L'administrateur crée les classes." ?></p>
@@ -213,7 +250,7 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
         <div class="champs-3">
           <div class="field"><label for="ch-nom">Nom</label><input class="input" id="ch-nom" name="nom" maxlength="80" required value="Classe <?= count(array_filter($cohortes, static fn($c) => empty($c['essai']) && !formule_video($c))) + 1 ?>"></div>
           <div class="field"><label for="ch-jour">Départ (module 1)</label><input class="input" type="date" id="ch-jour" name="jour" required></div>
-          <div class="field"><label for="ch-places">Places</label><input class="input" type="number" id="ch-places" name="places" min="1" max="500" value="50"></div>
+          <div class="field"><label for="ch-places">Places</label><input class="input" type="number" id="ch-places" name="places" min="1" max="500" value="<?= (int) reglage('places_classe', 20) ?>"></div>
         </div>
         <?= choix_formule('ch-formule') ?>
 

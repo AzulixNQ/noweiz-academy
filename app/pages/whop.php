@@ -42,3 +42,5 @@ try {
     return;
 }
 $repondre(200, 'Reçu.');
+if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+try { discord_rattraper(); } catch (Throwable $e) { error_log('Discord : ' . $e->getMessage()); }       // les rôles suivent les paiements

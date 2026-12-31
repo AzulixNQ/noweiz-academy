@@ -155,7 +155,32 @@ function supprimer_compte(int $id): void
     requete('DELETE FROM quiz WHERE compte_id = ?', [$id]);
     requete('DELETE FROM equipe WHERE compte_id = ?', [$id]);
     requete('UPDATE achats SET compte_id = NULL WHERE compte_id = ?', [$id]);      // l'achat reste : c'est une pièce de la vente
+    requete('UPDATE rendezvous SET compte_id = NULL WHERE compte_id = ?', [$id]);
+    requete('UPDATE retractations SET compte_id = NULL WHERE compte_id = ?', [$id]);
     requete('DELETE FROM comptes WHERE id = ?', [$id]);
+}
+
+/* ---------- les conditions d'utilisation (31/12/2026) ---------- */
+
+/* Demande de Weizix : l'élève coche « j'accepte les conditions » au début du premier module, et l'équipe voit qui l'a fait. On garde
+   la date et la version acceptée. Tant que ce n'est pas fait, ses modules ne s'ouvrent pas. L'équipe n'a rien à cocher. */
+
+function conditions_a_jour(array $compte): bool
+{
+    return in_array($compte['role'], ['admin', 'formateur'], true) || (string) ($compte['conditions_version'] ?? '') === (string) reglage('conditions_version');
+}
+
+function conditions_accepter(int $compte_id): void
+{
+    requete('UPDATE comptes SET conditions_le = ?, conditions_version = ? WHERE id = ?', [time(), (string) reglage('conditions_version'), $compte_id]);
+}
+
+/** Pour l'équipe : « Acceptées le 4 janvier 2027 » ou « Pas encore ». */
+function conditions_texte(array $compte): string
+{
+    if (in_array($compte['role'] ?? '', ['admin', 'formateur'], true)) return 'Équipe';
+    if (($compte['conditions_le'] ?? null) === null) return 'Pas encore';
+    return (conditions_a_jour($compte) ? 'Acceptées le ' : 'Ancienne version, le ') . date_fr((int) $compte['conditions_le']);
 }
 
 /* ---------- les liens à usage unique ---------- */

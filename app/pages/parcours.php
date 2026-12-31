@@ -13,16 +13,40 @@ $ouverts = array_map(static fn($c) => (int) $c['parcours_id'], cohortes_visibles
 foreach (lignes('SELECT * FROM parcours ORDER BY ordre, id') as $p) if (!in_array((int) $p['id'], $ouverts, true)) $fermes[] = $p;
 $cadenas = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
 
+$fichiers = ressources_parcours((int) $cohorte['parcours_id']);      // 31/12 : le template MotiveWave de Nojah, en haut à droite
+$ouvrir_fichiers = $fichiers !== [] && ressources_ouvertes($prog, $cohorte);
+
 page_debut('Mon parcours', ['zone' => 'app', 'courant' => 'parcours']);
 ?>
+    <div class="parcours-tete<?= $fichiers !== [] ? ' avec-fichiers' : '' ?>">
+    <div class="parcours-tete-texte">
     <p class="crumb"><?= e($cohorte['nom']) ?><?= formule_video($cohorte) ? '' : ' · départ le ' . e(date_fr((int) $cohorte['debut'])) ?></p>
     <h1 class="h1-app">Mon parcours : <?= e(mb_strtoupper($cohorte['parcours_nom']) === $cohorte['parcours_nom'] ? $cohorte['parcours_nom'] : mb_strtolower($cohorte['parcours_nom'])) ?></h1>
     <?= annonce_html() ?>
     <p class="intro-app"><?= $apercu
         ? 'Aperçu : tous les modules sont ouverts pour toi.'
         : ($libre
-            ? (achat_limite($cohorte['achat'] ?? null) === 'paiement' ? 'Le module 1 est ouvert ; les autres s\'ouvrent avec ton 2e paiement. ' : '') . 'Tu avances à ton rythme : le quiz d\'un module (' . quiz_seuil() . ' % de bonnes réponses) ouvre le suivant.'
+            ? (achat_limite($cohorte['achat'] ?? null) === 'paiement' ? 'La première moitié des modules est à toi ; la suite s\'ouvre avec ton 2e paiement. ' : '') . 'Tu avances à ton rythme : le quiz d\'un module (' . quiz_seuil() . ' % de bonnes réponses) ouvre le suivant.'
             : 'Un module s\'ouvre chaque semaine pour ta classe, une fois le quiz du module précédent validé (' . quiz_seuil() . ' % de bonnes réponses).') ?></p>
+    </div>
+<?php if ($fichiers !== []): ?>
+    <section class="fichiers" aria-labelledby="fi-t">
+      <h2 id="fi-t">À télécharger</h2>
+      <ul>
+<?php foreach ($fichiers as $f): $peut = $ouvrir_fichiers && conditions_a_jour($compte); ?>
+        <li>
+          <span class="grow"><b><?= e((string) $f['titre']) ?></b><small><?= e(($f['note'] !== null ? $f['note'] . ' · ' : '') . taille_lisible((int) $f['taille'])) ?></small></span>
+<?php if ($peut): ?>
+          <a class="btn btn-main btn-sm" href="/fichier?id=<?= (int) $f['id'] ?>" download aria-label="Télécharger <?= e((string) $f['titre']) ?>">Télécharger</a>
+<?php else: ?>
+          <small class="fichier-ferme"><?= $cadenas ?><?= $ouvrir_fichiers ? 'S\'ouvre avec ton premier module' : 'S\'ouvre avec tes vidéos' ?></small>
+<?php endif; ?>
+        </li>
+<?php endforeach; ?>
+      </ul>
+    </section>
+<?php endif; ?>
+    </div>
 <?php if ($prog === []): ?>
     <p class="msg msg-info mt-28" role="status">Les modules de ce parcours ne sont pas encore en ligne.</p>
 <?php else: ?>

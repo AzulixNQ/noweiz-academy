@@ -16,6 +16,19 @@ Le design est celui de la maquette validée (`assets/maquette.css` en est la cop
 - Le site ouvre le 4 janvier 2027 à 0 h 05.
 - **Les payouts en avant** (demande de Nojah, 28/12 au soir) : la section `#payouts`, juste sous le haut de page : 44 035 $ en 20 payouts (13 Lucid Trading, 5 Topstep, 2 FTMO), l'invitation LucidMaxx (`assets/img/lucidmaxx.webp`) et le mur. Un payout de plus : ajouter son image dans `assets/img/certificats/` (hauteur 440, WebP), son nom dans `CERTS` (`assets/fermee.js`), et changer les totaux dans `app/pages/accueil.php`. `certificats/autres/` : challenge, vérification et total FTMO (dans le mur, pas dans le compte). Les QR codes restent visibles, à la demande de Nojah. Le premier payout (870 $, Topstep, 20/08/2025) n'a pas de certificat : sa preuve est l'historique Topstep, sur Noweiz HUB.
 
+## Le 31/12/2026 (listes de Weizix du 30/12 et de Nojah du 31/12)
+
+- **Conditions** : une case « j'ai lu et j'accepte » avant le premier module (`conditions_a_jour`, `conditions_version` dans `app/config.php` : la changer redemande l'accord à tous). La date et la version se voient dans « Comptes et invitations » et dans le suivi de chaque classe.
+- **Après un achat**, la création du compte demande deux cases : les conditions, et « je veux mes vidéos tout de suite » (perte du droit de rétractation, article L221-28, 13°, confirmée par e-mail). Whop n'a pas de case à cocher (seulement un champ texte) : c'est pour ça que c'est ici.
+- **En 2 fois** : la première moitié des modules au premier paiement (`premiere_part`), la suite au second.
+- **Fichiers à télécharger** (`app/ressources.php`, table `ressources`, `<données>/ressources`) : ajoutés dans l'espace formateur, affichés en haut à droite de « Mon parcours », ouverts avec les vidéos.
+- **Appels payants** (`app/appels.php`, `/lives`, `/appel`, `/formateur/appels`) : l'équipe donne ses horaires de la semaine, l'élève choisit un créneau, il est gardé 30 minutes, il paie sur Whop (adresse e-mail remplie et bloquée : c'est elle qui relie le paiement au créneau). Durées et prix : `appels` dans `app/config.php` ; sans plan Whop, pas de bouton.
+- **Discord** (`app/discord.php`, `/discord`, `/admin/discord`) : connexion de l'élève, ajout au serveur et rôle par le bot ; retrait après un remboursement, une suspension ou un 2e paiement refusé depuis trop longtemps. Sans réglages, rien ne s'affiche.
+- **Rétractation en ligne** (`/retractation`, lien en bas de chaque page) : obligatoire depuis le 19 juin 2026 (articles L221-21 et D221-5). Deux temps, accusé daté par e-mail, message à l'équipe.
+- **Conditions de vente** réécrites (tableau des prix, articles, encadré de la garantie légale : annexe de l'article D211-4). À faire relire par un professionnel.
+- **Vendeur** : `editeur.complet` reste à `false` tant que le nom complet, l'adresse et le SIREN manquent ; le site ne vend pas avant.
+- Essais : `node outils/essais_appels.js` (faux Whop et faux Discord).
+
 ## Les paiements (29/12/2026)
 
 - La vente se fait sur le Whop de Nojah (« Noweiz Academy », `biz_viMeJ2qeGYAdmH`) ; les offres, les plans et les liens sont dans `app/config.php` (`paiement`). Tout le code est dans `app/paiement.php`.
@@ -74,7 +87,7 @@ Le design est celui de la maquette validée (`assets/maquette.css` en est la cop
 - **Envoi des vidéos** (`/formateur/envoi`, `assets/formateur.js`) : le navigateur découpe le fichier en morceaux (8 Mo au plus, toujours sous la limite de PHP), chaque morceau est renvoyé jusqu'à 4 fois si la connexion coupe, le serveur dit où il en est. À la fin : vérification que c'est une vidéo MP4 (boîte `ftyp`), rangement dans `<données>/videos/`, durée lue par le navigateur. Envois abandonnés effacés après un jour. Taille maximale : `video_max_mo` (4 Go). `/sante` donne `envoi_mo`, la limite de PHP.
 
 ## Ce qui n'existe pas encore
-Le paiement (inscription automatique dans une cohorte), le lien avec Discord (rôles, salons), les présences aux lives.
+Les présences aux appels.
 
 ## Sécurité
 - Les mots de passe sont brouillés (Argon2id) ; les jetons de connexion et les liens ne sont gardés que sous forme d'empreinte.

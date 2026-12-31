@@ -335,6 +335,63 @@ function migrations(string $pilote): array
             "ALTER TABLE inscriptions ADD COLUMN achat_id $ref NULL",
             "ALTER TABLE liens ADD COLUMN achat_id $ref NULL",
         ], $apart('achats_compte', 'achats', 'compte_id'), $apart('achats_email', 'achats', 'email'), $apart('paiements_achat', 'paiements', 'achat_id')),
+        // 7 (31/12/2026) : les conditions acceptées (quand, quelle version), le compte Discord relié et ses rôles, les fichiers à
+        //    télécharger d'un parcours, les appels payants (créneaux, jours fermés, rendez-vous), les demandes de rétractation
+        array_merge([
+            "ALTER TABLE comptes ADD COLUMN conditions_le $date NULL",
+            "ALTER TABLE comptes ADD COLUMN conditions_version $court NULL",
+            "ALTER TABLE comptes ADD COLUMN discord_id $court NULL",
+            "ALTER TABLE comptes ADD COLUMN discord_roles $court NULL",
+            "CREATE TABLE IF NOT EXISTS ressources (
+                id $id,
+                parcours_id $ref NOT NULL,
+                titre $court NOT NULL,
+                note $court NULL,
+                nom $court NOT NULL,
+                fichier $court NOT NULL,
+                taille $ref NOT NULL,
+                cree_le $date NOT NULL" . $dans('ressources_parcours', 'parcours_id') . "
+            )$fin",
+            "CREATE TABLE IF NOT EXISTS dispos (
+                id $id,
+                parcours_id $ref NOT NULL,
+                jour $ref NOT NULL,
+                de $ref NOT NULL,
+                a $ref NOT NULL" . $dans('dispos_parcours', 'parcours_id') . "
+            )$fin",
+            "CREATE TABLE IF NOT EXISTS dispos_fermees (
+                id $id,
+                parcours_id $ref NOT NULL,
+                jour $court NOT NULL,
+                UNIQUE (parcours_id, jour)
+            )$fin",
+            "CREATE TABLE IF NOT EXISTS rendezvous (
+                id $id,
+                parcours_id $ref NOT NULL,
+                compte_id $ref NULL,
+                email $court NOT NULL,
+                offre $court NOT NULL,
+                debut $date NULL,
+                duree $ref NOT NULL,
+                sujet TEXT NULL,
+                statut $court NOT NULL,
+                expire_le $date NULL,
+                accord_le $date NULL,
+                paiement_id $court NULL UNIQUE,
+                montant $court NULL,
+                paye_le $date NULL,
+                cree_le $date NOT NULL" . $dans('rendezvous_debut', 'parcours_id, debut') . $dans('rendezvous_compte', 'compte_id') . "
+            )$fin",
+            "CREATE TABLE IF NOT EXISTS retractations (
+                id $id,
+                compte_id $ref NULL,
+                nom $court NOT NULL,
+                email $court NOT NULL,
+                achat TEXT NOT NULL,
+                recu_le $date NOT NULL
+            )$fin",
+        ], $apart('ressources_parcours', 'ressources', 'parcours_id'), $apart('dispos_parcours', 'dispos', 'parcours_id'),
+           $apart('rendezvous_debut', 'rendezvous', 'parcours_id, debut'), $apart('rendezvous_compte', 'rendezvous', 'compte_id')),
     ];
 }
 

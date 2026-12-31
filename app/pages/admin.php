@@ -59,7 +59,7 @@ $nouveau = lire_temoin('invitation');
 if ($nouveau !== '') effacer_temoin('invitation');
 if (lien_valable('invitation', $nouveau) === null) $nouveau = '';
 
-$comptes = requete('SELECT id, prenom, email, discord, role, confirme_le, cree_le, vu_le FROM comptes ORDER BY cree_le DESC, id DESC')->fetchAll();
+$comptes = requete('SELECT id, prenom, email, discord, role, confirme_le, cree_le, vu_le, conditions_le, conditions_version FROM comptes ORDER BY cree_le DESC, id DESC')->fetchAll();
 $invitations = requete("SELECT id, role, note, cree_le, expire_le, acces FROM liens WHERE type = 'invitation' AND utilise_le IS NULL AND expire_le > ? ORDER BY cree_le DESC, id DESC", [time()])->fetchAll();
 
 page_debut('Comptes et invitations', ['zone' => 'app', 'courant' => 'admin']);
@@ -156,13 +156,14 @@ page_debut('Comptes et invitations', ['zone' => 'app', 'courant' => 'admin']);
         <h2 id="a-comptes"><?= count($comptes) ?> compte<?= count($comptes) > 1 ? 's' : '' ?></h2>
         <div class="table-box">
           <table>
-            <thead><tr><th scope="col">Prénom</th><th scope="col">E-mail</th><th scope="col">Discord</th><th scope="col">Créé le</th><th scope="col">Dernière visite</th><th scope="col">Rôle</th></tr></thead>
+            <thead><tr><th scope="col">Prénom</th><th scope="col">E-mail</th><th scope="col">Discord</th><th scope="col">Conditions</th><th scope="col">Créé le</th><th scope="col">Dernière visite</th><th scope="col">Rôle</th></tr></thead>
             <tbody>
 <?php foreach ($comptes as $c): ?>
               <tr>
                 <th scope="row"><?= e($c['prenom']) ?><?= (int) $c['id'] === (int) $moi['id'] ? ' <span class="tag">toi</span>' : '' ?></th>
                 <td><?= e($c['email']) ?><?= $c['confirme_le'] === null ? ' <span class="tag">à confirmer</span>' : '' ?></td>
                 <td><?= $c['discord'] !== null ? e($c['discord']) : '<span class="pale">—</span>' ?></td>
+                <td><?= e(conditions_texte($c)) ?></td>
                 <td><?= e(date_fr((int) $c['cree_le'])) ?></td>
                 <td><?= e(date_fr($c['vu_le'] !== null ? (int) $c['vu_le'] : null)) ?></td>
                 <td class="td-act">

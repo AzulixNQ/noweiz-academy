@@ -92,4 +92,7 @@ require __DIR__ . '/cours.php';
 require __DIR__ . '/formateur.php';
 require __DIR__ . '/fiches.php';
 require __DIR__ . '/paiement.php';
+require __DIR__ . '/appels.php';
+require __DIR__ . '/ressources.php';
+require __DIR__ . '/discord.php';
 require __DIR__ . '/vues.php';

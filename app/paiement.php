@@ -6,11 +6,12 @@ declare(strict_types=1);
 
    Les règles, décidées par Louis le 29/12/2026 :
    - en une fois, ou en 2 fois à 30 jours d'écart au-dessus de 500 € ;
-   - en 2 fois : le module 1 s'ouvre au premier paiement, tout le reste au second ;
+   - en 2 fois : la première moitié des modules s'ouvre au premier paiement, la suite au second (Weizix, 30/12 ; avant : le module 1) ;
    - l'élève peut payer le reste quand il veut (/solde) : tout s'ouvre, et le prélèvement prévu est annulé chez Whop. Il faut la clé
      d'API de Whop : tant qu'elle n'est pas collée, on vend quand même et ce choix n'est proposé nulle part (30/12/2026) ;
    - mentorat en 2 fois : il suit les appels en attendant ; second paiement refusé : appels et replays se ferment après 3 jours ;
-   - les vidéos s'ouvrent quand l'élève le demande (il renonce alors à ses 14 jours pour elles), sinon au bout de 14 jours.
+   - les vidéos s'ouvrent quand l'élève le demande (il renonce alors à ses 14 jours pour elles), sinon au bout de 14 jours. Depuis le
+     31/12, il le demande d'une case en créant son compte ; s'il ne la coche pas, l'encadré de son espace le lui propose.
 
    Un achat (table achats) garde l'offre, les paiements reçus et le compte de l'élève. Une inscription dans une classe pointe vers
    son achat : c'est lui qui dit ce qui est ouvert. Une inscription sans achat (invitation, équipe) n'est jamais limitée.
@@ -56,9 +57,11 @@ function vente_manque(): array
     $c = whop_codes();
     if (empty($c['secret'])) $m[] = 'Le secret du webhook, à coller plus bas.';
     // La loi demande que l'acheteur sache à qui il achète (et les conditions de vente le promettent).
-    foreach (['nom' => 'Le nom du vendeur', 'adresse' => 'L\'adresse du vendeur', 'immatriculation' => 'Le numéro SIREN du vendeur'] as $k => $quoi) {
-        if (trim((string) reglage('editeur.' . $k, '')) === '') $m[] = $quoi . ', dans les mentions légales.';
-    }
+    $manque = [];
+    if (reglage('editeur.complet') !== true || trim((string) reglage('editeur.nom', '')) === '') $manque[] = 'nom complet';
+    if (reglage('editeur.complet') !== true || trim((string) reglage('editeur.adresse', '')) === '') $manque[] = 'adresse postale';
+    if (trim((string) reglage('editeur.immatriculation', '')) === '') $manque[] = 'numéro SIREN';
+    if ($manque !== []) $m[] = 'Les informations du vendeur, dans les mentions légales : ' . implode(', ', $manque) . '. La loi les demande pour vendre.';
     return $m;
 }
 
@@ -122,7 +125,7 @@ function achat_fin_delai(array $a): int
     return (int) $a['cree_le'] + (int) reglage('retractation_jours', 14) * JOUR;
 }
 
-/** Ce qui limite les vidéos d'un achat : 'accord' (pas encore demandées), 'paiement' (module 1 seulement), ou null (tout est ouvert). */
+/** Ce qui limite les vidéos d'un achat : 'accord' (pas encore demandées), 'paiement' (la première moitié), ou null (tout est ouvert). */
 function achat_limite(?array $a): ?string
 {
     if ($a === null) return null;
@@ -288,6 +291,11 @@ function whop_paiement(array $d): void
 {
     $quoi = offre_du_plan(whop_plan($d));
     $pid = (string) ($d['id'] ?? '');
+    $appel = appel_du_plan(whop_plan($d));          // 31/12 : un appel seul avec un formateur (app/appels.php)
+    if ($appel !== null && $pid !== '') {
+        rdv_paiement($appel, $pid, normaliser_email((string) ($d['customer_email'] ?? ($d['user']['email'] ?? ''))), whop_montant($d['total'] ?? null), whop_date($d['paid_at'] ?? null) ?? time());
+        return;
+    }
     if ($quoi === null || $pid === '') return;
     [$cle, $facon] = $quoi;
     $adhesion = (string) ($d['membership_id'] ?? ($d['membership']['id'] ?? ''));
@@ -407,6 +415,7 @@ function whop_adhesion(array $d): void
 function whop_remboursement(array $d): void
 {
     if ((string) ($d['status'] ?? '') !== 'succeeded') return;
+    if (rdv_remboursement((string) ($d['payment']['id'] ?? ($d['payment_id'] ?? '')), whop_montant($d['amount'] ?? null))) return;
     $p = ligne('SELECT * FROM paiements WHERE id = ?', [(string) ($d['payment']['id'] ?? ($d['payment_id'] ?? ''))]);
     if ($p === null || $p['rembourse_le'] !== null) return;
     $rendu = whop_montant($d['amount'] ?? null);
@@ -419,11 +428,16 @@ function whop_remboursement(array $d): void
     $reste = (int) valeur('SELECT COUNT(*) FROM paiements WHERE achat_id = ? AND rembourse_le IS NULL', [$p['achat_id']]);
     if ($reste === 0) requete("UPDATE achats SET statut = 'rembourse', refuse_le = NULL WHERE id = ?", [$p['achat_id']]);
     $a = achat_par_id((int) $p['achat_id']);
-    courriel_equipe('Un paiement remboursé', [$a['email'] . ' : ' . euros($rendu) . ' rendus (' . (offre((string) $a['offre'])['nom'] ?? $a['offre']) . ').', $reste === 0 ? 'Son accès est fermé.' : 'Il lui reste ' . $reste . ' paiement non remboursé : son accès est limité au module 1.'], 'Voir les paiements', url_site('/admin/paiement'));
+    courriel_equipe('Un paiement remboursé', [$a['email'] . ' : ' . euros($rendu) . ' rendus (' . (offre((string) $a['offre'])['nom'] ?? $a['offre']) . ').', $reste === 0 ? 'Son accès est fermé.' : 'Il lui reste ' . $reste . ' paiement non remboursé : son accès est limité à la première moitié des modules.'], 'Voir les paiements', url_site('/admin/paiement'));
 }
 
 function whop_litige(array $d): void
 {
+    $rdv = ligne('SELECT * FROM rendezvous WHERE paiement_id = ?', [(string) ($d['payment']['id'] ?? ($d['payment_id'] ?? ''))]);
+    if ($rdv !== null) {
+        if (noter_une_fois('litige-' . (string) ($d['id'] ?? $rdv['paiement_id']))) courriel_equipe('Un appel contesté', [$rdv['email'] . ' conteste auprès de sa banque un appel de ' . euros((float) $rdv['montant']) . '.', 'Réponds sur Whop, dans les délais indiqués.'], 'Voir les appels', url_site('/formateur/appels?p=' . (int) $rdv['parcours_id']));
+        return;
+    }
     $p = ligne('SELECT * FROM paiements WHERE id = ?', [(string) ($d['payment']['id'] ?? ($d['payment_id'] ?? ''))]);
     if ($p === null || !noter_une_fois('litige-' . (string) ($d['id'] ?? $p['id']))) return;
     $a = achat_par_id((int) $p['achat_id']);
@@ -532,7 +546,7 @@ function achat_encadre(?array $a): string
         $fin = (int) achat_fin_appels($a);
         $h .= '<section class="box box-wide achat-box achat-refus" aria-labelledby="ach-refus"><p class="eyebrow">Ton 2e paiement</p>'
             . '<h2 id="ach-refus">Il n\'est pas passé</h2>'
-            . '<p class="box-text">Ta banque a refusé les ' . e($reste) . ' qui restent. Le module 1 reste ouvert, la suite attend ce paiement.'
+            . '<p class="box-text">Ta banque a refusé les ' . e($reste) . ' qui restent. La première moitié des modules reste ouverte, la suite attend ce paiement.'
             . ($mentorat ? ' ' . (time() < $fin ? 'Les appels et les replays restent ouverts jusqu\'au ' . e(date_fr($fin, true)) . '.' : 'Les appels et les replays sont fermés jusqu\'au règlement.') : '') . '</p>'
             . (solde_possible()
                 ? '<div class="row-act"><a class="btn btn-main m-0" href="' . e(lien_regler($a)) . '">Payer ' . e($reste) . '</a><small>Tout se rouvre dans la minute.</small></div>'
@@ -541,7 +555,7 @@ function achat_encadre(?array $a): string
     } else {
         $h .= '<section class="box box-wide achat-box" aria-labelledby="ach-reste"><p class="eyebrow">Ton paiement en 2 fois</p>'
             . '<h2 id="ach-reste">Il te reste ' . e($reste) . '</h2>'
-            . '<p class="box-text">' . ($a['prochain_le'] !== null ? 'Prélèvement prévu le ' . e(date_fr((int) $a['prochain_le'])) . '. ' : '') . 'D\'ici là, tu as le module 1' . ($mentorat ? ' et les appels de ta classe' : '') . '. Tous les autres modules s\'ouvrent dès que c\'est payé.</p>'
+            . '<p class="box-text">' . ($a['prochain_le'] !== null ? 'Prélèvement prévu le ' . e(date_fr((int) $a['prochain_le'])) . '. ' : '') . 'D\'ici là, tu as la première moitié des modules' . ($mentorat ? ' et les appels de ta classe' : '') . '. Tous les autres modules s\'ouvrent dès que c\'est payé.</p>'
             . (solde_possible() ? '<div class="row-act"><a class="btn btn-main m-0" href="/solde?a=' . (int) $a['id'] . '">Payer le reste maintenant</a><small>Le prélèvement prévu est alors annulé.</small></div>' : '') . '</section>';
     }
     return $h;

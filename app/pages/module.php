@@ -16,6 +16,15 @@ $apercu = !empty($cohorte['apercu']);
 $lecons = lecons_module((int) $module['id']);
 [, $vues] = vues_compte((int) $compte['id'], (int) $cohorte['parcours_id']);
 
+// Les conditions d'utilisation, à accepter une fois avant la première leçon (demande de Weizix, 30/12/2026).
+$a_accepter = !conditions_a_jour($compte);
+if ($a_accepter && methode() === 'POST') {
+    verifier_formulaire();
+    if (champ_recu('conditions', 1) === '1') { conditions_accepter((int) $compte['id']); annoncer('conditions-acceptees'); }
+    else annoncer('conditions-manque');
+    rediriger('/module?id=' . (int) $module['id']);
+}
+
 // « Leçon vue » : on note, puis on passe à la suivante (ou au quiz).
 if (methode() === 'POST') {
     verifier_formulaire();
@@ -54,7 +63,22 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
 <?php if (!empty($module['essai'])): ?>
     <p class="essai-note">Contenu de démonstration : les vraies leçons sont celles de <?= e($cohorte['formateur']) ?>.</p>
 <?php endif; ?>
-<?php if ($l === null): ?>
+<?php if ($a_accepter): ?>
+    <section class="box box-wide achat-box conditions-box" aria-labelledby="cd-t">
+      <p class="eyebrow">Avant de commencer</p>
+      <h2 id="cd-t">Les règles de la formation</h2>
+      <ul class="puces">
+        <li>Ton compte est à toi seul : il ne se prête pas et ne se partage pas.</li>
+        <li>Les vidéos ne s'enregistrent pas, ne se copient pas et ne se revendent pas. Ton nom est affiché dessus.</li>
+        <li>C'est une formation, pas un conseil en investissement : le trading comporte un risque de perte.</li>
+      </ul>
+      <form method="post" action="/module?id=<?= (int) $module['id'] ?>">
+        <?= champ_jeton() ?>
+        <label class="achat-accord"><input type="checkbox" name="conditions" value="1" required> <span>J'ai lu et j'accepte les <a href="/conditions" target="_blank" rel="noopener">conditions d'utilisation</a>.</span></label>
+        <button type="submit" class="btn btn-main">Ouvrir le module</button>
+      </form>
+    </section>
+<?php elseif ($l === null): ?>
     <p class="msg msg-info mt-28" role="status">Les leçons de ce module ne sont pas encore en ligne.</p>
 <?php else: ?>
     <div class="lesson">

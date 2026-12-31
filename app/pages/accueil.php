@@ -310,7 +310,7 @@ if (!headers_sent()) {
     <div class="cadre">
       <div class="bloc-tete">
         <h2 class="titre-2" id="prix-titre"><span>Les vidéos,</span> <span>à ton rythme.</span></h2>
-        <p class="bloc-texte">Toute la formation, sans accompagnement : tu suis les vidéos seul, quand tu veux. Pas d'appel ni de réponse personnelle ici, c'est le rôle du <a href="#mentorat">mentorat</a>. Au-dessus de 500&nbsp;€, tu peux payer en 2&nbsp;fois, sans frais : le module&nbsp;1 s'ouvre au premier paiement, tous les autres au second, 30&nbsp;jours après<?= solde_possible() ? ' ou dès que tu veux' : '' ?>.</p>
+        <p class="bloc-texte">Toute la formation, sans accompagnement : tu suis les vidéos seul, quand tu veux. Pas d'appel ni de réponse personnelle ici, c'est le rôle du <a href="#mentorat">mentorat</a>. Au-dessus de 500&nbsp;€, tu peux payer en 2&nbsp;fois, sans frais : la première moitié des modules s'ouvre au premier paiement, la suite au second, 30&nbsp;jours après<?= solde_possible() ? ' ou dès que tu veux' : '' ?>.</p>
       </div>
       <div class="offres">
 <?php foreach ([
@@ -360,7 +360,7 @@ if (!headers_sent()) {
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h7A2.5 2.5 0 0 1 16 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 16.5zM16 10.5l4.5-2.6v8.2L16 13.5"/></svg><b>Des appels en direct</b><span>Sur Discord, avec ton formateur et ta classe.</span></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7L7.5 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5zM9.8 9.7a2.25 2.25 0 1 1 3.2 2.05c-.7.3-1 .7-1 1.35M12 14.6v.01"/></svg><b>Tes questions, ses réponses</b><span>Tu ne restes pas bloqué sur un module.</span></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM15.7 11.2a2.5 2.5 0 1 0 0-5M3 18.5c.5-3 2.7-4.7 5.5-4.7s5 1.7 5.5 4.7M16 14.2c2.5 0 4.400 1.5 4.9 4.3"/></svg><b>Ta classe</b><span>Un départ commun, et vous avancez ensemble.</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5.5 19.5c.6-3.3 3.2-5.2 6.5-5.2s5.9 1.9 6.5 5.2"/></svg><b>Un appel seul avec lui</b><span>À la fin de ta classe, rien que pour toi.</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5.5 19.5c.6-3.3 3.2-5.2 6.5-5.2s5.9 1.9 6.5 5.2"/></svg><b><?= (int) reglage('places_classe', 20) ?>&nbsp;personnes au plus</b><span>Une petite classe : il a le temps de te répondre.</span></li>
         </ul>
         <div class="mento-offres">
 <?php foreach (['of' => ['Order flow', 'Avec Nojah'], 'ict' => ['ICT', 'Avec Weizix'], 'pack' => ['Le pack', 'Avec Nojah et Weizix']] as $p => [$nomo, $qui]): ?>
@@ -377,7 +377,7 @@ if (!headers_sent()) {
           </article>
 <?php endforeach; ?>
         </div>
-        <p class="mento-note">En 2&nbsp;fois, sans frais : le module&nbsp;1 et les appels de ta classe dès le premier paiement, tous les autres modules au second. Le mentorat t'aide à appliquer la méthode : il ne donne pas de signaux et ne promet aucun gain.</p>
+        <p class="mento-note">En 2&nbsp;fois, sans frais : la première moitié des modules et les appels de ta classe dès le premier paiement, la suite au second. Le mentorat t'aide à appliquer la méthode : il ne donne pas de signaux et ne promet aucun gain.</p>
       </div>
     </div>
   </section>
@@ -496,13 +496,14 @@ if (!headers_sent()) {
 <?php else: ?>
         <details open><summary>Quand ouvre la formation ?</summary><p><?= $annee || $fin === false ? "En 2027. La date exacte sera annoncée d'abord aux inscrits de la liste d'attente." : e(ucfirst(ouverture_txt())) . (date('H:i', $fin) !== '00:00' ? ', heure de Paris' : '') . ". Les inscrits de la liste d'attente sont prévenus en premier." ?></p></details>
 <?php endif; ?>
-        <details><summary>Les vidéos ou le mentorat : quelle différence ?</summary><p>Avec les vidéos, tu suis toute la formation seul, à ton rythme, sans accompagnement. Avec le mentorat, tu as les mêmes vidéos, et en plus ta classe, des appels sur Discord avec ton formateur, des réponses à tes questions et un appel seul avec lui à la fin.</p></details>
+        <details><summary>Les vidéos ou le mentorat : quelle différence ?</summary><p>Avec les vidéos, tu suis toute la formation seul, à ton rythme, sans accompagnement. Avec le mentorat, tu as les mêmes vidéos, et en plus ta classe, des appels sur Discord avec ton formateur, et des réponses à tes questions. Une classe, c'est <?= (int) reglage('places_classe', 20) ?>&nbsp;personnes au plus.</p></details>
+        <details><summary>Je peux avoir un appel seul avec Nojah ou Weizix ?</summary><p>Oui, en plus de ta formation : <?= $euros((float) (reglage('appels')['1h']['prix'] ?? 0)) ?> l'heure. Tu choisis ton jour et ton heure dans un calendrier, depuis ton espace.</p></details>
 <?php if ($prix): ?>
         <details><summary>Combien ça coûte ?</summary><p>Les vidéos : <?= $euros($tarifs['video']['of']['prix']) ?> l'order flow, <?= $euros($tarifs['video']['ict']['prix']) ?> l'ICT, <?= $euros($tarifs['video']['pack']['prix']) ?> les deux. Le mentorat, vidéos comprises : <?= $euros($tarifs['mentorat']['of']['prix']) ?> l'order flow, <?= $euros($tarifs['mentorat']['ict']['prix']) ?> l'ICT, <?= $euros($tarifs['mentorat']['pack']['prix']) ?> les deux.</p></details>
 <?php else: ?>
         <details><summary>Combien ça coûte ?</summary><p>Les prix seront annoncés d'abord aux inscrits de la liste d'attente, avant l'ouverture.</p></details>
 <?php endif; ?>
-        <details><summary>Je peux payer en plusieurs fois ?</summary><p>Oui, en 2&nbsp;fois et sans frais, pour tout ce qui coûte plus de 500&nbsp;€. Le premier paiement ouvre le module&nbsp;1 (et les appels, avec le mentorat). Le second part 30&nbsp;jours après et ouvre tout le reste.<?= solde_possible() ? ' Tu ne veux pas attendre ? Tu le paies quand tu veux depuis ton espace.' : '' ?></p></details>
+        <details><summary>Je peux payer en plusieurs fois ?</summary><p>Oui, en 2&nbsp;fois et sans frais, pour tout ce qui coûte plus de 500&nbsp;€. Le premier paiement ouvre la première moitié des modules (et les appels, avec le mentorat). Le second part 30&nbsp;jours après et ouvre la suite.<?= solde_possible() ? ' Tu ne veux pas attendre ? Tu le paies quand tu veux depuis ton espace.' : '' ?></p></details>
         <details><summary>Je garde l'accès après la formation ?</summary><p>Oui, à vie : les vidéos et les quiz. Avec le mentorat, les replays des appels aussi.</p></details>
         <details><summary>Et les lives ?</summary><p>Ils se passent sur <a href="https://www.tiktok.com/@nojahonorderflow" target="_blank" rel="noopener">TikTok</a>, ouverts à tout le monde. Discord sert aux appels du mentorat.</p></details>
         <details><summary>Je rate un appel du mentorat ?</summary><p>Son replay est ajouté à ton espace.</p></details>

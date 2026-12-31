@@ -22,6 +22,8 @@ $test = (bool) reglage('test');
     <li><b>Ton prénom, ton e-mail et ton pseudo Discord</b> (si tu le donnes) : pour t'identifier, t'écrire au sujet de ton compte et t'ouvrir le salon de ta classe.</li>
     <li><b>Ton mot de passe</b>, sous une forme brouillée : personne ne peut le lire, pas même l'équipe.</li>
     <li><b>Les certificats que tu ajoutes</b> (payouts, comptes validés) : pour garder une trace de tes résultats. Seuls toi et l'équipe des formateurs les voyez. Tu peux les effacer quand tu veux.</li>
+    <li><b>Ton compte Discord</b>, si tu le connectes : son numéro et ton pseudo, pour te donner ton rôle et le retirer. Discord te demande ton accord ; on ne voit ni tes messages, ni tes amis, ni tes serveurs.</li>
+    <li><b>La date où tu as accepté les conditions d'utilisation</b>, et leur version. L'équipe la voit.</li>
     <li><b>Les dates</b> de création du compte et de ta dernière visite.</li>
     <li><b>Tes connexions en cours</b>, pour te garder connecté <?= (int) reglage('session_jours') ?> jours sur un appareil.</li>
     <li><b>Les tentatives ratées</b> (connexion, inscriptions trop nombreuses), sous une forme qui ne permet pas de retrouver ton e-mail ni ton adresse IP, pendant un jour au plus : elles servent à bloquer les robots.</li>
@@ -31,7 +33,9 @@ $test = (bool) reglage('test');
   <h2>Tes achats</h2>
   <ul>
     <li><b>Ce que le site garde</b> : l'adresse e-mail donnée au paiement, ce que tu as acheté, les dates et les montants payés, et la date à laquelle tu as demandé l'ouverture de tes vidéos. C'est ce qui ouvre ton accès et prouve la vente : la loi demande de garder les pièces de comptabilité 10&nbsp;ans, même si tu supprimes ton compte.</li>
-    <li><b>Ce que le site ne voit jamais</b> : ton numéro de carte. Le paiement se fait chez Whop, qui a sa propre <a href="https://whop.com/privacy" target="_blank" rel="noopener">politique de confidentialité</a>.</li>
+    <li><b>Tes appels</b> : la date, la durée, et ce que tu as écrit vouloir travailler. Seule l'équipe des formateurs le voit.</li>
+    <li><b>Une rétractation</b> : ton nom, ton e-mail, l'achat et la date de ta demande, gardés comme preuve.</li>
+    <li><b>Ce que le site ne voit jamais</b> : ton numéro de carte ni tes coordonnées bancaires. Le paiement se fait chez Whop, qui a sa propre <a href="https://whop.com/privacy" target="_blank" rel="noopener">politique de confidentialité</a>.</li>
   </ul>
 
   <h2 id="temoins">Les cookies</h2>

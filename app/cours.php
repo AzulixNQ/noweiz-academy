@@ -230,7 +230,7 @@ function progression(array $compte, array $cohorte): array
         } else {
             $ouvert = $maintenant >= $ouvre_le && $precedent;
             $raison = $maintenant < $ouvre_le ? 'date' : (!$precedent ? 'quiz' : null);
-            if ($limite === 'accord' || ($limite === 'paiement' && $i > 0)) {
+            if ($limite === 'accord' || ($limite === 'paiement' && $i >= premiere_part(count($mods)))) {
                 $ouvert = false;
                 $raison = $limite;
             }
@@ -248,6 +248,12 @@ function progression(array $compte, array $cohorte): array
         $precedent = $valide;
     }
     return $cache[$cle] = $out;
+}
+
+/** En 2 fois : combien de modules s'ouvrent au premier paiement. La première moitié, arrondie au-dessus (réglage premiere_part). */
+function premiere_part(int $nb): int
+{
+    return max(1, (int) ceil($nb * max(0.0, min(1.0, (float) reglage('premiere_part', 0.5)))));
 }
 
 /** Le module à travailler : le premier ouvert et pas encore validé ; sinon le dernier ouvert. */
