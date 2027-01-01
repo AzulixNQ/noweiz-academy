@@ -56,6 +56,7 @@ $pages = [
     '/appel' => 'appel',
     '/appel/agenda' => 'appel_agenda',
     '/formateur/appels' => 'formateur_appels',
+    '/formateur/appareils' => 'formateur_appareils',
     '/retractation' => 'retractation',
     '/omegga' => 'omegga',
 ];

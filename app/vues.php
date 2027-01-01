@@ -42,6 +42,10 @@ function texte_annonce(string $code, string $detail = ''): ?array
         'compte-cree' => ['ok', "Ton compte est créé. On t'a envoyé un e-mail pour confirmer ton adresse : regarde aussi dans les indésirables."],
         'compte-cree-sans-mail' => ['info', "Ton compte est créé. L'e-mail de confirmation n'est pas parti : tu peux le renvoyer depuis « Mon compte »."],
         'deconnecte' => ['ok', 'Tu es déconnecté.'],
+        'appareil-autre' => ['info', 'Ton compte marche maintenant sur un autre appareil. Pour revenir sur celui-ci, connecte-toi : l\'équipe reçoit ta demande.'],
+        'appareil-debloque' => ['ok', 'Appareil débloqué. L\'élève est prévenu par e-mail, son ancien appareil est fermé.'],
+        'appareil-refuse' => ['ok', 'Demande retirée : l\'élève garde son appareil actuel.'],
+        'appareil-libere' => ['ok', 'C\'est fait : le prochain appareil où il se connecte devient le sien.'],
         'session-remplacee' => ['info', 'Ton compte vient de se connecter sur un autre appareil : une seule connexion à la fois est possible. Reconnecte-toi pour continuer ici.'],
         'profil' => ['ok', "C'est enregistré."],
         'email-change' => ['ok', "Ton adresse est changée. On t'a envoyé un e-mail pour la confirmer."],
@@ -78,6 +82,7 @@ function texte_annonce(string $code, string $detail = ''): ?array
         'question-enregistree' => ['ok', 'Question enregistrée.'],
         'question-supprimee' => ['ok', 'Question effacée.'],
         'live-cree' => ['ok', 'Appel programmé : il apparaît chez les élèves de la classe.'],
+        'lives-crees' => ['ok', 'Appels programmés : %s, un par semaine. Ils sont dans le calendrier des élèves de la classe.'],
         'live-supprime' => ['ok', 'Appel effacé.'],
         'certificat-ajoute' => ['ok', 'Certificat ajouté.'],
         'certificat-efface' => ['ok', 'Certificat effacé.'],
@@ -210,6 +215,7 @@ function page_debut(string $titre, array $o = []): void
             $menu['certificat'] = ['/certificat', 'Certificats'];
         }
         if (in_array($compte['role'], ['admin', 'formateur'], true)) $menu['formateur'] = ['/formateur', 'Espace formateur'];
+        if (in_array($compte['role'], ['admin', 'formateur'], true)) { $att = count(appareils_attente($compte)); $menu['appareils'] = ['/formateur/appareils', 'Appareils' . ($att > 0 ? ' (' . $att . ' à débloquer)' : '')]; }
         $menu['compte'] = ['/compte', 'Mon compte'];
         if ($compte['role'] === 'admin') $menu['admin'] = ['/admin', 'Comptes et invitations'];
         if ($compte['role'] === 'admin') $menu['paiement'] = ['/admin/paiement', 'Paiements'];

@@ -26,6 +26,7 @@ $test = (bool) reglage('test');
     <li><b>La date où tu as accepté les conditions d'utilisation</b>, et leur version. L'équipe la voit.</li>
     <li><b>Les dates</b> de création du compte et de ta dernière visite.</li>
     <li><b>Tes connexions en cours</b>, pour te garder connecté <?= (int) reglage('session_jours') ?> jours sur un appareil.</li>
+    <li><b>Ton appareil</b> : un numéro au hasard gardé dans ton navigateur, son nom (par exemple « Chrome sur Windows ») et les dates où il a servi. C'est ce qui réserve ton compte à une seule personne. L'équipe voit le nom et les dates, pas le numéro ni le matériel.</li>
     <li><b>Les tentatives ratées</b> (connexion, inscriptions trop nombreuses), sous une forme qui ne permet pas de retrouver ton e-mail ni ton adresse IP, pendant un jour au plus : elles servent à bloquer les robots.</li>
   </ul>
   <p>Le site t'écrit seulement pour ton compte : confirmer ton adresse, choisir un nouveau mot de passe, te prévenir d'un changement de mot de passe ou d'adresse. Tu peux voir et corriger tes informations, et <b>supprimer ton compte</b>, à tout moment depuis « Mon compte » : tout est effacé tout de suite, sauf la trace de tes achats (ci-dessous).</p>
@@ -40,7 +41,7 @@ $test = (bool) reglage('test');
 
   <h2 id="temoins">Les cookies</h2>
   <ul>
-    <li><b>Nécessaires</b> : un pour ta connexion, un pour protéger les formulaires, un pour afficher un message d'une page à la suivante, un pour te souvenir de ton choix sur cette page. Sans eux, le site ne marche pas : ils sont toujours là.</li>
+    <li><b>Nécessaires</b> : un pour ta connexion, un pour reconnaître ton appareil, un pour protéger les formulaires, un pour afficher un message d'une page à la suivante, un pour te souvenir de ton choix sur cette page. Sans eux, le site ne marche pas : ils sont toujours là.</li>
     <li><b>Mesure des visites</b>, seulement si tu acceptes : Cloudflare Web Analytics compte les visites par page, pays, navigateur et site d'origine. Aucun cookie, aucun identifiant : on ne peut pas te reconnaître ni te suivre d'un site à l'autre.</li>
   </ul>
   <p>Ton choix est gardé 6&nbsp;mois. Tu peux en changer quand tu veux : <a href="#temoins" data-temoins>gérer les cookies</a>.</p>

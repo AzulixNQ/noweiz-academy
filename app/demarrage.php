@@ -84,6 +84,7 @@ set_exception_handler(static function (Throwable $e): void {
 require __DIR__ . '/base.php';
 require __DIR__ . '/http.php';
 require __DIR__ . '/session.php';
+require __DIR__ . '/appareils.php';
 require __DIR__ . '/smtp.php';
 require __DIR__ . '/courriel.php';
 require __DIR__ . '/comptes.php';
@@ -93,6 +94,7 @@ require __DIR__ . '/formateur.php';
 require __DIR__ . '/fiches.php';
 require __DIR__ . '/paiement.php';
 require __DIR__ . '/appels.php';
+require __DIR__ . '/calendrier.php';
 require __DIR__ . '/ressources.php';
 require __DIR__ . '/discord.php';
 require __DIR__ . '/vues.php';

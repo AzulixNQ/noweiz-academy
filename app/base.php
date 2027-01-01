@@ -392,6 +392,20 @@ function migrations(string $pilote): array
             )$fin",
         ], $apart('ressources_parcours', 'ressources', 'parcours_id'), $apart('dispos_parcours', 'dispos', 'parcours_id'),
            $apart('rendezvous_debut', 'rendezvous', 'parcours_id, debut'), $apart('rendezvous_compte', 'rendezvous', 'compte_id')),
+        // 8 (1/01/2027) : l'appareil de chaque élève (app/appareils.php). « debut_le » : le jour où il est devenu le sien
+        [
+            "CREATE TABLE IF NOT EXISTS appareils (
+                id $id,
+                compte_id $ref NOT NULL,
+                jeton $court NOT NULL,
+                nom $court NOT NULL,
+                statut $court NOT NULL,
+                cree_le $date NOT NULL,
+                debut_le $date NULL,
+                vu_le $date NOT NULL,
+                UNIQUE (compte_id, jeton)
+            )$fin",
+        ],
     ];
 }
 

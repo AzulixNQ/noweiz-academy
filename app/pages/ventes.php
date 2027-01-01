@@ -33,6 +33,7 @@ $appels = (array) reglage('appels');
 <?php foreach ($appels as $o): ?>
     <li><b><?= e((string) $o['nom']) ?> seul avec un formateur</b>, en plus et seulement si tu le veux : tu choisis le jour et l'heure avant de payer.</li>
 <?php endforeach; ?>
+    <li><b>Un compte, un appareil</b> : ton compte marche sur un seul ordinateur ou téléphone, celui où tu te connectes la première fois. Tu peux en changer en le demandant à l'équipe, sans frais.</li>
     <li>L'accès est personnel et reste ouvert tant que le site existe. Les règles d'usage sont dans les <a href="/conditions">conditions d'utilisation</a>.</li>
   </ul>
 
@@ -51,7 +52,7 @@ $appels = (array) reglage('appels');
       </tbody>
     </table>
   </div>
-  <p>Le prix payé est celui affiché au moment de la commande, taxes comprises.<?= ($ed['tva'] ?? '') !== '' ? ' ' . e((string) $ed['tva']) . '.' : '' ?></p>
+  <p>Le prix payé est celui affiché au moment de la commande<?= ($ed['tva'] ?? '') !== '' ? '. ' . e((string) $ed['tva']) : ', taxes comprises' ?>.</p>
 <?php endif; ?>
 
   <h2>Payer</h2>

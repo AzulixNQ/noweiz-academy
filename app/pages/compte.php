@@ -151,6 +151,11 @@ page_debut('Mon compte', ['zone' => 'app', 'courant' => 'compte']);
       </section>
 
       <section class="box" aria-labelledby="f-app">
+<?php if (appareil_limite($compte)): $mien = appareil_actif($id); ?>
+        <h2 id="f-app">Ton appareil</h2>
+        <p>Ton compte marche sur <b class="fort"><?= e((string) ($mien['nom'] ?? appareil_nom())) ?></b><?= $mien !== null ? ', depuis le ' . e(date_fr((int) $mien['debut_le'])) : '' ?>, et sur aucun autre. Pour en changer, connecte-toi sur le nouvel appareil : l'équipe reçoit ta demande, te débloque, et celui-ci est fermé.</p>
+        <p class="hint">Changer de navigateur ou effacer tes cookies compte comme un nouvel appareil.</p>
+<?php else: ?>
         <h2 id="f-app">Tes appareils</h2>
         <p><?= $autres === 0 ? "Tu n'es connecté que sur cet appareil." : ($autres === 1 ? 'Tu es aussi connecté sur un autre appareil.' : "Tu es aussi connecté sur $autres autres appareils.") ?> Une connexion dure <?= (int) reglage('session_jours') ?> jours.</p>
 <?php if ($autres > 0): ?>
@@ -158,6 +163,7 @@ page_debut('Mon compte', ['zone' => 'app', 'courant' => 'compte']);
           <?= champ_jeton() ?><input type="hidden" name="action" value="sessions">
           <button type="submit" class="btn btn-line">Déconnecter les autres appareils</button>
         </form>
+<?php endif; ?>
 <?php endif; ?>
       </section>
 

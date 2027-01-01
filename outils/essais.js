@@ -477,17 +477,12 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     }
     await eleve.goto(URL + '/espace');
     verif(!(await eleve.locator('.side-nav').innerText()).includes('Liste d\'attente'), 'le menu de l\'élève n\'a pas « Liste d\'attente »');
-    // une seule connexion à la fois pour un élève (conditions d'utilisation) ; l'équipe garde ses appareils
+    // un seul appareil par élève, débloqué par l'équipe (essais_appareils.js va plus loin) ; l'équipe garde ses appareils
     const eleve2 = await fenetre();
     await connecter(eleve2, 'dan@exemple.fr', M.dan);
-    verif(new (require('url').URL)(eleve2.url()).pathname === '/espace', 'l\'élève se connecte sur un 2e appareil');
+    verif((await texte(eleve2)).includes("Cet appareil n'est pas encore débloqué"), 'l\'élève ne peut pas entrer sur un 2e appareil');
     await eleve.goto(URL + '/espace');
-    verif(new (require('url').URL)(eleve.url()).pathname === '/connexion' && (await texte(eleve)).includes('une seule connexion à la fois'), 'le 1er appareil de l\'élève est déconnecté, avec un message');
-    await eleve.goto(URL + '/espace');
-    verif(!(await texte(eleve)).includes('une seule connexion à la fois'), 'le message ne revient pas');
-    await connecter(eleve, 'dan@exemple.fr', M.dan);
-    await eleve2.goto(URL + '/espace');
-    verif(new (require('url').URL)(eleve2.url()).pathname === '/connexion', 'et inversement : le 2e appareil est déconnecté');
+    verif(new (require('url').URL)(eleve.url()).pathname === '/espace', 'et reste connecté sur le sien');
     const alice2 = await fenetre();
     await connecter(alice2, 'alice@exemple.fr', M.alice);
     await alice.goto(URL + '/admin');
@@ -495,7 +490,7 @@ function lienDe(c) { const m = c.texte.match(/https?:\/\/\S+/); return m ? m[0] 
     await alice2.close();
     await eleve.goto(URL + '/conditions');
     t = await texte(eleve);
-    verif(t.includes('Une seule connexion à la fois') && t.includes('Il est interdit de les enregistrer') && t.includes('sans remboursement'), 'conditions d\'utilisation : compte personnel, interdiction d\'enregistrer, sanction');
+    verif(t.includes('Un seul appareil') && t.includes('Il est interdit de les enregistrer') && t.includes('sans remboursement'), 'conditions d\'utilisation : compte personnel, interdiction d\'enregistrer, sanction');
     r = await fetch(URL + '/admin/liste-attente.csv', { redirect: 'manual' });
     verif(r.status === 303, 'export refusé sans connexion');
     // téléphone et pages légales

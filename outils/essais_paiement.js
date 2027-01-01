@@ -86,9 +86,10 @@ const CFG_OK = "<?php return ['ouverture' => '2026-12-01T00:05:00+01:00', 'edite
     await sam.goto(URL + '/espace'); verif(!(await texte(sam)).includes("n'est pas passé") && !!dernier('sam@exemple.fr', /Tout est ouvert/) && W.etat.liens.length === 0 && W.etat.annulations.length === 0, 'sans clé : Whop réessaie, le paiement passe, tout se rouvre, sans un seul appel à Whop');
     await sam.context().close();
     for (const q of ['paiements WHERE achat_id=' + idS, "inscriptions WHERE compte_id=(SELECT id FROM comptes WHERE email='sam@exemple.fr')", 'achats WHERE id=' + idS]) sql('DELETE FROM ' + q);
+    await vis.goto(URL + '/'); verif(!(await texte(vis)).includes('avant les 30 jours'), 'vente ouverte sans la clé : payer plus tôt n\'est pas promis');
     await admin.goto(URL + '/admin/paiement'); await admin.fill('#c-cle', W.CLE); await envoyer(admin, 'form:has(input[value=brancher]) button[type=submit]');
     verif((await texte(admin)).includes('Enregistrée le'), 'la clé s\'ajoute après, sans recoller le secret');
-    await vis.goto(URL + '/'); verif((await texte(vis)).includes('ou dès que tu veux'), 'avec la clé : payer plus tôt est proposé');
+    await vis.goto(URL + '/'); verif((await texte(vis)).includes('avant les 30 jours, quand tu veux'), 'avec la clé : payer plus tôt est proposé');
     verif((await texte(admin)).includes('Tout est prêt') && (await texte(admin)).includes('médiateur'), 'tout est prêt, et il rappelle le médiateur');
     const brut = sql("SELECT valeur FROM reglages WHERE cle='whop'");
     verif(!brut.includes(W.SECRET) && !brut.includes(W.CLE) && !(await admin.content()).includes(W.SECRET), 'les codes sont chiffrés dans la base et jamais affichés');

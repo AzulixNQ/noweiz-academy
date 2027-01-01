@@ -716,3 +716,8 @@ html[data-scene] .parcours[data-fin] .parcours-fin { opacity: 1; transform: none
   .payouts-firmes small { grid-column: 1 / -1; }
   .payouts-firmes b { font-size: 24px; }
 }
+
+/* 1/01/2027 : la mention de TVA sous les prix, et le paiement en avance dans l'encadré rouge */
+.prix-tva { margin-top: 14px; color: var(--gris); font-size: 14.5px; }
+.alerte-2x-avant { margin-top: 10px; }
+.alerte-2x-avant b { color: #fff; font-weight: 600; }

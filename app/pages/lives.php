@@ -39,7 +39,7 @@ page_debut($titre, ['zone' => 'app', 'courant' => 'lives']);
     </section>
 <?php endif; ?>
 <?php foreach ($rdv as $r): ?>
-    <section class="box rdv-box<?= $r['statut'] === 'paye' ? ' rdv-ok' : '' ?>" aria-label="Ton appel avec <?= e($r['formateur']) ?>">
+    <section class="box rdv-box<?= $r['statut'] === 'paye' ? ' rdv-ok' : '' ?>" id="rdv-<?= (int) $r['id'] ?>" aria-label="Ton appel avec <?= e($r['formateur']) ?>">
 <?php if ($r['statut'] === 'paye'): ?>
       <p class="eyebrow">Ton appel avec <?= e($r['formateur']) ?></p>
       <h2><?= e(date_fr((int) $r['debut'], true)) ?></h2>
@@ -84,26 +84,37 @@ page_debut($titre, ['zone' => 'app', 'courant' => 'lives']);
     <h2 class="titre-section">Les appels de ta classe</h2>
     <p class="intro-app">Ils se passent sur Discord avec <?= e($cohorte['formateur']) ?>, dans le salon de la classe. Le replay s'ajoute ici après chaque appel.</p>
 <?php if ($lives === []): ?>
-    <p class="msg msg-info mt-28" role="status">Aucun appel n'est encore prévu pour cette classe.</p>
+    <p class="msg msg-info mt-28" role="status">Aucun appel n'est encore prévu pour cette classe. Ils s'afficheront dans ce calendrier.</p>
 <?php endif; ?>
+    <?= calendrier_html(evenements_eleve($lives, $rdv), '/lives') ?>
+
 <?php endif; ?>
 <?php if ($a_venir !== []): ?>
     <h3 class="eyebrow mt-32">À venir</h3>
+    <p class="cal-tous"><a class="btn btn-line btn-sm" href="/appel/agenda?classe=<?= (int) $cohorte['id'] ?>">Tout ajouter à mon agenda</a></p>
+<?php foreach (array_filter([array_slice($a_venir, 0, 4), array_slice($a_venir, 4)]) as $n => $part): /* les quatre prochains, puis les autres repliés */ ?>
+<?php if ($n === 1): ?>
+    <details class="cal-suite"><summary>Les <?= count($part) ?> suivants</summary>
+<?php endif; ?>
     <ol class="lives">
-<?php foreach ($a_venir as $l): ?>
-      <li class="mod<?= $l === $a_venir[0] ? ' now' : '' ?>">
+<?php foreach ($part as $l): ?>
+      <li class="mod<?= $l === $a_venir[0] ? ' now' : '' ?>" id="appel-<?= (int) $l['id'] ?>">
         <span class="live-date"><?= e(date_fr((int) $l['debut'], true)) ?></span>
         <div class="mid"><h4><?= e($l['titre']) ?></h4><small><?= (int) $l['duree'] ?> min, sur Discord</small></div>
         <div class="end-side"><a class="btn btn-line btn-sm" href="<?= e((string) ($l['lien'] ?: $salon)) ?>" target="_blank" rel="noopener">Ouvrir le salon</a></div>
       </li>
 <?php endforeach; ?>
     </ol>
+<?php if ($n === 1): ?>
+    </details>
+<?php endif; ?>
+<?php endforeach; ?>
 <?php endif; ?>
 <?php if ($passes !== []): ?>
     <h3 class="eyebrow mt-32">Déjà passés</h3>
     <ol class="lives">
 <?php foreach ($passes as $l): ?>
-      <li class="mod">
+      <li class="mod" id="appel-<?= (int) $l['id'] ?>">
         <span class="live-date"><?= e(date_fr((int) $l['debut'])) ?></span>
         <div class="mid"><h4><?= e($l['titre']) ?></h4><small><?= fichier_video($l['replay']) !== null ? 'Replay' . ($l['replay_duree'] ? ' · ' . e(duree_video((int) $l['replay_duree'])) : '') : 'Replay bientôt en ligne' ?></small></div>
         <div class="end-side"><?php if (fichier_video($l['replay']) !== null): ?><a class="btn btn-line btn-sm" href="/lives?replay=<?= (int) $l['id'] ?>">Voir le replay</a><?php endif; ?></div>

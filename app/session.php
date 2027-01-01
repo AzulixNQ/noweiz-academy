@@ -36,6 +36,13 @@ function session_courante(): ?array
         annoncer('session-remplacee');
         return null;
     }
+    // L'élève n'a qu'un appareil : un témoin de connexion recopié ailleurs, ou un appareil remplacé, ne passe pas.
+    if (!appareil_reconnu($l)) {
+        requete('DELETE FROM sessions WHERE id = ?', [$l['session_id']]);
+        effacer_temoin('session');
+        annoncer('appareil-autre');
+        return null;
+    }
     // On prolonge au plus une fois par jour : pas d'écriture à chaque page.
     if ($maintenant - (int) $l['session_vue'] > 86400) {
         $duree = (int) reglage('session_jours') * 86400;

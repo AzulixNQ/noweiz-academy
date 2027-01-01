@@ -114,6 +114,9 @@ page_debut('Créer ton compte');
 <?php else: ?>
     <p class="auth-text">Tu es invité comme <?= e(mb_strtolower(ROLES[$invitation['role']] ?? 'Élève')) ?>. Ce lien marche jusqu'au <?= e(date_fr((int) $invitation['expire_le'])) ?>, une seule fois.</p>
 <?php endif; ?>
+<?php if (!$premier && ($invitation['role'] ?? 'eleve') === 'eleve'): ?>
+    <p class="msg msg-info" role="note"><b>Tu es sur le bon appareil ?</b> Ton compte marchera seulement ici (<?= e(appareil_nom()) ?>). Si tu veux suivre tes vidéos ailleurs, ouvre ce lien sur l'autre appareil avant de créer ton compte.</p>
+<?php endif; ?>
     <?= $erreur !== '' ? bloc_message('err', $erreur) : '' ?>
     <form method="post" action="<?= e($action) ?>" novalidate>
       <?= champ_jeton() ?>
@@ -136,7 +139,7 @@ page_debut('Créer ton compte');
 <?php endif; ?>
       <button type="submit" class="btn btn-main btn-full">Créer mon compte</button>
     </form>
-    <p class="auth-note"><?= $achat !== null ? 'Rappel' : 'En créant ton compte, tu acceptes les <a href="/conditions">conditions d\'utilisation</a>' ?> : ton compte est personnel (une seule connexion à la fois) et les vidéos ne s'enregistrent pas, ne se partagent pas.</p>
+    <p class="auth-note"><?= $achat !== null ? 'Rappel' : 'En créant ton compte, tu acceptes les <a href="/conditions">conditions d\'utilisation</a>' ?> : ton compte est personnel (un seul appareil) et les vidéos ne s'enregistrent pas, ne se partagent pas.</p>
     <p class="auth-note">On garde ton prénom, ton e-mail et ton pseudo Discord pour faire marcher ton compte, rien d'autre. Tu peux le supprimer quand tu veux depuis « Mon compte ». <a href="/confidentialite">En savoir plus</a></p>
   </section>
   <p class="auth-under">Déjà un compte ? <a href="/connexion">Se connecter</a></p>

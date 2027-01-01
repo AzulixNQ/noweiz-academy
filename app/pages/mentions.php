@@ -13,7 +13,7 @@ page_debut('Mentions légales');
 <?php elseif (trim((string) ($ed['nom'] ?? '')) === ''): ?>
   <p>La société qui éditera le site est en cours de création : son nom, son adresse, son numéro d'immatriculation et le directeur de la publication seront indiqués ici dès son immatriculation. En attendant, pour toute question : <a href="mailto:<?= e((string) reglage('contact')) ?>"><?= e((string) reglage('contact')) ?></a>.</p>
 <?php else: ?>
-  <p><?= e((string) $ed['nom']) ?><?= ($ed['forme'] ?? '') !== '' ? ', ' . e((string) $ed['forme']) : '' ?>.<?php foreach (['immatriculation', 'adresse', 'telephone'] as $k): if (trim((string) ($ed[$k] ?? '')) !== ''): ?><br><?= e((string) $ed[$k]) ?>.<?php endif; endforeach; ?></p>
+  <p><?= e(implode(', ', array_filter(array_map(static fn($k) => trim((string) ($ed[$k] ?? '')), ['nom', 'forme', 'adresse'])))) ?>.<br>E-mail : <a href="mailto:<?= e((string) reglage('contact')) ?>"><?= e((string) reglage('contact')) ?></a>.<?php foreach (['telephone', 'immatriculation', 'tva'] as $k): if (trim((string) ($ed[$k] ?? '')) !== ''): ?><br><?= e((string) $ed[$k]) ?>.<?php endif; endforeach; ?></p>
 <?php if (($ed['directeur'] ?? '') !== ''): ?>
   <p>Directeur de la publication : <?= e((string) $ed['directeur']) ?>.</p>
 <?php endif; ?>

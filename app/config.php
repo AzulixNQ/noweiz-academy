@@ -42,7 +42,8 @@ return [
     'premiere_part' => 0.5,                 // en 2 fois : la part des modules ouverte au premier paiement (Weizix, 30/12/2026 ; avant : le module 1)
     'places_classe' => 20,                  // une classe du mentorat : 20 personnes au plus (Weizix, 30/12/2026)
     // La version des conditions (utilisation et vente). La changer redemande à chaque élève de les accepter avant son prochain module.
-    'conditions_version' => '2026-12-31',
+    'conditions_version' => '2027-01-01',
+    'un_appareil' => true,                  // un élève ne peut entrer que sur un appareil ; l'équipe débloque les autres (1/01/2027, app/appareils.php)
     // Les appels seul avec un formateur (Nojah, 31/12/2026). Une ligne par durée : ajouter « 2h » ici suffit pour la proposer.
     // « plan » : le prix chez Whop [plan, lien de paiement]. Vide : l'appel est montré, sans bouton pour réserver.
     'appels' => [
@@ -55,18 +56,20 @@ return [
     'retractation_jours' => 14,             // le délai pour changer d'avis : les vidéos s'ouvrent après, ou tout de suite si l'élève le demande
     'invitation_achat_jours' => 180,        // durée du lien « crée ton compte » envoyé après un achat
     // L'éditeur du site (mentions légales) et le responsable des données (confidentialité).
-    // Weizix, 30/12/2026 : le prénom et la ville, rien d'autre. La loi en demande plus pour vendre (nom complet, adresse postale,
+    // Weizix, 30/12/2026 et 1/01/2027 : « Monsieur Johan, entreprise située à Bordeaux » et l'e-mail, rien d'autre. La loi en demande plus pour vendre (nom complet, adresse postale,
     // SIREN, téléphone : article 1-1 de la loi du 21 juin 2004, articles L111-1 et L221-5 du Code de la consommation). Tant que
     // « complet » est à false, le site ne vend pas (app/paiement.php, vente_manque).
     'editeur' => [
         'complet' => false,
-        'nom' => 'Johan',            // la société (ou le nom de la personne)
+        'nom' => 'Monsieur Johan',   // la société (ou le nom de la personne)
         'forme' => '',               // ex. entrepreneur individuel (EI)
-        'adresse' => 'Bordeaux',
+        'adresse' => 'entreprise située à Bordeaux',
         'immatriculation' => '',     // ex. SIREN 123 456 789
         'telephone' => '',
         'directeur' => '',           // le directeur de la publication
-        'tva' => '',                 // le numéro de TVA, ou « TVA non applicable, art. 293 B du CGI »
+        // Le numéro de TVA, ou la mention de la franchise. Depuis le 1/01/2027 c'est l'article L. 233-3 du CIBS ; l'ancienne (article 293 B
+        // du CGI) reste acceptée jusqu'au 30/06/2028 (ordonnance n° 2026-671 du 27/07/2026).
+        'tva' => 'TVA non applicable, article L. 233-3 du CIBS',
         'mediateur' => '',           // le médiateur de la consommation : nom, adresse, site (obligatoire pour vendre à des particuliers)
     ],
     'discord' => 'https://discord.gg/zVJuSdCjSG',   // le serveur Noweiz HUB, salon d'arrivée (l'ancien lien ouvrait #logs, un salon privé)

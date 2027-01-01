@@ -54,7 +54,7 @@ const CFG = "<?php return ['ouverture' => '2026-12-01T00:05:00+01:00', 'editeur'
     await photo(tom, 'inscription');
     await tom.fill('#c-mdp', mTom); await tom.check('input[name=conditions]'); await tom.check('input[name=immediat]'); await envoyer(tom, 'button[type=submit].btn-main');
     const a1 = base("SELECT a.accord_le, c.conditions_version, c.conditions_le FROM achats a JOIN comptes c ON c.id=a.compte_id WHERE a.adhesion='mem_tom'")[0];
-    verif(tom.url() === URL + '/espace' && a1.accord_le > 0 && a1.conditions_version === '2026-12-31' && !!dernier('tom@exemple.fr', /vidéos sont ouvertes/), 'les deux cases cochées : compte créé, vidéos ouvertes, confirmation envoyée');
+    verif(tom.url() === URL + '/espace' && a1.accord_le > 0 && a1.conditions_version === '2027-01-01' && !!dernier('tom@exemple.fr', /vidéos sont ouvertes/), 'les deux cases cochées : compte créé, vidéos ouvertes, confirmation envoyée');
     verif((await texte(tom)).includes('première moitié des modules'), 'son espace dit ce qui est ouvert');
     // tous les modules vus un par un : 4 sur 7 s'ouvrent au premier paiement
     for (let i = 1; i <= 4; i++) sql(`INSERT OR IGNORE INTO vues (compte_id, lecon_id, vue_le) SELECT c.id, l.id, 1 FROM comptes c, lecons l JOIN modules m ON m.id=l.module_id WHERE c.email='tom@exemple.fr' AND m.numero=${i}`);

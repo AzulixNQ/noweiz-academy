@@ -342,13 +342,19 @@ if (!headers_sent()) {
         </article>
 <?php endforeach; ?>
       </div>
+<?php $tva = trim((string) reglage('editeur.tva', '')); if ($prix && $tva !== ''): ?>
+      <p class="prix-tva"><?= e($tva) ?>.</p>
+<?php endif; ?>
 <?php /* 31/12/2026 (Weizix) : un encadré rouge pour les vidéos payées en 2 fois. Pas pour le mentorat : ses modules s'ouvrent au rythme de la classe. */
       $of = modules_en_deux('of'); $ict = modules_en_deux('ict'); ?>
       <div class="alerte-2x" role="note">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 19.6a1 1 0 0 0 .9 1.5h17a1 1 0 0 0 .9-1.5L12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.6v5M12 17.8v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <div>
           <p class="alerte-2x-titre">Vidéos payées en 2&nbsp;fois : tout ne s'ouvre pas d'un coup</p>
-          <p>Le premier paiement ouvre seulement la première moitié des modules<?= $of[1] > 1 ? ' : ' . $of[0] . '&nbsp;sur&nbsp;' . $of[1] . ' en order flow' . ($ict[1] > 1 ? ', plus ' . $ict[0] . '&nbsp;sur&nbsp;' . $ict[1] . ' en ICT avec le pack' : '') : '' ?>. La suite s'ouvre au second paiement, 30&nbsp;jours après<?= solde_possible() ? ' ou dès que tu veux' : '' ?>. Payé en une fois, tu as tous les modules.</p>
+          <p>Le premier paiement ouvre seulement la première moitié des modules<?= $of[1] > 1 ? ' : ' . $of[0] . '&nbsp;sur&nbsp;' . $of[1] . ' en order flow' . ($ict[1] > 1 ? ', plus ' . $ict[0] . '&nbsp;sur&nbsp;' . $ict[1] . ' en ICT avec le pack' : '') : '' ?>. La suite s'ouvre au second paiement, 30&nbsp;jours après. Payé en une fois, tu as tous les modules.</p>
+<?php /* 1/01/2027 (Weizix). Le paiement en avance passe par la clé d'API de Whop : vente ouverte sans elle, on ne le promet pas. */ if (solde_possible() || !vente_ouverte()): ?>
+          <p class="alerte-2x-avant"><b>Tu ne veux pas attendre ?</b> Tu peux faire ton second paiement avant les 30&nbsp;jours, quand tu veux, depuis ton espace : tout s'ouvre aussitôt.</p>
+<?php endif; ?>
         </div>
       </div>
     </div>
@@ -386,7 +392,7 @@ if (!headers_sent()) {
           </article>
 <?php endforeach; ?>
         </div>
-        <p class="mento-note">En 2&nbsp;fois, sans frais : le second paiement est prélevé 30&nbsp;jours après le premier. Le mentorat t'aide à appliquer la méthode : il ne donne pas de signaux et ne promet aucun gain.</p>
+        <p class="mento-note">En 2&nbsp;fois, sans frais : le second paiement est prélevé 30&nbsp;jours après le premier. Le mentorat t'aide à appliquer la méthode : il ne donne pas de signaux et ne promet aucun gain.<?= $prix && $tva !== '' ? ' ' . e($tva) . '.' : '' ?></p>
       </div>
     </div>
   </section>
@@ -513,6 +519,7 @@ if (!headers_sent()) {
         <details><summary>Combien ça coûte ?</summary><p>Les prix seront annoncés d'abord aux inscrits de la liste d'attente, avant l'ouverture.</p></details>
 <?php endif; ?>
         <details><summary>Je peux payer en plusieurs fois ?</summary><p>Oui, en 2&nbsp;fois et sans frais, pour tout ce qui coûte plus de 500&nbsp;€. Le premier paiement ouvre la première moitié des modules (et les appels, avec le mentorat). Le second part 30&nbsp;jours après et ouvre la suite.<?= solde_possible() ? ' Tu ne veux pas attendre ? Tu le paies quand tu veux depuis ton espace.' : '' ?></p></details>
+        <details><summary>Je peux regarder sur plusieurs appareils ?</summary><p>Non : ton compte marche sur un seul appareil, celui où tu te connectes la première fois. Choisis celui où tu veux travailler. Tu en changes ? Connecte-toi sur le nouveau, et l'équipe te débloque.</p></details>
         <details><summary>Je garde l'accès après la formation ?</summary><p>Oui, à vie : les vidéos et les quiz. Avec le mentorat, les replays des appels aussi.</p></details>
         <details><summary>Et les lives ?</summary><p>Ils se passent sur <a href="https://www.tiktok.com/@nojahonorderflow" target="_blank" rel="noopener">TikTok</a>, ouverts à tout le monde. Discord sert aux appels du mentorat.</p></details>
         <details><summary>Je rate un appel du mentorat ?</summary><p>Son replay est ajouté à ton espace.</p></details>

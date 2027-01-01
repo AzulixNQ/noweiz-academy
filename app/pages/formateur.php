@@ -40,9 +40,12 @@ if (methode() === 'POST') {
         elseif (!lien_discord_valable($lien)) $erreurs['live'] = 'Le lien doit être un lien Discord (https://discord.gg/… ou https://discord.com/…).';
         else {
             $m = $mid > 0 ? module_par_id($mid) : null;
-            live_creer((int) $c['id'], $m !== null && (int) $m['parcours_id'] === $pid ? (int) $m['id'] : null, $debut, max(15, min(300, (int) champ_recu('duree', 3) ?: 60)), $titre, $lien);
-            annoncer('live-cree');
-            rediriger($retour);
+            // « chaque semaine » : même jour, même heure de Paris, même si l'heure d'hiver ou d'été change entre-temps
+            $fois = max(1, min(20, (int) champ_recu('fois', 2) ?: 1));
+            $d0 = (new DateTimeImmutable('@' . $debut))->setTimezone(new DateTimeZone(date_default_timezone_get()));
+            for ($i = 0; $i < $fois; $i++) live_creer((int) $c['id'], $m !== null && (int) $m['parcours_id'] === $pid ? (int) $m['id'] : null, $d0->modify('+' . $i . ' week')->getTimestamp(), max(15, min(300, (int) champ_recu('duree', 3) ?: 60)), $titre, $lien);
+            annoncer($fois > 1 ? 'lives-crees' : 'live-cree', (string) $fois);
+            rediriger($retour . '&mois=' . date('Y-m', $debut) . '#calendrier');
         }
     } elseif ($action === 'cohorte' && $admin) {
         $nom = texte_recu('nom', 80);
@@ -119,7 +122,7 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
         </form>
 <?php endif; ?>
       </section>
-      <section class="box" aria-labelledby="f-live">
+      <section class="box" id="programmer" aria-labelledby="f-live">
         <p class="eyebrow" id="f-live">Programmer un appel</p>
 <?php if (array_filter($cohortes, static fn($c) => !formule_video($c)) === []): ?>
         <h2>Pas encore de classe</h2>
@@ -135,7 +138,7 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
 <?php endforeach; ?>
           </select></div>
           <div class="champs-2">
-            <div class="field"><label for="lv-jour">Jour</label><input class="input" type="date" id="lv-jour" name="jour" required value="<?= e(date('Y-m-d', (int) strtotime('next thursday'))) ?>"></div>
+            <div class="field"><label for="lv-jour">Jour</label><input class="input" type="date" id="lv-jour" name="jour" required value="<?= e(is_string($_GET['j'] ?? null) && date_recue($_GET['j']) !== null ? $_GET['j'] : date('Y-m-d', (int) strtotime('next thursday'))) ?>"></div>
             <div class="field"><label for="lv-heure">Heure (Paris)</label><input class="input" type="time" id="lv-heure" name="heure" required value="20:00"></div>
           </div>
           <div class="field"><label for="lv-titre">Titre</label><input class="input" id="lv-titre" name="titre" maxlength="120" required placeholder="Les exercices du module 3"></div>
@@ -147,12 +150,22 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
             </select></div>
             <div class="field"><label for="lv-duree">Durée (min)</label><input class="input" type="number" id="lv-duree" name="duree" min="15" max="300" step="15" value="60"></div>
           </div>
+          <div class="field"><label for="lv-fois">Répéter</label><select class="input" id="lv-fois" name="fois"><option value="1">Une seule fois</option>
+<?php foreach ([2, 4, 6, 8, 10, 12, 15] as $n): ?>
+            <option value="<?= $n ?>">Chaque semaine, <?= $n ?> appels</option>
+<?php endforeach; ?>
+          </select></div>
           <div class="field"><label for="lv-lien">Lien du salon Discord <span class="opt-note">(facultatif)</span></label><input class="input" type="url" id="lv-lien" name="lien" maxlength="300" placeholder="https://discord.gg/…"></div>
           <button type="submit" class="btn btn-line">Programmer l'appel</button>
         </form>
 <?php endif; ?>
       </section>
     </div>
+
+    <h2 class="titre-section">Le calendrier des appels</h2>
+    <p class="intro-app">Les appels de tes classes et les appels réservés seul avec toi. Les élèves du mentorat voient le même calendrier, avec les appels de leur classe.</p>
+    <?= calendrier_html(evenements_parcours($pid), '/formateur?p=' . $pid, '/formateur?p=' . $pid . '&j=') ?>
+
 
     <h2 class="titre-section" id="modules">Les modules</h2>
 <?php if ($mods === []): ?>

@@ -144,3 +144,41 @@ textarea.input { padding: 12px 16px; font: inherit; line-height: 1.5; }
 .conditions-box { max-width: 980px; }
 .liste-gestion .form-bouton { flex: none; }
 .liste-gestion .form-bouton, .liste-gestion .btn, .liste-gestion .form-bouton .btn { margin: 0; }
+
+/* le calendrier des appels (1/01/2027) */
+.cal { max-width: 980px; margin-top: 24px; scroll-margin-top: calc(var(--head) + 16px); }
+.cal .agenda-tete h3 { font-size: 22px; font-weight: 480; letter-spacing: -.02em; }
+.cal-grille { min-width: 0; width: 100%; margin-top: 14px; border-collapse: separate; border-spacing: 6px; table-layout: fixed; }
+.cal-grille th { padding: 4px 0; border: 0; color: var(--faint); font-size: 13.5px; font-weight: 400; text-align: center; }
+.cal-grille abbr { text-decoration: none; }
+.cal-grille td { height: 92px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; vertical-align: top; }
+.cal-grille .cal-hors { border-color: transparent; }
+.cal-grille .cal-plein { border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
+.cal-passe { opacity: .55; }
+.cal-no { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 999px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-decoration: none; }
+a.cal-no:hover { background: color-mix(in srgb, var(--c) 30%, transparent); color: var(--ink); }
+.cal-auj .cal-no { background: var(--c); color: #0B0B0C; font-weight: 560; }
+.cal-ev { display: block; overflow: hidden; margin-top: 4px; padding: 3px 7px; border-radius: 8px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--ink); font-size: 13px; line-height: 1.35; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.cal-ev b { font-weight: 560; font-variant-numeric: tabular-nums; }
+.cal-ev.cal-seul, .cal-point.cal-seul { background: rgba(255, 255, 255, .16); }
+a.cal-ev:hover { background: color-mix(in srgb, var(--c) 34%, transparent); }
+.cal-legende { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+.cal-point { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 4px; background: color-mix(in srgb, var(--c) 55%, transparent); vertical-align: -1px; }
+.cal-point.cal-seul { background: rgba(255, 255, 255, .5); }
+.cal-tous { margin-top: 12px; }
+.lives li:target, .rdv-box:target { border-color: var(--c); }
+.lives li, .rdv-box { scroll-margin-top: calc(var(--head) + 16px); }
+@media (max-width: 640px) {
+  .cal { padding-left: 12px; padding-right: 12px; }
+  .cal-grille { border-spacing: 3px; }
+  .cal-grille td { height: 58px; padding: 3px 2px; text-align: center; border-radius: 10px; }
+  .cal-ev { padding: 2px 0; font-size: 12px; text-align: center; }
+  .cal-ev span { display: none; }
+}
+.appareils .end-side { display: flex; flex-wrap: wrap; gap: 8px; }
+.appareils h3 { font-size: 19px; font-weight: 480; }
+.liste-gestion .grow { min-width: 0; }
+.liste-gestion .sous { white-space: normal; }
+.cal-suite { max-width: 980px; margin-top: 14px; }
+.cal-suite summary { width: fit-content; padding: 10px 0; cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.cal-suite .lives { margin-top: 8px; }

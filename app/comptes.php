@@ -147,6 +147,7 @@ function nombre_admins(): int
 function supprimer_compte(int $id): void
 {
     requete('DELETE FROM sessions WHERE compte_id = ?', [$id]);
+    requete('DELETE FROM appareils WHERE compte_id = ?', [$id]);
     requete('DELETE FROM liens WHERE compte_id = ? OR (cree_par = ? AND utilise_le IS NULL)', [$id, $id]);
     // sa progression dans la formation part avec lui
     foreach (certificats_compte($id) as $c) certificat_effacer($c);

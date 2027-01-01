@@ -231,7 +231,7 @@ function courriel_achat_invitation(array $a, string $lien): bool
 {
     [$t, $h] = gabarit_courriel(
         'Merci ! Crée ton compte',
-        array_merge(['Ton paiement est bien arrivé.'], achat_resume($a), ['Il reste une étape : créer ton compte, avec l\'adresse que tu veux.']),
+        array_merge(['Ton paiement est bien arrivé.'], achat_resume($a), ['Il reste une étape : créer ton compte, avec l\'adresse que tu veux.', 'Ouvre ce lien sur l\'ordinateur ou le téléphone où tu regarderas tes vidéos : ton compte marchera seulement sur cet appareil.']),
         'Créer mon compte',
         $lien,
         'Ce lien est personnel : il marche une seule fois, pendant ' . duree_lisible((int) reglage('invitation_achat_jours') * 1440) . '. Tu as déjà un compte ? Connecte-toi d\'abord, puis ouvre ce lien.'

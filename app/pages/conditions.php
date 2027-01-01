@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* Les conditions d'utilisation : surtout le compte personnel (une seule connexion à la fois) et l'interdiction
+/* Les conditions d'utilisation : surtout le compte personnel (un seul appareil, 1/01/2027) et l'interdiction
    d'enregistrer ou de partager les cours. Demandé par Louis le 6/12/2026 ; articles de loi ajoutés le 31/12 (liste de Weizix).
    Changer le fond : changer aussi « conditions_version » dans app/config.php, pour que les élèves les acceptent de nouveau. */
 
@@ -15,8 +15,9 @@ $nom = (string) reglage('nom');
   <h2>Ton compte est personnel</h2>
   <ul>
     <li>Ton compte est à toi seul : il ne se prête pas, ne se partage pas et ne se revend pas.</li>
-    <li><b>Une seule connexion à la fois</b> : quand tu te connectes sur un appareil, ton compte est déconnecté des autres.</li>
-    <li>Garde ton mot de passe pour toi. Si tu penses que quelqu'un d'autre l'utilise, change-le depuis « Mon compte » : tous tes autres appareils sont alors déconnectés.</li>
+    <li><b>Un seul appareil</b> : ton compte marche sur l'ordinateur ou le téléphone où tu te connectes la première fois, et sur aucun autre. Changer de navigateur ou effacer ses cookies compte comme un nouvel appareil.</li>
+    <li><b>Tu changes d'appareil ?</b> Connecte-toi sur le nouveau : l'équipe reçoit ta demande et te débloque. L'ancien est alors fermé. Des changements répétés peuvent être refusés.</li>
+    <li>Garde ton mot de passe pour toi. Si tu penses que quelqu'un d'autre l'utilise, change-le depuis « Mon compte » et préviens-nous.</li>
   </ul>
 
   <h2>Les cours restent dans l'Academy</h2>
