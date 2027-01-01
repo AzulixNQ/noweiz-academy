@@ -14,11 +14,12 @@ declare(strict_types=1);
 const SEMAINE = 7 * 86400;
 
 /* Les blocs de chaque parcours (liste de Nojah et Weizix, 27/12/2026). Un bloc sans module ne s'affiche pas : l'order flow n'a
-   pas de modules annexes. Les blocs affichés sont numérotés à la suite. */
+   pas de modules annexes. Les blocs affichés sont numérotés à la suite. Le bloc 4 (1/01/2027) reçoit les modules bonus : après tout le reste. */
 const BLOCS = [
     1 => 'Concepts fondamentaux du trading',
     2 => 'Modules annexes',
     3 => 'Psychologie et gestion de prop firm',
+    4 => 'Bonus',
 ];
 
 const FORMULES = ['video' => 'Vidéos, sans accompagnement', 'mentorat' => 'Mentorat, avec accompagnement'];
