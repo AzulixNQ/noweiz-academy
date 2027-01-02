@@ -116,6 +116,8 @@ const CFG = "<?php return ['ouverture' => '2026-12-01T00:05:00+01:00', 'editeur'
     await admin.locator('input[name="jours[]"][value="1"]').check({ force: true }); await admin.fill('#fa-de', '20:00'); await admin.fill('#fa-a', '22:00'); await envoyer(admin, 'form:has(input[value=dispo]) button[type=submit]');
     verif(JSON.stringify(base('SELECT de, a FROM dispos WHERE jour=1')) === '[{"de":1080,"a":1320}]', 'deux plages qui se touchent n\'en font qu\'une');
     await photo(admin, 'formateur-appels');
+    await lea.goto(URL + '/calendrier'); const nl = await lea.locator('#calendrier a.cal-libre').count(); verif(nl >= 1 && /heures? libre/.test(await lea.locator('#calendrier a.cal-libre').first().getAttribute('title')), 'le calendrier montre les heures libres'); await photo(lea, 'calendrier-libres');
+    await Promise.all([lea.waitForNavigation(), lea.locator('#calendrier a.cal-libre').first().click()]); verif(/\/appel\?p=1&o=1h&j=20\d\d-/.test(lea.url()) && await lea.locator('.heure').count() >= 1, 'un jour libre mène aux heures de ce jour');
     await lea.goto(URL + '/lives'); await photo(lea, 'appels'); await Promise.all([lea.waitForNavigation(), lea.click('.appel-of a.btn-main')]);
     const jours = await lea.locator('.agenda-grille a').count(); verif(jours > 0, 'le calendrier a des jours libres');
     await Promise.all([lea.waitForNavigation(), lea.locator('.agenda-grille a').nth(1).click()]);

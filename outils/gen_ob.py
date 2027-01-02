@@ -155,7 +155,6 @@ SUPPORT = f'''<h3 id="ob-avant">Avant d’entamer la lecture</h3>
 <p>Le prix revient jusqu’à 1,0846. Entrée à 1,0848, stop à 1,0829 (sous la bougie, soit 19 pips de risque), objectif à 1,0910 (equal highs, soit 62 pips).</p>
 <p>Le rapport gain/risque est d’environ 3,3.</p>
 <p>Si une bougie clôture sous 1,0829, le scénario est invalidé et le stop protège le capital. Les niveaux sont inventés.</p></div>
-{fig(exemple(), 6, 'L’exemple fictif : la zone tracée sur le corps, la cassure du sommet, l’entrée au retour, le stop sous la bougie et l’objectif sur les equal highs.')}
 <div class="encadre attention"><b>Avertissement</b>
 <p>Ce document est fourni à des fins pédagogiques uniquement. Il ne constitue ni un conseil en investissement, ni une recommandation, ni une promesse de gain. Les exemples chiffrés sont fictifs. Le trading, en particulier avec effet de levier, comporte un risque élevé de perte en capital, pouvant dépasser le capital engagé selon l’instrument. Ne risque que des sommes que tu peux te permettre de perdre.</p></div>
 <p class="pied">Support de cours de Weizix · Formation ICT / SMC · Module 6</p>'''

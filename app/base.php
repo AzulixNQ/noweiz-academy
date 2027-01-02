@@ -406,6 +406,10 @@ function migrations(string $pilote): array
                 UNIQUE (compte_id, jeton)
             )$fin",
         ],
+        // 9 (2/01/2027) : une leçon peut être une vidéo d'installation, montrée dans « Pour commencer » (installation_parcours)
+        [
+            "ALTER TABLE lecons ADD COLUMN demarrer $ref NOT NULL DEFAULT 0",
+        ],
     ];
 }
 

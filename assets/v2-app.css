@@ -162,9 +162,14 @@ a.cal-no:hover { background: color-mix(in srgb, var(--c) 30%, transparent); colo
 .cal-ev b { font-weight: 560; font-variant-numeric: tabular-nums; }
 .cal-ev.cal-seul, .cal-point.cal-seul { background: rgba(255, 255, 255, .16); }
 a.cal-ev:hover { background: color-mix(in srgb, var(--c) 34%, transparent); }
+.cal-ev.cal-libre { background: none; border: 1px dashed color-mix(in srgb, var(--c) 55%, transparent); }
 .cal-legende { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; color: var(--muted); font-size: 14px; }
 .cal-point { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 4px; background: color-mix(in srgb, var(--c) 55%, transparent); vertical-align: -1px; }
 .cal-point.cal-seul { background: rgba(255, 255, 255, .5); }
+.cal-point.cal-libre { background: none; border: 1px dashed color-mix(in srgb, var(--c) 75%, transparent); }
+.mods-installation .no { display: flex; color: var(--c); }
+.mods-installation .lock .no { color: var(--faint); }
+.bloc-titre + .mods.mods-installation { margin-top: 16px; }
 .cal-tous { margin-top: 12px; }
 .lives li:target, .rdv-box:target { border-color: var(--c); }
 .lives li, .rdv-box { scroll-margin-top: calc(var(--head) + 16px); }

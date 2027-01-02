@@ -72,6 +72,9 @@ page_debut($titre, ['zone' => 'app', 'courant' => 'lives']);
         <a class="btn btn-main" href="/appel?p=<?= (int) $p['id'] ?>&amp;o=<?= e($o['cle']) ?>">Choisir mon horaire</a>
 <?php else: ?>
         <p class="note-faint appel-bientot">Aucun créneau pour l'instant. Reviens bientôt.</p>
+<?php if (peut_gerer($compte, (int) $p['id']) && dispos_parcours((int) $p['id']) === []): ?>
+        <a class="btn btn-line" href="/formateur/appels?p=<?= (int) $p['id'] ?>">Donner les horaires</a>
+<?php endif; ?>
 <?php endif; ?>
       </article>
 <?php endforeach; endforeach; ?>
@@ -84,10 +87,9 @@ page_debut($titre, ['zone' => 'app', 'courant' => 'lives']);
     <h2 class="titre-section">Les appels de ta classe</h2>
     <p class="intro-app">Ils se passent sur Discord avec <?= e($cohorte['formateur']) ?>, dans le salon de la classe. Le replay s'ajoute ici après chaque appel.</p>
 <?php if ($lives === []): ?>
-    <p class="msg msg-info mt-28" role="status">Aucun appel n'est encore prévu pour cette classe. Ils s'afficheront dans ce calendrier.</p>
+    <p class="msg msg-info mt-28" role="status">Aucun appel n'est encore prévu pour cette classe. Ils s'afficheront ici et dans ton calendrier.</p>
 <?php endif; ?>
-    <?= calendrier_html(evenements_eleve($lives, $rdv), '/lives') ?>
-
+    <p class="cal-tous"><a class="btn btn-line btn-sm" href="/calendrier">Voir le calendrier</a></p>
 <?php endif; ?>
 <?php if ($a_venir !== []): ?>
     <h3 class="eyebrow mt-32">À venir</h3>

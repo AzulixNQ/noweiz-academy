@@ -16,6 +16,13 @@ Le design est celui de la maquette validée (`assets/maquette.css` en est la cop
 - Le site ouvre le 4 janvier 2027 à 0 h 05.
 - **Les payouts en avant** (demande de Nojah, 28/12 au soir) : la section `#payouts`, juste sous le haut de page : 44 035 $ en 20 payouts (13 Lucid Trading, 5 Topstep, 2 FTMO), l'invitation LucidMaxx (`assets/img/lucidmaxx.webp`) et le mur. Un payout de plus : ajouter son image dans `assets/img/certificats/` (hauteur 440, WebP), son nom dans `CERTS` (`assets/fermee.js`), et changer les totaux dans `app/pages/accueil.php`. `certificats/autres/` : challenge, vérification et total FTMO (dans le mur, pas dans le compte). Les QR codes restent visibles, à la demande de Nojah. Le premier payout (870 $, Topstep, 20/08/2025) n'a pas de certificat : sa preuve est l'historique Topstep, sur Noweiz HUB.
 
+## Le 2/01/2027 (Weizix et Nojah)
+
+- **« Pour commencer »** (`lecons.demarrer`, schéma 9, `installation_parcours`, `/installation`) : une leçon cochée « vidéo d'installation » (page de la leçon, espace formateur) s'affiche tout en haut de « Mon parcours » et sur le tableau de bord tant qu'elle n'est pas vue, plus dans son module. Elle reste rangée dans ce module, qui décide quand elle s'ouvre ; elle ne compte ni dans ses leçons ni dans les modules.
+- **Calendrier** (`/calendrier`, dans le menu) : appels de la classe, appels réservés, heures libres (élève : un clic mène à la réservation, quand la vente est ouverte ; équipe : tous les appels du parcours, toucher un jour prépare un appel de classe, et un message tant que les horaires manquent). `/lives` garde les offres, les listes et les replays.
+- **Supports de Weizix, modules 6 à 9** : le dessin « L'exemple fictif » de fin de page est retiré, le texte reste.
+- Essais : `node outils/essais_installation.js`.
+
 ## Le 31/12/2026 (listes de Weizix du 30/12 et de Nojah du 31/12)
 
 - **Conditions** : une case « j'ai lu et j'accepte » avant le premier module (`conditions_a_jour`, `conditions_version` dans `app/config.php` : la changer redemande l'accord à tous). La date et la version se voient dans « Comptes et invitations » et dans le suivi de chaque classe.

@@ -1,24 +1,26 @@
 <?php
 declare(strict_types=1);
 
-/* Le calendrier des appels du mentorat (demande de Weizix, 1/01/2027) : un mois, avec les appels de la classe et les appels réservés
-   seul avec un formateur. Le même dessin pour l'élève (/lives) et pour l'équipe (/formateur).
+/* Le calendrier des appels (demande de Weizix, 1/01/2027) : un mois, avec les appels de la classe et les appels réservés seul avec un
+   formateur. Le même dessin pour l'élève et pour l'équipe, sur /calendrier, et dans l'espace formateur.
    Un événement : ['debut' => heure, 'duree' => minutes, 'titre' => …, 'genre' => 'classe' ou 'seul', 'lien' => adresse ou '']. */
 
-/** Le mois demandé dans l'adresse (?mois=2027-02), sinon celui du prochain événement, sinon le mois en cours. */
-function mois_calendrier(array $evts): string
+/** Le mois demandé dans l'adresse (?mois=2027-02), sinon celui du prochain événement ou de la première heure libre, sinon le mois en cours. */
+function mois_calendrier(array $evts, array $libres = []): string
 {
     $m = $_GET['mois'] ?? null;
     if (is_string($m) && preg_match('/^20\d\d-(0[1-9]|1[0-2])$/', $m)) return $m;
-    foreach ($evts as $x) if ((int) $x['debut'] + (int) $x['duree'] * 60 > time()) return date('Y-m', (int) $x['debut']);
-    return date('Y-m');
+    $l = array_key_first($libres);
+    foreach ($evts as $x) if ((int) $x['debut'] + (int) $x['duree'] * 60 > time()) return $l === null ? date('Y-m', (int) $x['debut']) : min(date('Y-m', (int) $x['debut']), substr((string) $l, 0, 7));
+    return $l === null ? date('Y-m') : substr((string) $l, 0, 7);
 }
 
-/** $base : l'adresse de la page, sans le mois. $jour : pour l'équipe, l'adresse qui prépare un appel ce jour-là (le jour est ajouté au bout). */
-function calendrier_html(array $evts, string $base, ?string $jour = null): string
+/** $base : l'adresse de la page, sans le mois. $jour : pour l'équipe, l'adresse qui prépare un appel ce jour-là (le jour est ajouté au bout).
+    $libres : les heures libres de chaque jour, ['2027-01-12' => [['n' => 3, 'nom' => 'Nojah', 'lien' => …], …], …]. */
+function calendrier_html(array $evts, string $base, ?string $jour = null, array $libres = []): string
 {
     usort($evts, static fn($a, $b) => (int) $a['debut'] <=> (int) $b['debut']);
-    $mois = mois_calendrier($evts);
+    $mois = mois_calendrier($evts, $libres);
     $premier = new DateTimeImmutable($mois . '-01');
     $par_jour = [];
     foreach ($evts as $x) $par_jour[date('Y-m-d', (int) $x['debut'])][] = $x;
@@ -52,13 +54,23 @@ function calendrier_html(array $evts, string $base, ?string $jour = null): strin
                 $bulle = e(date_fr((int) $x['debut'], true) . ' : ' . $x['titre'] . ', ' . (int) $x['duree'] . ' min');
                 $h .= ($x['lien'] ?? '') !== '' ? '<a class="' . $cl . '" href="' . e((string) $x['lien']) . '" title="' . $bulle . '">' . $dedans . '</a>' : '<span class="' . $cl . '" title="' . $bulle . '">' . $dedans . '</span>';
             }
+            foreach ($libres[$d] ?? [] as $x) {
+                $n_libres = (int) $x['n'];
+                $h .= '<a class="cal-ev cal-libre" href="' . e((string) $x['lien']) . '" title="' . e($n_libres . ' heure' . ($n_libres > 1 ? 's' : '') . ' libre' . ($n_libres > 1 ? 's' : '') . ' avec ' . $x['nom'] . ', le ' . $dit) . '"><b>' . $n_libres . '<span> libre' . ($n_libres > 1 ? 's' : '') . '</span></b> <span>' . e((string) $x['nom']) . '</span></a>';
+            }
             $h .= '</td>';
         }
         $h .= '</tr>';
     }
     $h .= '</tbody></table>';
     $genres = array_unique(array_column($evts, 'genre'));
-    if (count($genres) > 1) $h .= '<p class="cal-legende"><span><i class="cal-point cal-classe" aria-hidden="true"></i>Appel de la classe</span><span><i class="cal-point cal-seul" aria-hidden="true"></i>Appel seul avec le formateur</span></p>';
+    $noms = ['classe' => 'Appel de la classe', 'seul' => 'Appel seul avec le formateur', 'libre' => 'Heures libres pour un appel seul'];
+    if ($libres !== []) $genres[] = 'libre';
+    if (count($genres) > 1 || $libres !== []) {
+        $h .= '<p class="cal-legende">';
+        foreach ($noms as $g => $n) if (in_array($g, $genres, true)) $h .= '<span><i class="cal-point cal-' . $g . '" aria-hidden="true"></i>' . $n . '</span>';
+        $h .= '</p>';
+    }
     return $h . '<p class="hint">' . ($jour !== null ? 'Touche un jour pour y programmer un appel. ' : '') . 'Les heures sont celles de Paris.</p></section>';
 }
 
@@ -66,8 +78,8 @@ function calendrier_html(array $evts, string $base, ?string $jour = null): strin
 function evenements_eleve(array $lives, array $rdv): array
 {
     $l = [];
-    foreach ($lives as $x) $l[] = ['debut' => (int) $x['debut'], 'duree' => (int) $x['duree'], 'titre' => (string) $x['titre'], 'genre' => 'classe', 'lien' => '#appel-' . (int) $x['id']];
-    foreach ($rdv as $x) if ($x['statut'] === 'paye') $l[] = ['debut' => (int) $x['debut'], 'duree' => (int) $x['duree'], 'titre' => 'Avec ' . $x['formateur'], 'genre' => 'seul', 'lien' => '#rdv-' . (int) $x['id']];
+    foreach ($lives as $x) $l[] = ['debut' => (int) $x['debut'], 'duree' => (int) $x['duree'], 'titre' => (string) $x['titre'], 'genre' => 'classe', 'lien' => '/lives#appel-' . (int) $x['id']];
+    foreach ($rdv as $x) if ($x['statut'] === 'paye') $l[] = ['debut' => (int) $x['debut'], 'duree' => (int) $x['duree'], 'titre' => 'Avec ' . $x['formateur'], 'genre' => 'seul', 'lien' => '/lives#rdv-' . (int) $x['id']];
     return $l;
 }
 

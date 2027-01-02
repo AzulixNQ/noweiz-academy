@@ -85,6 +85,7 @@ if ($cohorte !== null) {
 <?php else: ?>
     <?= $apercu ? '' : achat_encadre($achat) ?>
     <?= discord_encadre($compte) ?>
+    <?= installation_html($compte, $cohorte, $prog, true) ?>
 
     <div class="grid grid-foyer">
       <i class="foyer-carte" data-foyer aria-hidden="true"></i>
@@ -137,7 +138,7 @@ if ($cohorte !== null) {
 <?php else: ?>
         <h2>Pas encore de date</h2>
         <p>Les appels de la classe s'afficheront ici, avec leur replay.</p>
-        <a class="btn btn-line" href="/lives">Appels et replays</a>
+        <a class="btn btn-line" href="/calendrier">Ouvrir le calendrier</a>
 <?php endif; ?>
       </section>
 <?php endif; ?>

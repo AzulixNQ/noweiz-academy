@@ -143,7 +143,6 @@ SUPPORT = f'''<h3 id="fvg-avant">Avant d’entamer la lecture</h3>
 <p>Le mouvement casse le dernier sommet. Le prix revient ensuite jusqu’à 1,0858. Entrée à 1,0858, stop à 1,0842 (sous le FVG et la bougie 1, soit 16 pips de risque), objectif à 1,0905 (equal highs, soit 47 pips).</p>
 <p>Le rapport gain/risque est d’environ 2,9.</p>
 <p>Si une bougie clôture sous 1,0842, le scénario est invalidé. Les niveaux sont inventés.</p></div>
-{fig(exemple(), 5, 'L’exemple fictif : le FVG entre le high de la bougie 1 et le low de la bougie 3, la cassure du sommet, l’entrée au 50 %, le stop sous la zone et l’objectif sur les equal highs.')}
 <div class="encadre attention"><b>Avertissement</b>
 <p>Ce document est fourni à des fins pédagogiques uniquement. Il ne constitue ni un conseil en investissement, ni une recommandation, ni une promesse de gain. Les exemples chiffrés sont fictifs. Le trading, en particulier avec effet de levier, comporte un risque élevé de perte en capital, pouvant dépasser le capital engagé selon l’instrument. Ne risque que des sommes que tu peux te permettre de perdre.</p></div>
 <p class="pied">Support de cours de Weizix · Formation ICT / SMC · Module 7</p>'''

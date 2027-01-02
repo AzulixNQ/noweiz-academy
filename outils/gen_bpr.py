@@ -147,7 +147,6 @@ SUPPORT = f'''<h3 id="bpr-avant">Avant d’entamer la lecture</h3>
 <p>Une baisse rapide laisse un FVG baissier entre 1,0872 et 1,0860. Le prix repart ensuite violemment vers le haut et laisse un FVG haussier entre 1,0864 et 1,0876. Les deux se chevauchent entre 1,0864 et 1,0872 (8 pips) : c’est le BPR haussier.</p>
 <p>Le prix revient dans la zone jusqu’à 1,0868. Entrée à 1,0868, stop à 1,0852 (sous les deux FVG, soit 16 pips de risque), objectif à 1,0915 (equal highs, soit 47 pips). Le rapport gain/risque est d’environ 2,9.</p>
 <p>Si une bougie clôture sous 1,0852, le scénario est invalidé. Les niveaux sont inventés.</p></div>
-{fig(exemple(), 5, 'L’exemple fictif : les deux FVG, le BPR, le retour dans la zone, l’entrée, le stop sous les deux FVG et l’objectif sur les equal highs.')}
 <div class="encadre attention"><b>Avertissement</b>
 <p>Ce document est fourni à des fins pédagogiques uniquement. Il ne constitue ni un conseil en investissement, ni une recommandation, ni une promesse de gain. Les exemples chiffrés sont fictifs. Le trading, en particulier avec effet de levier, comporte un risque élevé de perte en capital, pouvant dépasser le capital engagé selon l’instrument. Ne risque que des sommes que tu peux te permettre de perdre.</p></div>
 <p class="pied">Support de cours de Weizix · Formation ICT / SMC · Module 9</p>'''

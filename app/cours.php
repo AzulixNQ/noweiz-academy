@@ -142,7 +142,7 @@ function inscrit_parcours(int $compte_id, int $parcours_id): bool
 
 function modules_parcours(int $parcours_id): array
 {
-    return lignes('SELECT m.*, (SELECT COUNT(*) FROM lecons l WHERE l.module_id = m.id) AS nb_lecons, (SELECT COUNT(*) FROM questions q WHERE q.module_id = m.id) AS nb_questions
+    return lignes('SELECT m.*, (SELECT COUNT(*) FROM lecons l WHERE l.module_id = m.id AND l.demarrer = 0) AS nb_lecons, (SELECT COUNT(*) FROM questions q WHERE q.module_id = m.id) AS nb_questions
                    FROM modules m WHERE m.parcours_id = ? ORDER BY m.bloc, m.numero', [$parcours_id]);
 }
 
@@ -151,9 +151,17 @@ function module_par_id(int $id): ?array
     return ligne('SELECT * FROM modules WHERE id = ?', [$id]);
 }
 
-function lecons_module(int $module_id): array
+/** Les leçons d'un module. Sans les vidéos d'installation, qui ont leur page (installation_parcours), sauf si $toutes : l'espace formateur. */
+function lecons_module(int $module_id, bool $toutes = false): array
 {
-    return lignes('SELECT * FROM lecons WHERE module_id = ? ORDER BY numero', [$module_id]);
+    return lignes('SELECT * FROM lecons WHERE module_id = ?' . ($toutes ? '' : ' AND demarrer = 0') . ' ORDER BY numero', [$module_id]);
+}
+
+/** Les vidéos d'installation d'un parcours (demande de Nojah, 2/01/2027) : le compte Rithmic, MotiveWave… Elles restent rangées dans un
+    module, qui décide quand elles s'ouvrent, mais s'affichent tout en haut de « Mon parcours » et sur leur page (/installation). */
+function installation_parcours(int $parcours_id): array
+{
+    return lignes('SELECT l.*, m.titre AS module_titre FROM lecons l JOIN modules m ON m.id = l.module_id WHERE m.parcours_id = ? AND l.demarrer = 1 ORDER BY m.bloc, m.numero, l.numero', [$parcours_id]);
 }
 
 function lecon_par_id(int $id): ?array
@@ -179,8 +187,8 @@ function vues_compte(int $compte_id, int $parcours_id): array
 {
     $par_module = [];
     $liste = [];
-    foreach (lignes('SELECT v.lecon_id, l.module_id FROM vues v JOIN lecons l ON l.id = v.lecon_id JOIN modules m ON m.id = l.module_id WHERE v.compte_id = ? AND m.parcours_id = ?', [$compte_id, $parcours_id]) as $v) {
-        $par_module[(int) $v['module_id']] = ($par_module[(int) $v['module_id']] ?? 0) + 1;
+    foreach (lignes('SELECT v.lecon_id, l.module_id, l.demarrer FROM vues v JOIN lecons l ON l.id = v.lecon_id JOIN modules m ON m.id = l.module_id WHERE v.compte_id = ? AND m.parcours_id = ?', [$compte_id, $parcours_id]) as $v) {
+        if ((int) $v['demarrer'] === 0) $par_module[(int) $v['module_id']] = ($par_module[(int) $v['module_id']] ?? 0) + 1;
         $liste[(int) $v['lecon_id']] = true;
     }
     return [$par_module, $liste];

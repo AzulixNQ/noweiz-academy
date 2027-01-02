@@ -181,9 +181,9 @@ function lecon_creer(int $module_id, string $titre, string $texte): int
     return (int) base()->lastInsertId();
 }
 
-function lecon_modifier(int $id, string $titre, string $texte): void
+function lecon_modifier(int $id, string $titre, string $texte, bool $demarrer = false): void
 {
-    requete('UPDATE lecons SET titre = ?, texte = ? WHERE id = ?', [$titre, $texte !== '' ? $texte : null, $id]);
+    requete('UPDATE lecons SET titre = ?, texte = ?, demarrer = ? WHERE id = ?', [$titre, $texte !== '' ? $texte : null, $demarrer ? 1 : 0, $id]);
 }
 
 function lecon_deplacer(int $id, int $sens): void

@@ -129,7 +129,6 @@ SUPPORT = f'''<h3 id="ifvg-avant">Avant d’entamer la lecture</h3>
 <p>Un FVG haussier se forme entre 1,0870 et 1,0882 pendant une hausse. Le prix revient ensuite dans cette zone, puis une bougie baissière clôture à 1,0861, sous 1,0870 : le FVG est invalidé, c’est un IFVG baissier.</p>
 <p>Le prix remonte tester la zone et touche 1,0868. Entrée à la vente à 1,0868, stop à 1,0886 (au-dessus de la zone, soit 18 pips de risque), objectif à 1,0820 (equal lows, soit 48 pips). Le rapport gain/risque est d’environ 2,7.</p>
 <p>Si une bougie clôture au-dessus de 1,0886, le scénario est invalidé. Les niveaux sont inventés.</p></div>
-{fig(exemple(), 5, 'L’exemple fictif : le FVG haussier, la clôture sous la zone, le retest, l’entrée à la vente, le stop au-dessus de la zone et l’objectif sur les equal lows.')}
 <div class="encadre attention"><b>Avertissement</b>
 <p>Ce document est fourni à des fins pédagogiques uniquement. Il ne constitue ni un conseil en investissement, ni une recommandation, ni une promesse de gain. Les exemples chiffrés sont fictifs. Le trading, en particulier avec effet de levier, comporte un risque élevé de perte en capital, pouvant dépasser le capital engagé selon l’instrument. Ne risque que des sommes que tu peux te permettre de perdre.</p></div>
 <p class="pied">Support de cours de Weizix · Formation ICT / SMC · Module 8</p>'''

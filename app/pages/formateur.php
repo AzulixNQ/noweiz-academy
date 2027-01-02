@@ -89,7 +89,7 @@ page_debut('Espace formateur', ['zone' => 'app', 'courant' => 'formateur']);
     $mods = modules_parcours($pid);
     $cohortes = cohortes_parcours($pid);
     $videos = [];
-    foreach (lignes('SELECT l.module_id, COUNT(*) AS n FROM lecons l JOIN modules m ON m.id = l.module_id WHERE m.parcours_id = ? AND l.video IS NOT NULL GROUP BY l.module_id', [$pid]) as $v) $videos[(int) $v['module_id']] = (int) $v['n'];
+    foreach (lignes('SELECT l.module_id, COUNT(*) AS n FROM lecons l JOIN modules m ON m.id = l.module_id WHERE m.parcours_id = ? AND l.demarrer = 0 AND l.video IS NOT NULL GROUP BY l.module_id', [$pid]) as $v) $videos[(int) $v['module_id']] = (int) $v['n'];
     $choix_module = (int) ($_GET['m'] ?? 0);
 ?>
     <h1 class="h1-app"><?= e($parcours['nom']) ?> avec <?= e($parcours['formateur']) ?></h1>

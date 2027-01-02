@@ -34,7 +34,7 @@ if (methode() === 'POST') {
     }
 }
 
-$lecons = lecons_module($id);
+$lecons = lecons_module($id, true);
 $questions = questions_module($id);
 $lettres = ['A', 'B', 'C', 'D'];
 $confirmer = isset($_GET['supprimer']);
@@ -65,7 +65,7 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
 <?php foreach ($lecons as $i => $l): ?>
           <li>
             <span class="pos"><?= (int) $l['numero'] ?></span>
-            <span class="grow"><a href="/formateur/lecon?id=<?= (int) $l['id'] ?>"><?= e($l['titre']) ?></a><small class="sous"><?= fichier_video($l['video']) !== null ? 'Vidéo' . ($l['duree'] ? ' · ' . e(duree_video((int) $l['duree'])) : '') : 'Pas de vidéo' ?></small></span>
+            <span class="grow"><a href="/formateur/lecon?id=<?= (int) $l['id'] ?>"><?= e($l['titre']) ?></a><small class="sous"><?= fichier_video($l['video']) !== null ? 'Vidéo' . ($l['duree'] ? ' · ' . e(duree_video((int) $l['duree'])) : '') : 'Pas de vidéo' ?><?= !empty($l['demarrer']) ? ' · dans « Pour commencer »' : '' ?></small></span>
             <?= $i > 0 ? bouton_action('lecon-deplacer', '↑', ['lecon' => $l['id'], 'sens' => -1], 'btn btn-line btn-sm btn-carre', 'Remonter la leçon ' . $l['numero']) : '' ?>
             <?= $i < count($lecons) - 1 ? bouton_action('lecon-deplacer', '↓', ['lecon' => $l['id'], 'sens' => 1], 'btn btn-line btn-sm btn-carre', 'Descendre la leçon ' . $l['numero']) : '' ?>
           </li>

@@ -30,7 +30,7 @@ if (methode() === 'POST') {
     } elseif ($lecon !== null && $action === 'modifier') {
         $titre = texte_recu('titre', 120);
         if ($titre === '') $erreur = 'Donne un titre à la leçon.';
-        else { lecon_modifier($id, $titre, texte_recu('texte', 4000, true)); annoncer('profil'); rediriger('/formateur/lecon?id=' . $id); }
+        else { lecon_modifier($id, $titre, texte_recu('texte', 4000, true), champ_recu('demarrer', 1) === '1'); annoncer('profil'); rediriger('/formateur/lecon?id=' . $id); }
     } elseif ($lecon !== null && $action === 'sans-video') {
         lecon_sans_video($id);
         annoncer('video-retiree');
@@ -165,6 +165,7 @@ page_debut('Leçon ' . (int) $lecon['numero'], ['zone' => 'app', 'courant' => 'f
             <input type="hidden" name="action" value="modifier">
             <div class="field"><label for="l-titre">Titre</label><input class="input" id="l-titre" name="titre" maxlength="120" required value="<?= e($lecon['titre']) ?>"></div>
             <div class="field"><label for="l-texte">Texte sous la vidéo</label><textarea class="input" id="l-texte" name="texte" rows="6" maxlength="4000"><?= e((string) $lecon['texte']) ?></textarea></div>
+            <label class="achat-accord"><input type="checkbox" name="demarrer" value="1"<?= !empty($lecon['demarrer']) ? ' checked' : '' ?>> <span>Vidéo d'installation : la montrer dans « Pour commencer », en haut de « Mon parcours », et plus dans le module.</span></label>
             <button type="submit" class="btn btn-line">Enregistrer</button>
           </form>
         </section>

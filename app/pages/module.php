@@ -41,6 +41,7 @@ if (methode() === 'POST') {
 // La leçon affichée : celle demandée, sinon la première pas encore vue.
 $lecon = null;
 $demande = (string) ($_GET['l'] ?? '');
+if (ctype_digit($demande) && !empty(lecon_par_id((int) $demande)['demarrer'])) rediriger('/installation?l=' . (int) $demande);      // rangée dans « Pour commencer »
 foreach ($lecons as $i => $l) if (ctype_digit($demande) && (int) $l['id'] === (int) $demande) $lecon = $i;
 if ($lecon === null) {
     foreach ($lecons as $i => $l) if (!isset($vues[(int) $l['id']])) { $lecon = $i; break; }
@@ -64,27 +65,14 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
     <p class="essai-note">Contenu de démonstration : les vraies leçons sont celles de <?= e($cohorte['formateur']) ?>.</p>
 <?php endif; ?>
 <?php if ($a_accepter): ?>
-    <section class="box box-wide achat-box conditions-box" aria-labelledby="cd-t">
-      <p class="eyebrow">Avant de commencer</p>
-      <h2 id="cd-t">Les règles de la formation</h2>
-      <ul class="puces">
-        <li>Ton compte est à toi seul : il ne se prête pas et ne se partage pas.</li>
-        <li>Les vidéos ne s'enregistrent pas, ne se copient pas et ne se revendent pas. Ton nom est affiché dessus.</li>
-        <li>C'est une formation, pas un conseil en investissement : le trading comporte un risque de perte.</li>
-      </ul>
-      <form method="post" action="/module?id=<?= (int) $module['id'] ?>">
-        <?= champ_jeton() ?>
-        <label class="achat-accord"><input type="checkbox" name="conditions" value="1" required> <span>J'ai lu et j'accepte les <a href="/conditions" target="_blank" rel="noopener">conditions d'utilisation</a>.</span></label>
-        <button type="submit" class="btn btn-main">Ouvrir le module</button>
-      </form>
-    </section>
+    <?= conditions_boite('/module?id=' . (int) $module['id'], 'Ouvrir le module') ?>
 <?php elseif ($l === null): ?>
     <p class="msg msg-info mt-28" role="status">Les leçons de ce module ne sont pas encore en ligne.</p>
 <?php else: ?>
     <div class="lesson">
       <div class="lesson-main">
 <?php if (fichier_video($l['video']) !== null): ?>
-        <?= lecteur_html($compte, 'l', (int) $l['id'], 'Vidéo de la leçon ' . (int) $l['numero']) ?>
+        <?= lecteur_html($compte, 'l', (int) $l['id'], 'Vidéo de la leçon ' . ($lecon + 1)) ?>
 <?php else: ?>
         <div class="player player-vide"><p>La vidéo de cette leçon n'est pas encore en ligne.</p></div>
 <?php endif; ?>
@@ -95,7 +83,7 @@ page_debut('Module ' . (int) $module['numero'], ['zone' => 'app', 'courant' => '
         <?= fiche_diapo_html($fiche, (int) $l['id']) ?>
 <?php endif; ?>
         <div>
-          <h2>Leçon <?= (int) $l['numero'] ?> · <?= e($l['titre']) ?></h2>
+          <h2>Leçon <?= $lecon + 1 ?> · <?= e($l['titre']) ?></h2>
 <?php if (!empty($l['duree'])): ?>
           <p class="hint mt-4"><?= e(duree_video((int) $l['duree'])) ?></p>
 <?php endif; ?>

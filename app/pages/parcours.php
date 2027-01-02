@@ -50,6 +50,8 @@ page_debut('Mon parcours', ['zone' => 'app', 'courant' => 'parcours']);
 <?php if ($prog === []): ?>
     <p class="msg msg-info mt-28" role="status">Les modules de ce parcours ne sont pas encore en ligne.</p>
 <?php else: ?>
+    <?= installation_html($compte, $cohorte, $prog) ?>
+
 <?php foreach (par_blocs($prog) as $bloc): ?>
     <h2 class="bloc-titre"><span>Bloc <?= (int) $bloc['numero'] ?></span><?= e($bloc['nom']) ?></h2>
     <ol class="mods">

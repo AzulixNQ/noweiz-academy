@@ -169,10 +169,10 @@ function page_debut(string $titre, array $o = []): void
 <?php if (str_starts_with(chemin(), '/formateur')): ?>
 <script src="<?= e(version_fichier('/assets/formateur.js')) ?>" defer></script>
 <?php endif; ?>
-<?php if (chemin() === '/module' || chemin() === '/formateur/lecon'): ?>
+<?php if (in_array(chemin(), ['/module', '/installation', '/formateur/lecon'], true)): ?>
 <script src="<?= e(version_fichier('/assets/diapo.js')) ?>" defer></script>
 <?php endif; ?>
-<?php if (chemin() === '/module' || chemin() === '/lives'): ?>
+<?php if (in_array(chemin(), ['/module', '/installation', '/lives'], true)): ?>
 <script src="<?= e(version_fichier('/assets/lecteur.js')) ?>" defer></script>
 <?php endif; ?>
 <script src="<?= e(version_fichier('/assets/temoins.js')) ?>" defer></script>
@@ -211,6 +211,7 @@ function page_debut(string $titre, array $o = []): void
         $menu = ['espace' => ['/espace', 'Tableau de bord']];
         if ($cohorte !== null) {
             $menu['parcours'] = ['/parcours', 'Mon parcours'];
+            $menu['calendrier'] = ['/calendrier', 'Calendrier'];                     // 2/01 : sa page, Nojah ne le trouvait pas dans les appels
             $menu['lives'] = ['/lives', formule_video($cohorte) ? 'Appels' : 'Appels et replays'];      // 31/12 : tout le monde peut réserver un appel
             $menu['certificat'] = ['/certificat', 'Certificats'];
         }
@@ -233,7 +234,7 @@ function page_debut(string $titre, array $o = []): void
             $bas = $compte['prenom'];
         }
         // 13/12 : les deux parcours en haut (Order flow | ICT). Celui qu'on n'a pas est grisé et mène à « Débloquer ce parcours ».
-        $retour = in_array($courant, ['espace', 'parcours', 'lives', 'certificat'], true) && isset($menu[$courant]) ? $menu[$courant][0] : '/parcours';
+        $retour = in_array($courant, ['espace', 'parcours', 'calendrier', 'lives', 'certificat'], true) && isset($menu[$courant]) ? $menu[$courant][0] : '/parcours';
         $visibles = cohortes_visibles($compte);
         $onglets = [];
         foreach (lignes('SELECT id, cle, nom FROM parcours ORDER BY ordre, id') as $p) {
@@ -307,6 +308,45 @@ function bandeau_temoins(): string
         . '<div><h2 id="temoins-t">Ta vie privée</h2><p>Les cookies nécessaires font marcher ton compte. On aimerait aussi compter les visites, sans savoir qui tu es : tu es d\'accord ? <a href="/confidentialite#temoins">Le détail</a></p></div>'
         . '<form class="temoins-act" method="post" action="/temoins">' . champ_jeton() . '<input type="hidden" name="retour" value="' . e(chemin()) . '">'
         . '<button type="submit" name="choix" value="non">Refuser</button><button type="submit" name="choix" value="oui">Accepter</button></form></section>' . "\n";
+}
+
+/** Les conditions d'utilisation, à accepter une fois avant la première vidéo (demande de Weizix, 30/12/2026). */
+function conditions_boite(string $action, string $bouton): string
+{
+    return '<section class="box box-wide achat-box conditions-box" aria-labelledby="cd-t"><p class="eyebrow">Avant de commencer</p>'
+        . '<h2 id="cd-t">Les règles de la formation</h2><ul class="puces">'
+        . '<li>Ton compte est à toi seul : il ne se prête pas et ne se partage pas.</li>'
+        . '<li>Les vidéos ne s\'enregistrent pas, ne se copient pas et ne se revendent pas. Ton nom est affiché dessus.</li>'
+        . '<li>C\'est une formation, pas un conseil en investissement : le trading comporte un risque de perte.</li></ul>'
+        . '<form method="post" action="' . e($action) . '">' . champ_jeton()
+        . '<label class="achat-accord"><input type="checkbox" name="conditions" value="1" required> <span>J\'ai lu et j\'accepte les <a href="/conditions" target="_blank" rel="noopener">conditions d\'utilisation</a>.</span></label>'
+        . '<button type="submit" class="btn btn-main">' . e($bouton) . '</button></form></section>';
+}
+
+/** « Pour commencer » : les vidéos d'installation du parcours, en haut de « Mon parcours » et du tableau de bord. Vide s'il n'y en a pas,
+    et sur le tableau de bord dès qu'elles sont toutes vues. */
+function installation_html(array $compte, array $cohorte, array $prog, bool $tableau = false): string
+{
+    $videos = installation_parcours((int) $cohorte['parcours_id']);
+    if ($videos === []) return '';
+    [, $vues] = vues_compte((int) $compte['id'], (int) $cohorte['parcours_id']);
+    $ouvert = acces_lecon($compte, (int) $videos[0]['id']) !== null;
+    $reste = array_filter($videos, static fn($l) => !isset($vues[(int) $l['id']]));
+    if ($tableau && (!$ouvert || $reste === [])) return '';
+    $apercu = !empty($cohorte['apercu']);
+    $h = '<h2 class="bloc-titre"><span>Pour commencer</span>Installe ton poste</h2><ol class="mods mods-installation">';
+    $suivante = true;                                // la première pas encore vue est mise en avant
+    foreach ($videos as $l) {
+        $vue = isset($vues[(int) $l['id']]);
+        $ici = $ouvert && !$vue && !$apercu && $suivante;
+        if (!$vue) $suivante = false;
+        $h .= '<li class="mod' . ($ici ? ' now' : ($ouvert ? '' : ' lock')) . '"><span class="no"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span>'
+            . '<div class="mid"><h3>' . e((string) $l['titre']) . '</h3><small>Vidéo' . ($l['duree'] ? ' · ' . e(duree_video((int) $l['duree'])) : '') . '</small></div><div class="end-side">'
+            . ($ouvert ? ($vue ? '<span>Vue</span>' : '') . '<a class="btn ' . ($ici ? 'btn-main' : 'btn-line') . ' btn-sm" href="/installation?l=' . (int) $l['id'] . '" aria-label="' . ($vue ? 'Revoir' : 'Regarder') . ' ' . e((string) $l['titre']) . '">' . ($vue ? 'Revoir' : 'Regarder') . '</a>'
+                       : '<span>S\'ouvre avec ton premier module</span>')
+            . '</div></li>';
+    }
+    return $h . '</ol>';
 }
 
 /** L'annonce de la page (une fois), à placer là où elle doit s'afficher. */
